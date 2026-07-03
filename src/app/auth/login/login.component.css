@@ -11,18 +11,38 @@
 
 mat-card {
   width: 100%;
-  max-width: 400px;
-  padding: 1rem;
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
+  max-width: 420px;
+  padding: 2.5rem 1.75rem;
+  background-color: var(--mat-sys-surface-container-low);
+  border-color: var(--mat-sys-outline-variant);
+  border-radius: 1.5rem;
+  box-shadow: var(--mat-sys-level2-shadow);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 mat-card-header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0;
+}
+
+mat-card-title {
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  color: var(--mat-sys-primary);
+  letter-spacing: -0.5px;
+  margin-bottom: 0.5rem;
+}
+
+mat-card-subtitle {
+  font-size: 0.95rem !important;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 mat-card-content {
-  /* Alinea perfectamente el contenido con los textos del header */
-  padding: 0 1rem 1rem 1rem;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -30,11 +50,9 @@ mat-card-content {
 form {
   display: flex;
   flex-direction: column;
-  /* Espaciado óptimo entre inputs en Material 3 */
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
-/* Forzamos a que los form-fields y el botón ocupen todo el ancho */
 mat-form-field,
 button[mat-flat-button] {
   width: 100%;
@@ -44,34 +62,59 @@ button[mat-flat-button] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.5rem;
-  font-size: 0.85rem;
+  margin: 0.25rem 0 0.75rem 0;
+  font-size: 0.9rem;
 }
 
 .forgot-password-link {
   color: var(--mat-sys-primary);
   text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
 }
 
 .forgot-password-link:hover {
+  color: var(--mat-sys-primary-container);
   text-decoration: underline;
 }
 
-/* Alineación del spinner y texto dentro del botón de Material */
 button[mat-flat-button] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 2rem;
+  transition: transform 0.1s ease, filter 0.2s ease;
+}
+
+button[mat-flat-button]:not(:disabled):active {
+  transform: scale(0.98);
 }
 
 .error-box {
-  background: rgba(239, 68, 68, 0.1);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
-  margin-top: 1rem;
+  background-color: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  border: 1px solid var(--mat-sys-error);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  margin-top: 0.5rem;
   font-size: 0.85rem;
   text-align: center;
+  font-weight: 500;
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
