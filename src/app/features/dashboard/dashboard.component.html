@@ -1,70 +1,80 @@
-<div class="dashboard-layout">
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <mat-icon class="logo nav-ic">settings</mat-icon>
-      <h2>WorkTrace</h2>
-    </div>
+<mat-sidenav-container>
+
+  <mat-sidenav mode="side" opened>
     <nav>
-      @if (access.overview) {
-        <a routerLink="/dashboard/overview" routerLinkActive="active">
-          <mat-icon class="nav-ic">dashboard</mat-icon>
-          <span>Overview</span>
-        </a>
-      }
+      <header>
+        <mat-icon>settings</mat-icon>
+        <h2>WorkTrace</h2>
+      </header>
 
-      @if (access.construction) {
-        <a routerLink="/dashboard/construction" routerLinkActive="active">
-          <mat-icon class="nav-ic">apartment</mat-icon>
-          <span>Construction Department</span>
+      <mat-nav-list [disableRipple]="true">
+        @if (access.overview) {
+        <a mat-list-item routerLink="/dashboard/overview" routerLinkActive="active">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>Overview</span>
         </a>
-      }
+        }
 
-      @if (access.shop) {
-        <a routerLink="/dashboard/shop" routerLinkActive="active">
-          <mat-icon class="nav-ic">precision_manufacturing</mat-icon>
-          <span>Shop</span>
+        @if (access.construction) {
+        <a mat-list-item routerLink="/dashboard/construction" routerLinkActive="active">
+          <mat-icon matListItemIcon>apartment</mat-icon>
+          <span matListItemTitle>Construction Department</span>
         </a>
-      }
+        }
 
-      @if (access.workers) {
-        <a routerLink="/dashboard/workers" routerLinkActive="active">
-          <mat-icon class="nav-ic">engineering</mat-icon>
-          <span>Workers</span>
+        @if (access.shop) {
+        <a mat-list-item routerLink="/dashboard/shop" routerLinkActive="active">
+          <mat-icon matListItemIcon>precision_manufacturing</mat-icon>
+          <span matListItemTitle>Shop</span>
         </a>
-      }
+        }
 
-      @if (access.humanResources) {
-        <a routerLink="/dashboard/hr" routerLinkActive="active">
-          <mat-icon class="nav-ic">groups</mat-icon>
-          <span>Human Resources</span>
+        @if (access.workers) {
+        <a mat-list-item routerLink="/dashboard/workers" routerLinkActive="active">
+          <mat-icon matListItemIcon>engineering</mat-icon>
+          <span matListItemTitle>Workers</span>
         </a>
-      }
+        }
 
-      @if (access.companies) {
-        <a routerLink="/dashboard/companies" routerLinkActive="active">
-          <mat-icon class="nav-ic">business</mat-icon>
-          <span>Companies</span>
+        @if (access.humanResources) {
+        <a mat-list-item routerLink="/dashboard/hr" routerLinkActive="active">
+          <mat-icon matListItemIcon>groups</mat-icon>
+          <span matListItemTitle>Human Resources</span>
         </a>
-      }
+        }
 
-      @if (access.settings) {
-        <a routerLink="/dashboard/settings" routerLinkActive="active">
-          <mat-icon class="nav-ic">settings</mat-icon>
-          <span>Settings</span>
+        @if (access.companies) {
+        <a mat-list-item routerLink="/dashboard/companies" routerLinkActive="active">
+          <mat-icon matListItemIcon>business</mat-icon>
+          <span matListItemTitle>Companies</span>
         </a>
-      }
+        }
+
+        @if (access.settings) {
+        <a mat-list-item routerLink="/dashboard/settings" routerLinkActive="active">
+          <mat-icon matListItemIcon>settings</mat-icon>
+          <span matListItemTitle>Settings</span>
+        </a>
+        }
+      </mat-nav-list>
+
+      <footer>
+        @if (userEmail) {
+        <p data-cy="welcome-message" [title]="userEmail">
+          Logged in as: <br>
+          <strong>{{ userEmail }}</strong>
+        </p>
+        }
+        <button mat-flat-button color="warn" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          Logout
+        </button>
+      </footer>
     </nav>
-    <button (click)="logout()" class="logout-btn">Logout</button>
-  </aside>
-  <main class="main-content">
-    <header class="topbar">
-      @if (userEmail) {
-        <span class="user-info" data-cy="welcome-message">Logged in as {{ userEmail }}</span>
-      }
-      <button class="logout-top" (click)="logout()" data-cy="logout-button">Logout</button>
-    </header>
-    <section class="content">
-      <router-outlet></router-outlet>
-    </section>
-  </main>
-</div>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <router-outlet></router-outlet>
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

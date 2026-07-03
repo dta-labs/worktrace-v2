@@ -1,18 +1,30 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { RouterModule, Router } from '@angular/router';
-
-import { MatIconModule } from '@angular/material/icon';
-import { AuthService } from '../../core/auth/auth.service';
 import { Subscription } from 'rxjs';
+
+// Angular Material 3 Imports
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+
+import { AuthService } from '../../core/auth/auth.service';
 import { UserAccessService, ScreenAccessMap } from '../../core/services/user-access.service';
 
 @Component({
-    selector: 'app-dashboard',
-    imports: [RouterModule, MatIconModule],
-    templateUrl: './dashboard.component.html',
-    styleUrls: ['./dashboard.component.scss']
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [
+    RouterModule,
+    MatSidenavModule,
+    MatListModule,
+    MatButtonModule,
+    MatIconModule
+  ],
+  templateUrl: './dashboard.component.html',
+  styleUrls: ['./dashboard.component.scss']
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnDestroy {
   userEmail: string | null = null;
   access: ScreenAccessMap = {
     overview: true,
