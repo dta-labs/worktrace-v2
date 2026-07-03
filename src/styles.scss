@@ -1,15 +1,14 @@
 // styles.scss
 @use '@angular/material' as mat;
 
-// 1. Definimos los temas base usando las funciones oficiales
 $base-light: mat.define-theme((color: (theme-type: light, primary: mat.$violet-palette)));
 $base-dark: mat.define-theme((color: (theme-type: dark, primary: mat.$violet-palette)));
 
-// Default theme (Por defecto aplicamos Dark)
+// Default theme
 html {
-  // Inicializa las variables y genera los estilos estructurales de los componentes
   @include mat.theme($base-dark);
   @include mat.all-component-themes($base-dark);
+  @include mat.system-level-colors($base-dark);
 
   color-scheme: dark;
 }
@@ -26,32 +25,30 @@ body {
   transition: background-color 0.3s, color 0.3s;
 }
 
-// 2. Selectores de temas dinámicos
-// Usamos 'all-component-colors' para inyectar solo los cambios de color sin duplicar CSS estructural
-
 body[data-theme="light"] {
   color-scheme: light;
   @include mat.theme($base-light);
   @include mat.all-component-colors($base-light);
+  @include mat.system-level-colors($base-light);
 }
 
 body[data-theme="dark"] {
   color-scheme: dark;
   @include mat.theme($base-dark);
   @include mat.all-component-colors($base-dark);
+  @include mat.system-level-colors($base-dark);
 }
 
 body[data-theme="aurora"] {
   color-scheme: light;
   @include mat.theme($base-light);
   @include mat.all-component-colors($base-light);
+  @include mat.system-level-colors($base-light);
 
-  // === SUPERFICIES Y FONDOS ===
   --mat-sys-surface: #f3f7f5;
   --mat-sys-surface-dim: #d7deda;
   --mat-sys-surface-bright: #f3f7f5;
 
-  // Niveles de contenedores (Cards, Dialogs, Menus)
   --mat-sys-surface-container-lowest: #ffffff;
   --mat-sys-surface-container-low: #edf3ef;
   --mat-sys-surface-container: #e6eee9;
@@ -73,13 +70,11 @@ body[data-theme="aurora"] {
   --mat-sys-on-primary-fixed: #002114;
   --mat-sys-on-primary-fixed-variant: #005237;
 
-  // === COLOR SECUNDARIO ===
   --mat-sys-secondary: #4f6357;
   --mat-sys-on-secondary: #ffffff;
   --mat-sys-secondary-container: #d2e8d8;
   --mat-sys-on-secondary-container: #0c1f16;
 
-  // === BORDES, SEPARADORES Y ESTADOS INTERACTIVOS ===
   --mat-sys-outline: #708578;
   --mat-sys-outline-variant: #bfc9c2;
 }
@@ -88,13 +83,12 @@ body[data-theme="midnight"] {
   color-scheme: dark;
   @include mat.theme($base-dark);
   @include mat.all-component-colors($base-dark);
+  @include mat.system-level-colors($base-dark);
 
-  // === SUPERFICIES Y FONDOS ===
   --mat-sys-surface: #070a13;
   --mat-sys-surface-dim: #070a13;
   --mat-sys-surface-bright: #1c2232;
 
-  // Niveles de contenedores (Cards, Dialogs, Menus)
   --mat-sys-surface-container-lowest: #03050a;
   --mat-sys-surface-container-low: #0b0f1b;
   --mat-sys-surface-container: #0f1526;
@@ -102,11 +96,9 @@ body[data-theme="midnight"] {
   --mat-sys-surface-container-highest: #222e4f;
   --mat-sys-surface-variant: #1e293b;
 
-  // === TEXTOS Y CONTRASTES ===
   --mat-sys-on-surface: #e2e8f0;
   --mat-sys-on-surface-variant: #94a3b8;
 
-  // === COLOR PRIMARIO (Azul Midnight) ===
   --mat-sys-primary: #38bdf8;
   --mat-sys-on-primary: #032f46;
   --mat-sys-primary-container: #004d71;
@@ -116,13 +108,11 @@ body[data-theme="midnight"] {
   --mat-sys-on-primary-fixed: #001e30;
   --mat-sys-on-primary-fixed-variant: #004d71;
 
-  // === COLOR SECUNDARIO ===
   --mat-sys-secondary: #7dd3fc;
   --mat-sys-on-secondary: #00354b;
   --mat-sys-secondary-container: #004d6b;
   --mat-sys-on-secondary-container: #bae6fd;
 
-  // === BORDES, SEPARADORES Y ESTADOS INTERACTIVOS ===
   --mat-sys-outline: #334155;
   --mat-sys-outline-variant: #475569;
 }
