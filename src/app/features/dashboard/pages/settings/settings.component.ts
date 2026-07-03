@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Subscription } from 'rxjs';
 import { DriveSettingsService } from '../../../../core/services/drive-settings.service';
 import { BidsSettingsService } from '../../../../core/services/bids-settings.service';
@@ -9,13 +10,13 @@ import { DriveFunctionsService } from '../../../../core/services/drive-functions
 import { ThemeService } from "@app/core/theme/theme.service";
 
 type SettingsTab = 'general' | 'appearance' | 'user-permissions' | 'bids-configuration' | 'hr-configuration';
-type ThemeId = 'dark' | 'midnight' | 'light' | 'aurora';
+type ThemeId = 'dark' | 'midnight' | 'light' | 'aurora' | 'system';
 type DensityId = 'compact' | 'comfortable' | 'spacious';
 type WorkerFolderNamingMode = 'last_first' | 'first_last' | 'last_only' | 'first_only';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatCheckboxModule],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss'
 })
@@ -29,6 +30,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   selectedDensity: DensityId = 'comfortable';
 
   readonly themeOptions = [
+    { id: 'system', label: 'System Default', description: 'Follow the operating system preferences.', family: 'system' },
     { id: 'dark', label: 'Dark', description: 'Balanced dark interface with blue accents.', family: 'dark' },
     { id: 'midnight', label: 'Midnight', description: 'Elegant deep-blue dashboard style.', family: 'dark' },
     { id: 'light', label: 'Light', description: 'Bright workspace for office and estimating tasks.', family: 'light' },
@@ -382,7 +384,11 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   changeTheme() {
 
-    this.themeService.apply(this.selectedTheme);
+    if (this.selectedTheme === 'system') {
+      this.themeService.initFromStorage();
+    } else {
+      this.themeService.apply(this.selectedTheme);
+    }
   }
 }
 
