@@ -1,75 +1,124 @@
 <section class="hero">
   <div class="container">
     <h1>Manage Workforce & Projects with Intelligence</h1>
-    <p>Optimize your operations with advanced project monitoring, time control, worker evaluations, and real-time analytics — all integrated with our mobile app.</p>
-    <a routerLink="/pricing" class="btn btn-primary">See Plans</a>
+    <p>Optimize your operations with advanced project monitoring, time control, worker evaluations, and real-time
+      analytics — all integrated with our mobile app.</p>
+    <a mat-flat-button color="primary" routerLink="/pricing">See Plans</a>
   </div>
 </section>
 
 <section class="tools container">
   <h2>Powerful Tools</h2>
   <div class="grid">
-    <div class="tool-card">
-      <h3>Smart Calendar</h3>
-      <p>Plan and monitor your workforce with interactive scheduling.</p>
-    </div>
-    <div class="tool-card">
-      <h3>Worker Evaluations</h3>
-      <p>Track performance and feedback.</p>
-    </div>
-    <div class="tool-card">
-      <h3>Time & Attendance</h3>
-      <p>Digital check-in/out with geolocation.</p>
-    </div>
-    <div class="tool-card">
-      <h3>Project Dashboard</h3>
-      <p>Monitor metrics in real-time.</p>
-    </div>
-    <div class="tool-card">
-      <h3>Mobile App</h3>
-      <p>Manage tasks and reports on the go.</p>
-    </div>
+    <!-- Migración a mat-card nativos de M3 -->
+    <mat-card class="tool-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Smart Calendar</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>Plan and monitor your workforce with interactive scheduling.</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="tool-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Worker Evaluations</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>Track performance and feedback.</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="tool-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Time & Attendance</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>Digital check-in/out with geolocation.</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="tool-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Project Dashboard</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>Monitor metrics in real-time.</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="tool-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Mobile App</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>Manage tasks and reports on the go.</p>
+      </mat-card-content>
+    </mat-card>
   </div>
 </section>
 
 <section class="pricing container">
   <h2>Pricing Plans</h2>
   <div class="pricing-grid">
-    <div class="price-card">
-      <h3>Individual</h3>
-      <p class="price">$2 / month</p>
-      <ul>
-        <li>1 user</li>
-        <li>Evaluations & project history</li>
-        <li>View assigned projects</li>
-        <li>Mobile app included</li>
-      </ul>
-      <a routerLink="/login" class="btn btn-outline">Start Individual</a>
-    </div>
-    <div class="price-card">
-      <h3>Team</h3>
-      <p class="price">$7 / month</p>
-      <ul>
-        <li>Up to 10 users</li>
-        <li>1 admin managing 9 users</li>
-        <li>All Individual features</li>
-        <li>Project dashboard & reports</li>
-        <li>Mobile app included</li>
-      </ul>
-      <a routerLink="/login" class="btn btn-outline">Choose Team</a>
-    </div>
-    <div class="price-card">
-      <h3>Enterprise</h3>
-      <p class="price">$15.99 / month</p>
-      <ul>
-        <li>50+ users</li>
-        <li>2 admins with full control</li>
-        <li>All modules & advanced analytics</li>
-        <li>Worker evaluations & attendance</li>
-        <li>Premium support & mobile app</li>
-      </ul>
-      <a routerLink="/login" class="btn btn-outline">Go Enterprise</a>
-    </div>
+    <!-- Tarjeta de Precios: Individual -->
+    <mat-card class="price-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Individual</mat-card-title>
+        <div class="price">$2 <span>/ month</span></div>
+      </mat-card-header>
+      <mat-card-content>
+        <ul>
+          <li>1 user</li>
+          <li>Evaluations & project history</li>
+          <li>View assigned projects</li>
+          <li>Mobile app included</li>
+        </ul>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <a mat-stroked-button color="primary" routerLink="/login">Start Individual</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Tarjeta de Precios: Team -->
+    <mat-card class="price-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Team</mat-card-title>
+        <div class="price">$7 <span>/ month</span></div>
+      </mat-card-header>
+      <mat-card-content>
+        <ul>
+          <li>Up to 10 users</li>
+          <li>1 admin managing 9 users</li>
+          <li>All Individual features</li>
+          <li>Project dashboard & reports</li>
+          <li>Mobile app included</li>
+        </ul>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <a mat-stroked-button color="primary" routerLink="/login">Choose Team</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Tarjeta de Precios: Enterprise -->
+    <mat-card class="price-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Enterprise</mat-card-title>
+        <div class="price">$15.99 <span>/ month</span></div>
+      </mat-card-header>
+      <mat-card-content>
+        <ul>
+          <li>50+ users</li>
+          <li>2 admins with full control</li>
+          <li>All modules & advanced analytics</li>
+          <li>Worker evaluations & attendance</li>
+          <li>Premium support & mobile app</li>
+        </ul>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <a mat-stroked-button color="primary" routerLink="/login">Go Enterprise</a>
+      </mat-card-actions>
+    </mat-card>
   </div>
 </section>
 
