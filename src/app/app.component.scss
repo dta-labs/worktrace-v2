@@ -18,13 +18,11 @@
 }
 
 .navbar {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-  min-height: 60px;
-  background: var(--surface-1);
+  /* Usamos el token semántico oficial de Material 3 para el borde de separación */
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
   padding: 0.35rem 0;
-  border-bottom: 1px solid var(--border-color);
+  height: auto;
+  min-height: 64px;
 }
 
 .container {
@@ -38,6 +36,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
 }
 
 .logo {
@@ -45,26 +44,14 @@
   align-items: center;
   font-weight: 700;
   font-size: 1.4rem;
-  color: var(--text-strong);
+  /* El token sys-on-surface asegura el contraste adaptativo Light/Dark */
+  color: var(--mat-sys-on-surface);
   text-decoration: none;
-}
 
-.menu {
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-}
-
-.menu .nav-link {
-  color: var(--text-muted);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
-  cursor: pointer;
-}
-
-.menu .nav-link:hover {
-  color: var(--primary);
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    border-radius: 4px;
+  }
 }
 
 .logo-img {
@@ -74,10 +61,17 @@
   margin-right: 12px;
 }
 
-/* Improve datepicker visibility in dark theme */
-.mat-datepicker-toggle-default-icon {
-  color: rgba(255,255,255,0.75) !important;
-}
-.mat-datepicker-toggle:hover .mat-datepicker-toggle-default-icon {
-  color: rgba(255,255,255,1) !important;
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  /* Modificación limpia usando variables de componente MDC, sin romper encapsulación ni usar ::ng-deep */
+  .nav-link {
+    --mdc-text-button-label-text-color: var(--mat-sys-on-surface-variant);
+
+    &:hover {
+      --mdc-text-button-label-text-color: var(--mat-sys-primary);
+    }
+  }
 }

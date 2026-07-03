@@ -1,16 +1,26 @@
 <div class="app-shell">
-  <header class="navbar">
+  <!-- En M3 el toolbar hereda por defecto el fondo de superficie; eliminamos el atributo obsoleto color="surface" -->
+  <mat-toolbar class="navbar">
     <div class="container nav-content">
-      <a routerLink="/" class="logo"><img src="assets/images/logo-worktrace.png" alt="Logo" class="logo-img"> WorkTrace</a>
-      <nav class="menu">
-        <a routerLink="/" class="nav-link">Powerful Tools</a>
-        <a routerLink="/pricing" class="nav-link">Pricing</a>
-        <a routerLink="/contact" class="nav-link">Contact</a>
-        <a routerLink="/login" class="nav-link login-link">Login</a>
-      </nav>
-    </div>
-  </header>
 
+      <!-- Logo de la aplicación -->
+      <a routerLink="/" class="logo">
+        <img src="assets/images/logo-worktrace.png" alt="Logo" class="logo-img">
+        <span>WorkTrace</span>
+      </a>
+
+      <!-- Navegación con componentes nativos y semánticos de M3 -->
+      <nav class="menu">
+        <a mat-button routerLink="/" class="nav-link">Powerful Tools</a>
+        <a mat-button routerLink="/pricing" class="nav-link">Pricing</a>
+        <a mat-button routerLink="/contact" class="nav-link">Contact</a>
+        <a mat-button routerLink="/login" class="nav-link">Login</a>
+      </nav>
+
+    </div>
+  </mat-toolbar>
+
+  <!-- Contenedor de la vista principal -->
   <main class="app-view">
     <router-outlet></router-outlet>
   </main>
