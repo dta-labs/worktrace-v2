@@ -27,6 +27,9 @@ node_modules/
 # Angular cache
 /.angular/cache
 
+# Firebase
+/.firebase
+
 # Misc
 /.sass-cache
 /connect.lock
