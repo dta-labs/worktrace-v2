@@ -2,7 +2,7 @@
 @use '@angular/material' as mat;
 
 $base-light: mat.define-theme((color: (theme-type: light, primary: mat.$violet-palette)));
-$base-dark: mat.define-theme((color: (theme-type: dark, primary: mat.$violet-palette)));
+$base-dark: mat.define-theme((color: (theme-type: dark, primary: mat.$cyan-palette)));
 
 // Default theme
 html {
@@ -117,20 +117,34 @@ body[data-theme="midnight"] {
   --mat-sys-outline-variant: #475569;
 }
 
-body[data-density='compact'] {
-  --wt-density-table-row: 44px;
-  --wt-density-input-height: 40px;
-  --wt-density-toolbar-height: 46px;
-}
+$density-spacious: mat.define-theme((density: (scale: 0)));
+$density-comfortable: mat.define-theme((density: (scale: -2)));
+$density-compact: mat.define-theme((density: (scale: -4))); // Puedes usar -5 o "minimum" si quieres el máximo ajuste
 
-body[data-density='comfortable'] {
-  --wt-density-table-row: 52px;
-  --wt-density-input-height: 44px;
-  --wt-density-toolbar-height: 52px;
-}
-
-body[data-density='spacious'] {
+body:not([data-density]),
+body[data-density="spacious"] {
   --wt-density-table-row: 58px;
   --wt-density-input-height: 48px;
   --wt-density-toolbar-height: 56px;
+
+  @include mat.all-component-densities($density-spacious);
+  // @include mat.list-density($density-spacious);
+}
+
+body[data-density="comfortable"] {
+  --wt-density-table-row: 52px;
+  --wt-density-input-height: 44px;
+  --wt-density-toolbar-height: 52px;
+
+  @include mat.all-component-densities($density-comfortable);
+  // @include mat.list-density($density-comfortable);
+}
+
+body[data-density="compact"] {
+  --wt-density-table-row: 44px;
+  --wt-density-input-height: 40px;
+  --wt-density-toolbar-height: 46px;
+
+  @include mat.all-component-densities($density-compact);
+  // @include mat.list-density($density-compact);
 }

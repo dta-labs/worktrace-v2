@@ -9,52 +9,52 @@
 
       <mat-nav-list [disableRipple]="true">
         @if (access.overview) {
-        <a mat-list-item routerLink="/dashboard/overview" routerLinkActive="active">
+        <mat-list-item routerLink="/dashboard/overview" routerLinkActive="active">
           <mat-icon matListItemIcon>dashboard</mat-icon>
           <span matListItemTitle>Overview</span>
-        </a>
+        </mat-list-item>
         }
 
         @if (access.construction) {
-        <a mat-list-item routerLink="/dashboard/construction" routerLinkActive="active">
+        <mat-list-item routerLink="/dashboard/construction" routerLinkActive="active">
           <mat-icon matListItemIcon>apartment</mat-icon>
           <span matListItemTitle>Construction Department</span>
-        </a>
+        </mat-list-item>
         }
 
         @if (access.shop) {
-        <a mat-list-item routerLink="/dashboard/shop" routerLinkActive="active">
+        <mat-list-item routerLink="/dashboard/shop" routerLinkActive="active">
           <mat-icon matListItemIcon>precision_manufacturing</mat-icon>
           <span matListItemTitle>Shop</span>
-        </a>
+        </mat-list-item>
         }
 
         @if (access.workers) {
-        <a mat-list-item routerLink="/dashboard/workers" routerLinkActive="active">
+        <mat-list-item routerLink="/dashboard/workers" routerLinkActive="active">
           <mat-icon matListItemIcon>engineering</mat-icon>
           <span matListItemTitle>Workers</span>
-        </a>
+        </mat-list-item>
         }
 
         @if (access.humanResources) {
-        <a mat-list-item routerLink="/dashboard/hr" routerLinkActive="active">
+        <mat-list-item routerLink="/dashboard/hr" routerLinkActive="active">
           <mat-icon matListItemIcon>groups</mat-icon>
           <span matListItemTitle>Human Resources</span>
-        </a>
+        </mat-list-item>
         }
 
         @if (access.companies) {
-        <a mat-list-item routerLink="/dashboard/companies" routerLinkActive="active">
+        <mat-list-item routerLink="/dashboard/companies" routerLinkActive="active">
           <mat-icon matListItemIcon>business</mat-icon>
           <span matListItemTitle>Companies</span>
-        </a>
+        </mat-list-item>
         }
 
         @if (access.settings) {
-        <a mat-list-item routerLink="/dashboard/settings" routerLinkActive="active">
+        <mat-list-item routerLink="/dashboard/settings" routerLinkActive="active">
           <mat-icon matListItemIcon>settings</mat-icon>
           <span matListItemTitle>Settings</span>
-        </a>
+        </mat-list-item>
         }
       </mat-nav-list>
 

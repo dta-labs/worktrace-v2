@@ -1,3 +1,18 @@
+@use '@angular/material' as mat;
+
+:host {
+  @include mat.list-overrides((list-item-label-text-size: 14px,
+      list-item-label-text-color: var(--mat-sys-on-surface-variant),
+      list-item-hover-label-text-color: var(--mat-sys-primary),
+      list-item-focus-label-text-color: var(--mat-sys-primary),
+      list-item-leading-icon-color: var(--mat-sys-on-surface-variant),
+      list-item-hover-leading-icon-color: var(--mat-sys-primary),
+      list-item-hover-state-layer-opacity: 0,
+      list-item-focus-state-layer-opacity: 0,
+    ));
+}
+
+
 mat-sidenav-container {
   height: calc(100vh - 64px);
   width: 100vw;
@@ -43,26 +58,9 @@ mat-sidenav {
   mat-nav-list {
     flex: 1 0 auto;
 
-    --mat-list-list-item-hover-state-layer-opacity: 0;
-    --mat-list-list-item-focus-state-layer-opacity: 0;
-    --mat-list-list-item-container-height: 40px;
+    mat-list-item {
+      height: 42px; // worktrace design
 
-    --mat-list-list-item-label-text-color: var(--mat-sys-on-surface-variant);
-    --mat-list-list-item-leading-icon-color: var(--mat-sys-on-surface-variant);
-
-    a[mat-list-item] {
-      height: 42px;
-
-      mat-icon,
-      span[matListItemTitle] {
-        opacity: 0.9;
-      }
-
-      span[matListItemTitle] {
-        font-size: 0.875rem;
-      }
-
-      &:hover,
       &.active {
         --mat-list-list-item-label-text-color: var(--mat-sys-primary);
         --mat-list-list-item-leading-icon-color: var(--mat-sys-primary);
@@ -70,15 +68,7 @@ mat-sidenav {
         --mat-list-list-item-hover-leading-icon-color: var(--mat-sys-primary);
         --mat-list-list-item-focus-label-text-color: var(--mat-sys-primary);
         --mat-list-list-item-focus-leading-icon-color: var(--mat-sys-primary);
-      }
-
-      &.active {
-
-        mat-icon,
-        span[matListItemTitle] {
-          opacity: 1;
-          font-weight: 500;
-        }
+        --mat-list-list-item-label-text-weight: 500;
       }
     }
   }
