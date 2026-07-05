@@ -1,77 +1,51 @@
-:host {
-  display: block;
-  height: 100dvh;
-  overflow: hidden;
-}
+mat-toolbar {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  height: 64px;
 
-.app-shell {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  overflow: hidden;
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+
+    .logo-img {
+      height: 40px;
+      width: auto;
+      vertical-align: middle;
+      margin-right: 12px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.4rem;
+      color: var(--mat-sys-on-surface);
+      text-decoration: none;
+    }
+
+    .space {
+      margin: auto;
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      .nav-link {
+        --mdc-text-button-label-text-color: var(--mat-sys-on-surface-variant);
+
+        &:hover {
+          --mdc-text-button-label-text-color: var(--mat-sys-primary);
+        }
+      }
+    }
+  }
 }
 
 .app-view {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.navbar {
-  /* Usamos el token semántico oficial de Material 3 para el borde de separación */
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-  padding: 0.35rem 0;
-  height: auto;
-  min-height: 64px;
-}
-
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-.nav-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.logo {
-  display: inline-flex;
-  align-items: center;
-  font-weight: 700;
-  font-size: 1.4rem;
-  /* El token sys-on-surface asegura el contraste adaptativo Light/Dark */
-  color: var(--mat-sys-on-surface);
-  text-decoration: none;
-
-  &:focus-visible {
-    outline: 2px solid var(--mat-sys-primary);
-    border-radius: 4px;
-  }
-}
-
-.logo-img {
-  height: 40px;
-  width: auto;
-  vertical-align: middle;
-  margin-right: 12px;
-}
-
-.menu {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  /* Modificación limpia usando variables de componente MDC, sin romper encapsulación ni usar ::ng-deep */
-  .nav-link {
-    --mdc-text-button-label-text-color: var(--mat-sys-on-surface-variant);
-
-    &:hover {
-      --mdc-text-button-label-text-color: var(--mat-sys-primary);
-    }
-  }
+  height: calc(100vh - 64px);
 }
