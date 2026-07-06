@@ -12,6 +12,11 @@ import {
     output
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatOptionModule } from '@angular/material/core';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Firestore, addDoc, collection, doc, getDocs, limit, query, serverTimestamp, updateDoc } from '@angular/fire/firestore';
 import { Storage, getDownloadURL, ref, uploadBytes } from '@angular/fire/storage';
 import { CandidateSearchDocument, CandidateSearchService } from '@app/services/candidate-search.service';
@@ -161,7 +166,12 @@ type DraftCandidateView = Omit<ManagedCandidateView, 'hourlyRate' | 'overtimeRat
 @Component({
     selector: 'app-create-candidate',
     imports: [
-        FormsModule
+        FormsModule,
+        MatCheckboxModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatOptionModule,
+        MatSelectModule
     ],
     templateUrl: './create-candidate.component.html',
     styleUrl: './create-candidate.component.scss',

@@ -9,6 +9,8 @@ import {
     CreateCandidateComponent
 } from '@app/features/dashboard/pages/hr/create-candidate/create-candidate.component';
 import type { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 
 interface InsuranceComplianceView {
     hasWorkersComp: boolean;
@@ -141,7 +143,7 @@ type PaginationItem = number | 'ellipsis';
 
 @Component({
     selector: 'app-candidates-list',
-    imports: [FormsModule, CreateCandidateComponent],
+    imports: [FormsModule, CreateCandidateComponent, MatFormFieldModule, MatSelectModule],
     templateUrl: './candidates-list.component.html',
     styleUrl: './candidates-list.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
