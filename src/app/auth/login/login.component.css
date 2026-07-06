@@ -28,8 +28,8 @@ mat-card-header {
 }
 
 mat-card-title {
-  font-size: 2rem !important;
-  font-weight: 700 !important;
+  font-size: 1.8rem !important;
+  font-weight: 600 !important;
   color: var(--mat-sys-primary);
   letter-spacing: -0.5px;
   margin-bottom: 0.5rem;
@@ -84,7 +84,7 @@ button[mat-flat-button] {
   gap: 0.5rem;
   padding: 1.5rem 1rem;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   border-radius: 2rem;
   transition: transform 0.1s ease, filter 0.2s ease;
 }
