@@ -1,64 +1,74 @@
-# Compiled output
-/dist
-/tmp
-/out-tsc
+```
+# Compiled and build artifacts
+*.pyc
+__pycache__/
+*.o
+*.obj
+*.class
+*.exe
+*.dll
+*.so
+*.a
+*.out
+dist/
+build/
+target/
 
-# Node
+# Dependencies
 node_modules/
+venv/
+.venv/
+.env
+.env.local
+.env.*
 
-# IDEs and editors
-/.idea
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+*.swo
 
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-*.code-workspace
-.history/*
-
-# Angular cache
-/.angular/cache
-
-# Firebase
-/.firebase
-
-# Misc
-/.sass-cache
-/connect.lock
-/coverage
-/libpeerconnection.log
-npm-debug.log
-yarn-error.log
-testem.log
-/typings
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
 
 # System files
 .DS_Store
 Thumbs.db
 
-# Cypress
-/cypress/videos
-/cypress/screenshots
-/cypress/downloads
+# Testing and coverage
+.coverage
+coverage/
+htmlcov/
+.mypy_cache/
+.pytest_cache/
 
-# Local agent skills
-/.agents/skills
+# Gradle
+.gradle/
 
-# Environment variables
-.env*
-!.env.example
-
-# Cloud Functions
-functions/lib/
-functions/dist/
-functions/.runtimeconfig.json
-firebase-debug.log
-*.log
+# Compressed files
+*.zip
+*.gz
+*.tar
+*.tgz
+*.bz2
+*.xz
+*.7z
+*.rar
+*.zst
+*.lz4
+*.lzh
+*.cab
+*.arj
+*.rpm
+*.deb
+*.Z
+*.lz
+*.lzo
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.tar.zst
+```
