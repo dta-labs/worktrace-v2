@@ -1,30 +1,24 @@
 <div class="page settings-page" (click)="closeMenus()">
   <header class="settings-topbar">
     <div>
-      <div class="title">Settings</div>
-      <div class="subtitle">Manage workspace preferences, permissions, bid defaults, and human resources configuration.
-      </div>
+      <h1 class="title">Settings</h1>
+      <p class="subtitle">Manage workspace preferences, permissions, bid defaults, and human resources configuration.</p>
     </div>
   </header>
 
-  <nav class="settings-tabs wtv-tabs" aria-label="Settings sub navigation">
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='general'"
-      (click)="setTab('general')">General</button>
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='appearance'"
-      (click)="setTab('appearance')">Appearance</button>
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='user-permissions'"
-      (click)="setTab('user-permissions')">User Permissions</button>
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='bids-configuration'"
-      (click)="setTab('bids-configuration')">Bids Configuration</button>
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='hr-configuration'"
-      (click)="setTab('hr-configuration')">Human Resources Configuration</button>
-  </nav>
+  <mat-tab-group class="settings-tabs" [selectedIndex]="getTabIndex(activeTab)" (selectedIndexChange)="onTabChange($event)" aria-label="Settings sub navigation">
+    <mat-tab label="General"></mat-tab>
+    <mat-tab label="Appearance"></mat-tab>
+    <mat-tab label="User Permissions"></mat-tab>
+    <mat-tab label="Bids Configuration"></mat-tab>
+    <mat-tab label="Human Resources Configuration"></mat-tab>
+  </mat-tab-group>
 
   <div class="settings-content">
     @if (activeTab==='general') {
     <div class="settings-stack">
-      <section class="wtv-card settings-hero">
-        <div class="wtv-card__body settings-hero__body">
+      <mat-card class="wtv-card settings-hero">
+        <mat-card-content class="wtv-card__body settings-hero__body">
           <div>
             <p class="wtv-eyebrow">Workspace configuration</p>
             <h2 class="wtv-title">General settings</h2>
@@ -33,30 +27,32 @@
               currency, and default landing pages.
             </p>
           </div>
-          <span class="wtv-chip wtv-chip--info">Foundation ready</span>
-        </div>
-      </section>
+          <mat-chip-set>
+            <mat-chip color="primary">Foundation ready</mat-chip>
+          </mat-chip-set>
+        </mat-card-content>
+      </mat-card>
       <section class="wtv-grid wtv-grid--2">
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body">
+        <mat-card class="wtv-card settings-card">
+          <mat-card-content class="wtv-card__body">
             <div class="settings-mini-title">What will live here</div>
-            <ul class="settings-list">
-              <li>Default language</li>
-              <li>Timezone</li>
-              <li>Date format</li>
-              <li>Currency</li>
-              <li>Default landing page</li>
-            </ul>
-          </div>
-        </article>
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body">
+            <mat-list>
+              <mat-list-item>Default language</mat-list-item>
+              <mat-list-item>Timezone</mat-list-item>
+              <mat-list-item>Date format</mat-list-item>
+              <mat-list-item>Currency</mat-list-item>
+              <mat-list-item>Default landing page</mat-list-item>
+            </mat-list>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="wtv-card settings-card">
+          <mat-card-content class="wtv-card__body">
             <div class="settings-mini-title">Implementation note</div>
             <p class="settings-copy settings-copy--small">
               We are only preparing the visual structure right now. No global settings logic has been connected yet.
             </p>
-          </div>
-        </article>
+          </mat-card-content>
+        </mat-card>
       </section>
     </div>
     }

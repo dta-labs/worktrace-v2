@@ -2,6 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatCardModule } from '@angular/material/card';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatChipSet, MatChip } from '@angular/material/chips';
+import { MatListModule } from '@angular/material/list';
 import { Subscription } from 'rxjs';
 import { DriveSettingsService } from '../../../../core/services/drive-settings.service';
 import { BidsSettingsService } from '../../../../core/services/bids-settings.service';
@@ -16,7 +24,20 @@ type WorkerFolderNamingMode = 'last_first' | 'first_last' | 'last_only' | 'first
 
 @Component({
   selector: 'app-settings-page',
-  imports: [CommonModule, FormsModule, MatCheckboxModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatCheckboxModule,
+    MatCardModule,
+    MatTabsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatChipSet,
+    MatChip,
+    MatListModule
+  ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss'
 })
@@ -159,6 +180,16 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   setTab(tab: SettingsTab) {
     this.activeTab = tab;
+  }
+
+  getTabIndex(tab: SettingsTab): number {
+    const tabs: SettingsTab[] = ['general', 'appearance', 'user-permissions', 'bids-configuration', 'hr-configuration'];
+    return tabs.indexOf(tab);
+  }
+
+  onTabChange(index: number): void {
+    const tabs: SettingsTab[] = ['general', 'appearance', 'user-permissions', 'bids-configuration', 'hr-configuration'];
+    this.activeTab = tabs[index];
   }
 
   closeMenus() { }
