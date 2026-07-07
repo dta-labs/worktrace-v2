@@ -1,21 +1,6 @@
 
 import { AfterViewInit, Component, ElementRef, OnInit, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { FormsModule } from '@angular/forms';
 import { Firestore, addDoc, collection, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, serverTimestamp, startAfter, updateDoc } from '@angular/fire/firestore';
 import { Storage, getDownloadURL, ref, uploadBytes } from '@angular/fire/storage';
 import type { DocumentData, QueryConstraint, QueryDocumentSnapshot } from 'firebase/firestore';
@@ -160,27 +145,7 @@ type PaginationItem = number | 'ellipsis';
 
 @Component({
   selector: 'app-hr-page',
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatCardModule,
-    MatTabsModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-    MatCheckboxModule,
-    MatSlideToggleModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatChipsModule,
-    MatSnackBarModule,
-    CreateCandidateComponent,
-    CandidatesListComponent
-  ],
+  imports: [FormsModule, CreateCandidateComponent, CandidatesListComponent],
   templateUrl: './hr.component.html',
   styleUrl: './hr.component.scss'
 })
@@ -292,44 +257,6 @@ export class HrPageComponent implements OnInit, AfterViewInit {
     if (tab === 'worker-records' && this.workerRecordsView === 'create') {
       setTimeout(() => this.refreshActiveSection(), 0);
     }
-  }
-
-  getTabIndex(): number {
-    const tabMap: Record<string, number> = {
-      'candidate-records': 0,
-      'worker-records': 1,
-      'user-access': 2,
-      'overview': 3,
-      'reports': 4
-    };
-    return tabMap[this.activeTab] ?? 0;
-  }
-
-  onTabChange(index: number): void {
-    const tabs: Array<'candidate-records' | 'worker-records' | 'user-access' | 'overview' | 'reports'> = [
-      'candidate-records',
-      'worker-records',
-      'user-access',
-      'overview',
-      'reports'
-    ];
-    this.setTab(tabs[index] ?? 'candidate-records');
-  }
-
-  getCandidateRecordsTabIndex(): number {
-    return this.candidateRecordsView === 'manage' ? 1 : 0;
-  }
-
-  onCandidateRecordsTabChange(index: number): void {
-    this.setCandidateRecordsView(index === 1 ? 'manage' : 'create');
-  }
-
-  getWorkerRecordsTabIndex(): number {
-    return this.workerRecordsView === 'manage' ? 1 : 0;
-  }
-
-  onWorkerRecordsTabChange(index: number): void {
-    this.setWorkerRecordsView(index === 1 ? 'manage' : 'create');
   }
 
   setWorkerRecordsView(view: 'create' | 'manage') {
