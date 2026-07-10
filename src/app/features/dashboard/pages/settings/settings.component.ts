@@ -2,6 +2,15 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatCardModule } from '@angular/material/card';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatChipSet, MatChip } from '@angular/material/chips';
+import { MatListModule } from '@angular/material/list';
 import { Subscription } from 'rxjs';
 import { DriveSettingsService } from '../../../../core/services/drive-settings.service';
 import { BidsSettingsService } from '../../../../core/services/bids-settings.service';
@@ -9,23 +18,33 @@ import { DriveFunctionsService } from '../../../../core/services/drive-functions
 
 import { ThemeService } from "@app/core/theme/theme.service";
 
-type SettingsTab = 'general' | 'appearance' | 'user-permissions' | 'bids-configuration' | 'hr-configuration';
 type ThemeId = 'dark' | 'midnight' | 'light' | 'aurora' | 'system';
 type DensityId = 'compact' | 'comfortable' | 'spacious';
 type WorkerFolderNamingMode = 'last_first' | 'first_last' | 'last_only' | 'first_only';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [CommonModule, FormsModule, MatCheckboxModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatDividerModule,
+    MatCheckboxModule,
+    MatCardModule,
+    MatTabsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatChipSet,
+    MatChip,
+    MatListModule
+  ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss'
 })
 export class SettingsPageComponent implements OnInit, OnDestroy {
-  activeTab: SettingsTab = 'general';
+  themeService = inject(ThemeService);
 
-  themeService = inject(ThemeService)
-
-  //selectedTheme: ThemeId = 'dark';
   selectedTheme: ThemeId = this.themeService.current();
   selectedDensity: DensityId = 'comfortable';
 
@@ -101,8 +120,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
         this.bidsError = '';
 
         this.bidsEnabled = doc?.enabled ?? true;
-        // Bids configuration must read only from settings/bids.
-        // Do not fallback to HR / settings/drive here.
         this.bidsRootFolderId = doc?.rootFolderId ?? '';
         this.bidsRootFolderName = doc?.rootFolderName ?? '';
         this.bidsRootFolderUrl = doc?.rootFolderUrl ?? '';
@@ -155,10 +172,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.hrSub?.unsubscribe();
     this.bidsSub?.unsubscribe();
-  }
-
-  setTab(tab: SettingsTab) {
-    this.activeTab = tab;
   }
 
   closeMenus() { }
@@ -383,7 +396,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   }
 
   changeTheme() {
-
     if (this.selectedTheme === 'system') {
       this.themeService.initFromStorage();
     } else {
@@ -391,4 +403,3 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     }
   }
 }
-

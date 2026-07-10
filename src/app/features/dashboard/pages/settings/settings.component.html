@@ -1,499 +1,559 @@
-<div class="page settings-page" (click)="closeMenus()">
-  <header class="settings-topbar">
-    <div>
-      <div class="title">Settings</div>
-      <div class="subtitle">Manage workspace preferences, permissions, bid defaults, and human resources configuration.
-      </div>
-    </div>
+<div class="settings-page" (click)="closeMenus()">
+  <header>
+    <h1>Settings</h1>
+    <p>
+      Manage workspace preferences, permissions, bid defaults, and human resources configuration.
+    </p>
   </header>
 
-  <nav class="settings-tabs wtv-tabs" aria-label="Settings sub navigation">
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='general'"
-      (click)="setTab('general')">General</button>
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='appearance'"
-      (click)="setTab('appearance')">Appearance</button>
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='user-permissions'"
-      (click)="setTab('user-permissions')">User Permissions</button>
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='bids-configuration'"
-      (click)="setTab('bids-configuration')">Bids Configuration</button>
-    <button class="settings-tab wtv-tab" type="button" [class.is-active]="activeTab==='hr-configuration'"
-      (click)="setTab('hr-configuration')">Human Resources Configuration</button>
-  </nav>
+  <mat-tab-group class="settings-tabs" [mat-stretch-tabs]="false" aria-label="Settings sub navigation">
 
-  <div class="settings-content">
-    @if (activeTab==='general') {
-    <div class="settings-stack">
-      <section class="wtv-card settings-hero">
-        <div class="wtv-card__body settings-hero__body">
-          <div>
-            <p class="wtv-eyebrow">Workspace configuration</p>
-            <h2 class="wtv-title">General settings</h2>
-            <p class="settings-copy">
-              This area will centralize global preferences for language, timezone, date formats,
-              currency, and default landing pages.
-            </p>
-          </div>
-          <span class="wtv-chip wtv-chip--info">Foundation ready</span>
-        </div>
-      </section>
-      <section class="wtv-grid wtv-grid--2">
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body">
-            <div class="settings-mini-title">What will live here</div>
-            <ul class="settings-list">
-              <li>Default language</li>
-              <li>Timezone</li>
-              <li>Date format</li>
-              <li>Currency</li>
-              <li>Default landing page</li>
-            </ul>
-          </div>
-        </article>
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body">
-            <div class="settings-mini-title">Implementation note</div>
-            <p class="settings-copy settings-copy--small">
-              We are only preparing the visual structure right now. No global settings logic has been connected yet.
-            </p>
-          </div>
-        </article>
-      </section>
-    </div>
-    }
-
-    @if (activeTab==='appearance') {
-    <div class="settings-stack">
-      <section class="wtv-card settings-hero">
-        <div class="wtv-card__body settings-hero__body">
-          <div>
-            <p class="wtv-eyebrow">Visual system</p>
-            <h2 class="wtv-title">Appearance preferences</h2>
-            <p class="settings-copy">
-              Define the visual environment users will choose from later. This stage prepares the structure without
-              saving runtime preferences yet.
-            </p>
-          </div>
-          <span class="wtv-chip wtv-chip--warning">Draft zone</span>
-        </div>
-      </section>
-      <section class="wtv-grid wtv-grid--2 appearance-layout">
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body settings-card__body--tight">
-            <div class="settings-section-head">
-              <div>
-                <div class="settings-mini-title">Dark modes</div>
-                <p class="settings-copy settings-copy--small">Two darker environments for technical and late-hour
-                  workflows.</p>
-              </div>
-            </div>
-            <div class="option-grid option-grid--themes">
-              @for (option of darkThemeOptions; track option) {
-              <button type="button" class="option-card" [class.active]="selectedTheme === option.id"
-                (click)="selectedTheme = option.id">
-                <span class="theme-preview theme-preview--{{ option.id }}"></span>
-                <span class="option-card__title">{{ option.label }}</span>
-                <span class="option-card__desc">{{ option.description }}</span>
-              </button>
-              }
-            </div>
-          </div>
-        </article>
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body settings-card__body--tight">
-            <div class="settings-section-head">
-              <div>
-                <div class="settings-mini-title">Light modes</div>
-                <p class="settings-copy settings-copy--small">Two brighter interfaces for office, estimating, and
-                  everyday use.</p>
-              </div>
-            </div>
-            <div class="option-grid option-grid--themes">
-              @for (option of lightThemeOptions; track option) {
-              <button type="button" class="option-card" [class.active]="selectedTheme === option.id"
-                (click)="selectedTheme = option.id">
-                <span class="theme-preview theme-preview--{{ option.id }}"></span>
-                <span class="option-card__title">{{ option.label }}</span>
-                <span class="option-card__desc">{{ option.description }}</span>
-              </button>
-              }
-            </div>
-          </div>
-        </article>
-      </section>
-      <section class="wtv-grid wtv-grid--2 appearance-layout">
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body settings-card__body--tight">
-            <div class="settings-section-head">
-              <div>
-                <div class="settings-mini-title">Interface density</div>
-                <p class="settings-copy settings-copy--small">Control how compact the interface should feel across
-                  tables and forms.</p>
-              </div>
-            </div>
-            <div class="option-grid option-grid--density">
-              @for (option of densityOptions; track option) {
-              <button type="button" class="option-card option-card--density"
-                [class.active]="selectedDensity === option.id" (click)="selectedDensity = option.id">
-                <span class="density-lines density-lines--{{ option.id }}">
-                  <span></span><span></span><span></span>
-                </span>
-                <span class="option-card__title">{{ option.label }}</span>
-                <span class="option-card__desc">{{ option.description }}</span>
-              </button>
-              }
-            </div>
-          </div>
-        </article>
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body settings-card__body--tight">
-            <div class="settings-section-head">
-              <div>
-                <div class="settings-mini-title">Preview summary</div>
-                <p class="settings-copy settings-copy--small">A quick read of the currently selected combination.</p>
-              </div>
-            </div>
-            <div class="appearance-summary appearance-summary--{{ selectedTheme }}">
-              <div class="appearance-summary__surface">
-                <div class="appearance-summary__bar"></div>
-                <div class="appearance-summary__panel appearance-summary__panel--primary"></div>
-                <div class="appearance-summary__panel appearance-summary__panel--secondary"></div>
-              </div>
-              <div class="appearance-summary__meta">
-                <div class="settings-mini-title settings-mini-title--inline">Selected theme</div>
-                <div class="appearance-summary__value">{{ selectedTheme | titlecase }}</div>
-                <div class="settings-mini-title settings-mini-title--inline">Density</div>
-                <div class="appearance-summary__value">{{ selectedDensity | titlecase }}</div>
-              </div>
-            </div>
-          </div>
-        </article>
-      </section>
-      <section class="wtv-card settings-card">
-        <div class="wtv-card__body wtv-actions settings-actions">
-          <button type="button" class="wtv-btn wtv-btn--secondary" (click)="resetAppearanceDraft()">Reset Draft</button>
-          <!--          <button type="button" class="wtv-btn wtv-btn&#45;&#45;primary" disabled>Save Preferences (next stage)</button>-->
-          <button type="button" class="wtv-btn wtv-btn--primary" (click)="changeTheme()">Save Preferences (next
-            stage)</button>
-        </div>
-      </section>
-    </div>
-    }
-
-    @if (activeTab==='user-permissions') {
-    <div class="settings-stack">
-      <section class="wtv-card settings-hero">
-        <div class="wtv-card__body settings-hero__body">
-          <div>
-            <p class="wtv-eyebrow">Roles & access</p>
-            <h2 class="wtv-title">User permissions</h2>
-            <p class="settings-copy">
-              This tab will define who can create, edit, approve, archive, and administer data inside WorkTrace.
-            </p>
-          </div>
-          <span class="wtv-chip wtv-chip--neutral">Planned</span>
-        </div>
-      </section>
-      <section class="wtv-grid wtv-grid--2">
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body">
-            <div class="settings-mini-title">Target roles</div>
-            <ul class="settings-list">
-              <li>Admin</li>
-              <li>Estimator / Bidder</li>
-              <li>Project Manager</li>
-              <li>Viewer / Read only</li>
-            </ul>
-          </div>
-        </article>
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body">
-            <div class="settings-mini-title">Future controls</div>
-            <ul class="settings-list">
-              <li>Create and edit bids</li>
-              <li>Manage workers and companies</li>
-              <li>Approve deletions and restores</li>
-              <li>Access settings and integrations</li>
-            </ul>
-          </div>
-        </article>
-      </section>
-    </div>
-    }
-
-    @if (activeTab==='bids-configuration') {
-    <div class="settings-stack">
-      <section class="wtv-card settings-hero">
-        <div class="wtv-card__body settings-hero__body">
-          <div>
-            <p class="wtv-eyebrow">Construction workflow defaults</p>
-            <h2 class="wtv-title">Bids configuration</h2>
-            <p class="settings-copy">
-              Configure the Google Drive root used for bids and define the default folder structure created for every
-              bid workspace.
-            </p>
-          </div>
-          <span class="wtv-chip wtv-chip--info">Connected to Firestore</span>
-        </div>
-      </section>
-      <section class="wtv-card settings-card">
-        <div class="wtv-card__body settings-card__body--tight">
-          <div class="drive-row">
-            <div class="drive-k">Status</div>
-            <div class="drive-v">
-              <span class="pill" [class.ok]="bidsEnabled" [class.off]="!bidsEnabled">{{ bidsEnabled ? 'Enabled' :
-                'Disabled' }}</span>
-            </div>
-            <div class="drive-actions">
-              <mat-checkbox class="toggle" [(ngModel)]="bidsEnabled">
-                Enable Google Drive for bids
-              </mat-checkbox>
-            </div>
-          </div>
-          <div class="divider"></div>
-          <div class="drive-row">
-            <div class="drive-k">Root folder</div>
-            <div class="drive-v">
-              <div class="muted" style="margin-bottom:8px">
-                Paste the Google Drive folder ID that will act as the main root for bids and bid workspaces.
-              </div>
-              <input class="template-input" type="text" [(ngModel)]="bidsRootFolderId"
-                placeholder="Google Drive Folder ID (e.g. 1Ewqtg...)" />
-              @if (bidsRootFolderId) {
-              <div style="margin-top:10px">
-                <div><b>{{ bidsRootFolderName || 'Not validated yet' }}</b></div>
-                <div class="muted">ID: {{ bidsRootFolderId }}</div>
-                @if (bidsRootFolderUrl) {
-                <div class="muted">
-                  <a [href]="bidsRootFolderUrl" target="_blank" rel="noopener">Open in Drive</a>
-                </div>
-                }
-              </div>
-              }
-              @if (bidsValidateMsg) {
-              <div class="msg ok">{{ bidsValidateMsg }}</div>
-              }
-            </div>
-            <div class="drive-actions">
-              <button class="btn" type="button" (click)="validateBidRootFolder()"
-                [disabled]="bidsValidating || bidsLoading">
-                {{ bidsValidating ? 'Validating…' : 'Validate' }}
-              </button>
-            </div>
-          </div>
-          <div class="divider"></div>
-          <div class="settings-section-head">
-            <div>
-              <div class="settings-mini-title">Bid folder template</div>
-              <p class="settings-copy settings-copy--small">
-                These folders are created automatically when a bid workspace is initialized.
+    <mat-tab label="General">
+      <ng-template matTabContent>
+        <div class="settings-grid-layout">
+          <mat-card appearance="outlined" class="header">
+            <mat-card-header>
+              <mat-card-title>Workspace configuration</mat-card-title>
+              <mat-chip-set>
+                <mat-chip color="primary">Foundation ready</mat-chip>
+              </mat-chip-set>
+            </mat-card-header>
+            <mat-card-content>
+              <h2>General settings</h2>
+              <p>
+                This area will centralize global preferences for language, timezone, date formats,
+                currency, and default landing pages.
               </p>
-            </div>
+            </mat-card-content>
+          </mat-card>
+          <div class="two-columns">
+            <mat-card appearance="outlined">
+              <mat-card-header>
+                <mat-card-title>What will live here</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <mat-list>
+                  <mat-list-item>Default language</mat-list-item>
+                  <mat-list-item>Timezone</mat-list-item>
+                  <mat-list-item>Date format</mat-list-item>
+                  <mat-list-item>Currency</mat-list-item>
+                  <mat-list-item>Default landing page</mat-list-item>
+                </mat-list>
+              </mat-card-content>
+            </mat-card>
+            <mat-card appearance="outlined">
+              <mat-card-header>
+                <mat-card-title>Implementation note</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <p>
+                  We are only preparing the visual structure right now. No global settings logic has been connected yet.
+                </p>
+              </mat-card-content>
+            </mat-card>
           </div>
-          @if (!bidsLoading) {
-          <div class="template-list">
-            @for (name of bidFolderTemplate; track name; let i = $index) {
-            <div class="template-item">
-              <input class="template-input" type="text" [(ngModel)]="bidFolderTemplate[i]" placeholder="Folder name" />
-              <button class="icon-btn" type="button" (click)="removeBidTemplateRow(i)"
-                [disabled]="bidFolderTemplate.length<=1">×</button>
-            </div>
-            }
-            <div class="template-actions">
-              <button class="btn" type="button" (click)="addBidTemplateRow()">+ Add folder</button>
-              <button class="btn" type="button" (click)="resetBidTemplate()">Reset default</button>
-            </div>
-          </div>
-          } @else {
-          <div class="muted">Loading bid settings…</div>
-          }
-          @if (bidsError) {
-          <div class="msg error">{{ bidsError }}</div>
-          }
-          @if (bidsInfoMsg && !bidsError) {
-          <div class="msg">{{ bidsInfoMsg }}</div>
-          }
-          @if (bidsSavedMsg) {
-          <div class="msg ok">{{ bidsSavedMsg }}</div>
-          }
         </div>
-      </section>
-      <section class="wtv-grid wtv-grid--2">
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body">
-            <div class="settings-mini-title">What this controls</div>
-            <ul class="settings-list">
-              <li>Default bid workspace folders</li>
-              <li>Independent Google Drive root for bids</li>
-              <li>Consistent estimating package structure</li>
-              <li>Cleaner handoff to PM and accounting</li>
-            </ul>
+      </ng-template>
+    </mat-tab>
+
+    <mat-tab label="Appearance">
+      <ng-template matTabContent>
+        <div class="settings-grid-layout">
+          <mat-card appearance="outlined" class="header">
+            <mat-card-header>
+              <mat-card-title>Visual system</mat-card-title>
+              <mat-chip-set>
+                <mat-chip color="accent">Draft zone</mat-chip>
+              </mat-chip-set>
+            </mat-card-header>
+            <mat-card-content>
+              <h2>Appearance preferences</h2>
+              <p>
+                Define the visual environment users will choose from later. This stage prepares the structure without
+                saving runtime preferences yet.
+              </p>
+            </mat-card-content>
+          </mat-card>
+          <div class="two-columns">
+            <mat-card appearance="outlined">
+              <mat-card-header>
+                <mat-card-title>Dark modes</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <p>
+                  Two darker environments for technical and late-hour workflows.
+                </p>
+                <div class="two-columns">
+                  @for (option of darkThemeOptions; track option) {
+                  <mat-card appearance="outlined" [class.active]="selectedTheme === option.id"
+                    (click)="selectedTheme = option.id" class="option-card">
+                    <mat-card-content>
+                      <span class="theme-preview theme-preview--{{ option.id }}"></span>
+                      <span class="option-card__title">{{ option.label }}</span>
+                      <span>{{ option.description }}</span>
+                    </mat-card-content>
+                  </mat-card>
+                  }
+                </div>
+              </mat-card-content>
+            </mat-card>
+            <mat-card appearance="outlined">
+              <mat-card-header>
+                <mat-card-title>Light modes</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <p>
+                  Two brighter interfaces for office, estimating, and everyday use.
+                </p>
+                <div class="two-columns">
+                  @for (option of lightThemeOptions; track option) {
+                  <mat-card appearance="outlined" [class.active]="selectedTheme === option.id"
+                    (click)="selectedTheme = option.id" class="option-card">
+                    <mat-card-content>
+                      <span class="theme-preview theme-preview--{{ option.id }}"></span>
+                      <span class="option-card__title">{{ option.label }}</span>
+                      <span>{{ option.description }}</span>
+                    </mat-card-content>
+                  </mat-card>
+                  }
+                </div>
+              </mat-card-content>
+            </mat-card>
+            <mat-card appearance="outlined">
+              <mat-card-header>
+                <mat-card-title>Interface density</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <p>
+                  Control how compact the interface should feel across
+                  tables and forms.
+                </p>
+                <div class="three-columns">
+                  @for (option of densityOptions; track option) {
+                  <mat-card appearance="outlined" [class.active]="selectedDensity === option.id"
+                    (click)="selectedDensity = option.id" class="option-card">
+                    <mat-card-content>
+                      <span class="density-lines density-lines--{{ option.id }}">
+                        <span></span><span></span><span></span>
+                      </span>
+                      <span class="option-card__title">{{ option.label }}</span>
+                      <span>{{ option.description }}</span>
+                    </mat-card-content>
+                  </mat-card>
+                  }
+                </div>
+              </mat-card-content>
+            </mat-card>
+            <mat-card appearance="outlined">
+              <mat-card-header>
+                <mat-card-title>Preview summary</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <p>
+                  A quick read of the currently selected combination.
+                </p>
+                <div class="appearance-summary appearance-summary--{{ selectedTheme }}">
+                  <div class="appearance-summary__surface">
+                    <div class="appearance-summary__bar"></div>
+                    <div class="appearance-summary__panel appearance-summary__panel--primary"></div>
+                    <div class="appearance-summary__panel appearance-summary__panel--secondary"></div>
+                  </div>
+                  <div class="appearance-summary__meta">
+                    <div class="settings-mini-title settings-mini-title--inline">Selected theme</div>
+                    <div class="appearance-summary__value">{{ selectedTheme | titlecase }}</div>
+                    <div class="settings-mini-title settings-mini-title--inline">Density</div>
+                    <div class="appearance-summary__value">{{ selectedDensity | titlecase }}</div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
           </div>
-        </article>
-        <article class="wtv-card settings-card">
-          <div class="wtv-card__body settings-card__body--tight">
-            <div class="settings-mini-title">Save</div>
-            <p class="settings-copy settings-copy--small">
-              This action stores only the bid root and bid folder template in Firestore.
-            </p>
-            <div class="settings-save-box">
-              <button class="btn primary" type="button" (click)="saveBidSettings()"
-                [disabled]="bidsSaving || bidsLoading">
+          <mat-card appearance="outlined" class="footer">
+            <mat-card-content>
+              <button matButton="outlined" (click)="resetAppearanceDraft()">Reset Draft</button>
+              <button matButton="filled" (click)="changeTheme()">Save Preferences (next stage)</button>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </ng-template>
+    </mat-tab>
+
+    <mat-tab label="User Permissions">
+      <ng-template matTabContent>
+        <div class="settings-grid-layout">
+          <mat-card appearance="outlined" class="header">
+            <mat-card-header>
+              <mat-card-title>Roles & access</mat-card-title>
+              <mat-chip-set>
+                <mat-chip color="primary">Planned</mat-chip>
+              </mat-chip-set>
+            </mat-card-header>
+            <mat-card-content>
+              <h2>User permissions</h2>
+              <p>
+                This tab will define who can create, edit, approve, archive, and administer data inside WorkTrace.
+              </p>
+            </mat-card-content>
+          </mat-card>
+          <div class="two-columns">
+            <mat-card appearance="outlined">
+              <mat-card-header>
+                <mat-card-title>Target roles</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <mat-list>
+                  <mat-list-item>Admin</mat-list-item>
+                  <mat-list-item>Estimator / Bidder</mat-list-item>
+                  <mat-list-item>Project Manager</mat-list-item>
+                  <mat-list-item>Viewer / Read only</mat-list-item>
+                </mat-list>
+              </mat-card-content>
+            </mat-card>
+            <mat-card appearance="outlined">
+              <mat-card-header>
+                <mat-card-title>Future controls</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <mat-list>
+                  <mat-list-item>AdminCreate and edit bids</mat-list-item>
+                  <mat-list-item>Manage workers and companies</mat-list-item>
+                  <mat-list-item>Approve deletions and restores</mat-list-item>
+                  <mat-list-item>Access settings and integrations</mat-list-item>
+                </mat-list>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </ng-template>
+    </mat-tab>
+
+    <mat-tab label="Bids Configuration">
+      <ng-template matTabContent>
+        <div class="settings-grid-layout">
+          <mat-card appearance="outlined" class="header">
+            <mat-card-header>
+              <mat-card-title>Construction workflow defaults</mat-card-title>
+              <mat-chip-set>
+                <mat-chip color="primary">Connected to Firestore</mat-chip>
+              </mat-chip-set>
+            </mat-card-header>
+            <mat-card-content>
+              <h2>Bids configuration</h2>
+              <p>
+                Configure the Google Drive root used for bids and define the default folder structure created for every
+                bid workspace.
+              </p>
+            </mat-card-content>
+          </mat-card>
+          <mat-card appearance="outlined">
+            <mat-card-content>
+              <div class="row-section">
+                <div class="row-label">
+                  <h3 class="secondary-upper-bold">Status</h3>
+                </div>
+                <div class="row-content">
+                  <mat-chip-set>
+                    <mat-chip [class.ok]="bidsEnabled" [class.off]="!bidsEnabled">
+                      {{ bidsEnabled ? 'Enabled' : 'Disabled' }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </div>
+                <div class="row-action">
+                  <mat-checkbox [(ngModel)]="bidsEnabled">
+                    Enable Google Drive for bids
+                  </mat-checkbox>
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <div class="row-section">
+                <div class="row-label">
+                  <h3 class="secondary-upper-bold">Root folder</h3>
+                </div>
+                <div class="row-content">
+                  <div>
+                    Paste the Google Drive folder ID that will act as the main root for bids and bid workspaces.
+                  </div>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <input matInput type="text" [(ngModel)]="bidsRootFolderId"
+                      placeholder="Google Drive Folder ID (e.g. 1Ewqtg...)" />
+                    <button matButton="" matSuffix (click)="validateBidRootFolder()"
+                      [disabled]="bidsValidating || bidsLoading">
+                      <mat-icon>check</mat-icon>
+                      {{ bidsValidating ? 'Validating…' : 'Validate' }}
+                    </button>
+                  </mat-form-field>
+                  @if (bidsRootFolderId) {
+                  <div>
+                    <p><b>{{ bidsRootFolderName || 'Not validated yet' }}</b></p>
+                    <p>ID: {{ bidsRootFolderId }}</p>
+                    @if (bidsRootFolderUrl) {
+                    <div>
+                      <a matButton="outlined" [href]="bidsRootFolderUrl" target="_blank" rel="noopener">
+                        Open in Drive
+                      </a>
+                    </div>
+                    }
+                  </div>
+                  }
+                  @if (bidsValidateMsg) {
+                  <div class="msg ok">{{ bidsValidateMsg }}</div>
+                  }
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <div class="row-section">
+                <div class="row-label">
+                  <h3 class="secondary-upper-bold">Folder template</h3>
+                </div>
+                <div class="row-content">
+                  <div>
+                    These folders are created automatically when a bid workspace is initialized.
+                  </div>
+                  @if (!bidsLoading) {
+                  <div class="template-list">
+                    @for (name of bidFolderTemplate; track name; let i = $index) {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <input matInput [(ngModel)]="bidFolderTemplate[i]" placeholder="Folder name" />
+
+                      <button mat-icon-button matSuffix (click)="removeBidTemplateRow(i)"
+                        [disabled]="bidFolderTemplate.length <= 1" aria-label="Remove folder">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </mat-form-field>
+                    }
+                    <div class="template-actions">
+                      <button matButton="filled" (click)="addBidTemplateRow()">
+                        <mat-icon>add</mat-icon> Add folder
+                      </button>
+                      <button matButton="outlined" (click)="resetBidTemplate()">
+                        Reset default
+                      </button>
+                    </div>
+                  </div>
+                  } @else {
+                  <div>Loading bid settings…</div>
+                  }
+                  @if (bidsError) {
+                  <div class="msg error">{{ bidsError }}</div>
+                  }
+                  @if (bidsInfoMsg && !bidsError) {
+                  <div class="msg">{{ bidsInfoMsg }}</div>
+                  }
+                  @if (bidsSavedMsg) {
+                  <div class="msg ok">{{ bidsSavedMsg }}</div>
+                  }
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+          <!-- Dejarlo como una ayuda en un dialog -->
+          <!-- <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>What this controls</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-list class="settings-list">
+                <mat-list-item>Default bid workspace folders</mat-list-item>
+                <mat-list-item>Independent Google Drive root for bids</mat-list-item>
+                <mat-list-item>Consistent estimating package structure</mat-list-item>
+                <mat-list-item>Cleaner handoff to PM and accounting</mat-list-item>
+              </mat-list>
+            </mat-card-content>
+          </mat-card> -->
+          <mat-card appearance="outlined" class="footer">
+            <mat-card-content>
+              <button matButton="filled" (click)="saveBidSettings()" [disabled]="bidsSaving || bidsLoading">
                 {{ bidsSaving ? 'Saving…' : 'Save bid configuration' }}
               </button>
-            </div>
-          </div>
-        </article>
-      </section>
-    </div>
-    }
-
-    @if (activeTab==='hr-configuration') {
-    <div class="settings-stack">
-      <section class="wtv-card settings-hero">
-        <div class="wtv-card__body settings-hero__body">
-          <div>
-            <p class="wtv-eyebrow">Workers document architecture</p>
-            <h2 class="wtv-title">Human resources configuration</h2>
-            <p class="settings-copy">
-              Configure the Google Drive root, the fixed path for worker files, the worker folder naming rule, and the
-              default subfolders created for every employee record.
-            </p>
-          </div>
-          <span class="wtv-chip wtv-chip--warning">Drive dependent</span>
+            </mat-card-content>
+          </mat-card>
         </div>
-      </section>
-      <section class="wtv-card settings-card">
-        <div class="wtv-card__body settings-card__body--tight">
-          <div class="drive-row">
-            <div class="drive-k">Status</div>
-            <div class="drive-v">
-              <span class="pill" [class.ok]="driveEnabled" [class.off]="!driveEnabled">{{ driveEnabled ? 'Enabled' :
-                'Disabled' }}</span>
-            </div>
-            <div class="drive-actions">
-              <mat-checkbox class="toggle" [(ngModel)]="driveEnabled">
-                Enable Google Drive for workers
-              </mat-checkbox>
-            </div>
-          </div>
-          <div class="divider"></div>
-          <div class="drive-row">
-            <div class="drive-k">Root folder</div>
-            <div class="drive-v">
-              <div class="muted" style="margin-bottom:8px">
-                Paste the Google Drive folder ID that will act as the main root for workers and other HR files.
-              </div>
-              <input class="template-input" type="text" [(ngModel)]="driveRootFolderId"
-                placeholder="Google Drive Folder ID (e.g. 1Ewqtg...)" />
-              @if (driveRootFolderId) {
-              <div style="margin-top:10px">
-                <div><b>{{ driveRootFolderName || 'Not validated yet' }}</b></div>
-                <div class="muted">ID: {{ driveRootFolderId }}</div>
-                @if (driveRootFolderUrl) {
-                <div class="muted">
-                  <a [href]="driveRootFolderUrl" target="_blank" rel="noopener">Open in Drive</a>
+      </ng-template>
+    </mat-tab>
+
+    <mat-tab label="Human Resources Configuration">
+      <ng-template matTabContent>
+        <div class="settings-grid-layout">
+          <mat-card appearance="outlined" class="header">
+            <mat-card-header>
+              <mat-card-title>Workers document architecture</mat-card-title>
+              <mat-chip-set>
+                <mat-chip color="accent">Drive dependent</mat-chip>
+              </mat-chip-set>
+            </mat-card-header>
+            <mat-card-content>
+              <h2>Human resources configuration</h2>
+              <p>
+                Configure the Google Drive root, the fixed path for worker files, the worker folder naming rule, and the
+                default subfolders created for every employee record.
+              </p>
+            </mat-card-content>
+          </mat-card>
+          <mat-card appearance="outlined">
+            <mat-card-content>
+              <div class="row-section">
+                <div class="row-label">
+                  <h3 class="secondary-upper-bold">Status</h3>
                 </div>
-                }
-              </div>
-              }
-              @if (driveValidateMsg) {
-              <div class="msg ok">{{ driveValidateMsg }}</div>
-              }
-            </div>
-            <div class="drive-actions">
-              <button class="btn" type="button" (click)="validateHrRootFolder()"
-                [disabled]="driveValidating || driveLoading">
-                {{ driveValidating ? 'Validating…' : 'Validate' }}
-              </button>
-            </div>
-          </div>
-          <div class="divider"></div>
-          <div class="drive-row" style="align-items:flex-start">
-            <div class="drive-k">Fixed path</div>
-            <div class="drive-v">
-              <div class="muted" style="margin-bottom:10px">
-                WorkTrace will create or reuse this path before creating the worker-specific folder.
-              </div>
-              <div class="template-list template-list--2">
-                <div class="template-item">
-                  <input class="template-input" type="text" [(ngModel)]="driveHumanResourcesFolderName"
-                    placeholder="07-HUMAN RESOURCES" />
+                <div class="row-content">
+                  <mat-chip-set>
+                    <mat-chip [class.ok]="driveEnabled" [class.off]="!driveEnabled">
+                      {{ driveEnabled ? 'Enabled' : 'Disabled' }}
+                    </mat-chip>
+                  </mat-chip-set>
                 </div>
-                <div class="template-item">
-                  <input class="template-input" type="text" [(ngModel)]="driveWorkersFolderName"
-                    placeholder="WORKERS" />
+                <div class="row-action">
+                  <mat-checkbox [(ngModel)]="driveEnabled">
+                    Enable Google Drive for workers
+                  </mat-checkbox>
                 </div>
               </div>
-              <div class="preview-box">
-                <div class="preview-box__label">Path preview</div>
-                <div class="preview-box__value">{{ driveHumanResourcesFolderName || '07-HUMAN RESOURCES' }} / {{
-                  driveWorkersFolderName || 'WORKERS' }} / {{ workerFolderPreview() }}</div>
-              </div>
-            </div>
-            <div class="drive-actions"></div>
-          </div>
-          <div class="divider"></div>
-          <div class="drive-row" style="align-items:flex-start">
-            <div class="drive-k">Worker folder naming</div>
-            <div class="drive-v">
-              <div class="muted" style="margin-bottom:10px">
-                Decide whether each worker folder should use the first name, the last name, or both.
-              </div>
-              <div class="option-grid option-grid--naming">
-                @for (option of workerNamingOptions; track option) {
-                <button type="button" class="option-card option-card--naming"
-                  [class.active]="workerFolderNamingMode === option.id" (click)="workerFolderNamingMode = option.id">
-                  <span class="option-card__title">{{ option.label }}</span>
-                  <span class="option-card__desc">{{ option.description }}</span>
-                </button>
-                }
-              </div>
-            </div>
-            <div class="drive-actions"></div>
-          </div>
-          <div class="divider"></div>
-          <div class="drive-row" style="align-items:flex-start">
-            <div class="drive-k">Default worker subfolders</div>
-            <div class="drive-v">
-              <div class="muted" style="margin-bottom:10px">
-                These are the default folders created inside each worker record. Keep photo and documents here, then add
-                only the folders your operation really needs.
-              </div>
-              @if (!driveLoading) {
-              <div class="template-list">
-                @for (name of workerSubfolderTemplate; track name; let i = $index) {
-                <div class="template-item">
-                  <input class="template-input" type="text" [(ngModel)]="workerSubfolderTemplate[i]"
-                    placeholder="Folder name" />
-                  <button class="icon-btn" type="button" (click)="removeWorkerTemplateRow(i)"
-                    [disabled]="workerSubfolderTemplate.length<=1">×</button>
+
+              <mat-divider></mat-divider>
+
+              <div class="row-section">
+                <div class="row-label">
+                  <h3 class="secondary-upper-bold">Root folder</h3>
                 </div>
-                }
-                <div class="template-actions">
-                  <button class="btn" type="button" (click)="addWorkerTemplateRow()">+ Add folder</button>
-                  <button class="btn" type="button" (click)="resetWorkerTemplate()">Reset default</button>
+                <div class="row-content">
+                  <div>
+                    Paste the Google Drive folder ID that will act as the main root for workers and other HR files.
+                  </div>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <input matInput type="text" [(ngModel)]="driveRootFolderId"
+                      placeholder="Google Drive Folder ID (e.g. 1Ewqtg...)" />
+                    <button matButton="" matSuffix (click)="validateHrRootFolder()"
+                      [disabled]="driveValidating || driveLoading">
+                      <mat-icon>check</mat-icon>
+                      {{ driveValidating ? 'Validating…' : 'Validate' }}
+                    </button>
+                  </mat-form-field>
+                  @if (driveRootFolderId) {
+                  <div>
+                    <p><b>{{ driveRootFolderName || 'Not validated yet' }}</b></p>
+                    <p>ID: {{ driveRootFolderId }}</p>
+                    @if (driveRootFolderUrl) {
+                    <a matButton="outlined" [href]="driveRootFolderUrl" target="_blank" rel="noopener">
+                      Open in Drive
+                    </a>
+                    }
+                  </div>
+                  }
+                  @if (driveValidateMsg) {
+                  <div class="msg ok">{{ driveValidateMsg }}</div>
+                  }
                 </div>
               </div>
-              } @else {
-              <div class="muted">Loading worker folder settings…</div>
-              }
-            </div>
-            <div class="drive-actions">
-              <button class="btn primary" type="button" (click)="saveDriveSettings()"
-                [disabled]="driveSaving || driveLoading">
+
+              <mat-divider></mat-divider>
+
+              <div class="row-section">
+                <div class="row-label">
+                  <h3 class="secondary-upper-bold">Fixed path</h3>
+                </div>
+                <div class="row-content">
+                  <div>
+                    WorkTrace will create or reuse this path before creating the worker-specific folder.
+                  </div>
+                  <div class="two-columns">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <input matInput type="text" [(ngModel)]="driveHumanResourcesFolderName"
+                        placeholder="07-HUMAN RESOURCES" />
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <input matInput type="text" [(ngModel)]="driveWorkersFolderName" placeholder="WORKERS" />
+                    </mat-form-field>
+                  </div>
+                  <div class="preview-box">
+                    <div class="preview-box__label">Path preview</div>
+                    <div class="preview-box__value">{{ driveHumanResourcesFolderName || '07-HUMAN RESOURCES' }} / {{
+                      driveWorkersFolderName || 'WORKERS' }} / {{ workerFolderPreview() }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <div class="row-section">
+                <div class="row-label">
+                  <h3 class="secondary-upper-bold">Folder naming</h3>
+                </div>
+                <div class="row-content">
+                  <div>
+                    Decide whether each worker folder should use the first name, the last name, or both.
+                  </div>
+                  <div class="two-columns">
+                    @for (option of workerNamingOptions; track option) {
+                    <mat-card appearance="outlined" [class.active]="workerFolderNamingMode === option.id"
+                      (click)="workerFolderNamingMode = option.id" class="option-card">
+                      <mat-card-content>
+                        <span class="option-card__title">{{ option.label }}</span>
+                        <span>{{ option.description }}</span>
+                      </mat-card-content>
+                    </mat-card>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <div class="row-section">
+                <div class="row-label">
+                  <h3 class="secondary-upper-bold">Folder template</h3>
+                </div>
+                <div class="row-content">
+                  <div>
+                    These are the default folders created inside each worker record. Keep photo and documents here.
+                  </div>
+                  @if (!driveLoading) {
+                  <div class="template-list">
+                    @for (name of workerSubfolderTemplate; track name; let i = $index) {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <input matInput [(ngModel)]="workerSubfolderTemplate[i]" placeholder="Folder name" />
+
+                      <button mat-icon-button matSuffix (click)="removeWorkerTemplateRow(i)"
+                        [disabled]="workerSubfolderTemplate.length <= 1" aria-label="Remove folder">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </mat-form-field>
+                    }
+                    <div class="template-actions">
+                      <button matButton="filled" (click)="addWorkerTemplateRow()">
+                        <mat-icon>add</mat-icon> Add folder
+                      </button>
+                      <button matButton="outlined" (click)="resetWorkerTemplate()">
+                        Reset default
+                      </button>
+                    </div>
+                  </div>
+                  } @else {
+                  <div>Loading worker folder settings…</div>
+                  }
+                  @if (driveError) {
+                  <div class="msg error">{{ driveError }}</div>
+                  }
+                  @if (driveSavedMsg) {
+                  <div class="msg ok">{{ driveSavedMsg }}</div>
+                  }
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+          <mat-card appearance="outlined" class="footer">
+            <mat-card-content>
+              <button matButton="filled" (click)="saveDriveSettings()" [disabled]="driveSaving || driveLoading">
                 {{ driveSaving ? 'Saving…' : 'Save HR configuration' }}
               </button>
-            </div>
-          </div>
-          @if (driveError) {
-          <div class="msg error">{{ driveError }}</div>
-          }
-          @if (driveSavedMsg) {
-          <div class="msg ok">{{ driveSavedMsg }}</div>
-          }
+            </mat-card-content>
+          </mat-card>
         </div>
-      </section>
-    </div>
-    }
-  </div>
+      </ng-template>
+    </mat-tab>
+
+  </mat-tab-group>
 </div>
