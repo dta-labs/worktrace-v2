@@ -4,8 +4,16 @@
    1. BASE & LAYOUT
    ========================================================================== */
 
-.settings-page {
-  >header p {
+.settings-page>header {
+  margin-bottom: 24px;
+
+  h1 {
+    font-weight: 500;
+    color: var(--mat-sys-on-surface);
+    margin-bottom: 8px;
+  }
+
+  p {
     color: var(--mat-sys-secondary);
   }
 }
@@ -36,12 +44,12 @@
 mat-card {
   mat-card-title {
     font-size: var(--mat-sys-title-small);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.5px;
   }
 
   mat-card-content {
-    color: var(--mat-sys-secondary-fixed-dim);
+    color: var(--mat-sys-secondary);
 
     h2 {
       color: var(--mat-sys-on-surface);
@@ -123,6 +131,7 @@ mat-card {
     font-weight: 500;
     color: var(--mat-sys-on-surface-variant);
     text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 }
 
