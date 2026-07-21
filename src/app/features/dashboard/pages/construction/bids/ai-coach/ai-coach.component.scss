@@ -1,0 +1,40 @@
+:host { display: block; }
+.toolbar {
+  gap: 12px;
+  border: 1px solid var(--wt-border-default, var(--wt-border));
+  border-radius: 12px;
+  background: var(--wt-bg-surface-1, var(--wt-surface));
+  color: var(--wt-text-main, var(--wt-text));
+}
+.page { display: grid; gap: 20px; max-width: 1120px; margin: 12px auto; padding: 0 8px 24px; }
+.grid { display: grid; gap: 16px; margin-top: 16px; }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.col-span-2 { grid-column: span 2; }
+mat-form-field { width: 100%; }
+.file-field { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.scope { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 12px 0 16px; }
+.add-scope { display: flex; align-items: center; gap: 8px; }
+.add-scope mat-form-field { max-width: 440px; }
+.loading { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 18px; }
+.total { display: flex; justify-content: space-between; align-items: center; padding: 18px; margin: 16px 0; }
+.sheet-list { margin: 18px 0; }
+.component-gallery { margin: 18px 0 22px; }
+.component-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.component-card { display: grid; grid-template-columns: 108px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--wt-border-default, var(--wt-border)); }
+.component-card img { width: 108px; height: 100%; min-height: 132px; object-fit: cover; }
+.component-body { display: grid; gap: 6px; padding: 12px; }
+.component-title { align-items: start; display: flex; gap: 8px; justify-content: space-between; }
+.takeoff-grid { margin-top: 20px; }
+.flags { padding: 12px; }
+table { width: 100%; }
+mat-chip-set { margin-top: 16px; }
+mat-card, mat-expansion-panel {
+  background: var(--wt-bg-surface-1, var(--wt-surface));
+  color: var(--wt-text-main, var(--wt-text));
+  border-color: var(--wt-border-default, var(--wt-border));
+}
+mat-card-actions { padding: 12px 16px 16px; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .three { grid-template-columns: 1fr; }
+  .col-span-2 { grid-column: auto; }
+}

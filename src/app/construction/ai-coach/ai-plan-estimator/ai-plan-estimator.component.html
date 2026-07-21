@@ -1,0 +1,133 @@
+<mat-card class="ai-plan-estimator-card">
+  <div class="ai-plan-estimator-header">
+    <div>
+      <h1>AI Coach</h1>
+      <p class="muted">AI plan reading and HVAC takeoff assistant.</p>
+    </div>
+  </div>
+
+  <form class="estimator-grid" [formGroup]="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Project Name</mat-label>
+      <input matInput formControlName="projectName" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Customer / Client</mat-label>
+      <input matInput formControlName="clientName" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="span-2">
+      <mat-label>Jobsite Location</mat-label>
+      <input matInput formControlName="jobsiteLocation" />
+    </mat-form-field>
+
+    <div class="upload-row span-2">
+      <button mat-stroked-button type="button" (click)="pdfInput.click()">
+        <mat-icon>upload_file</mat-icon>
+        Upload Mechanical Plans PDF
+      </button>
+      <span class="upload-name">{{ selectedPdf?.name || 'No file selected' }}</span>
+      <input #pdfInput type="file" accept="application/pdf" hidden (change)="onPlanSelected($event)" />
+    </div>
+
+    <mat-form-field appearance="outline" class="span-2">
+      <mat-label>Notes</mat-label>
+      <textarea matInput rows="3" formControlName="notes"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="span-2">
+      <mat-label>Assumptions</mat-label>
+      <textarea matInput rows="3" formControlName="assumptions" placeholder="Notes / assumptions"></textarea>
+    </mat-form-field>
+  </form>
+
+  <div class="action-row">
+    <button mat-flat-button color="primary" type="button" [disabled]="loading" (click)="analyzePlans()">
+      <mat-icon>smart_toy</mat-icon>
+      Analyze Plans
+    </button>
+    @if (loading) {
+      <div class="loading">
+        <mat-spinner diameter="22"></mat-spinner>
+        <span>Analyzing plan context...</span>
+      </div>
+    }
+  </div>
+
+  @if (apiWarning) {
+    <div class="banner warning">{{ apiWarning }}</div>
+  }
+
+  @if (analysisError) {
+    <div class="banner error">{{ analysisError }}</div>
+  }
+
+  @if (result; as analysis) {
+    <section class="results">
+      <h2>AI Results</h2>
+
+      <div class="result-meta">
+        <div>
+          <span class="label">Confidence</span>
+          <strong>{{ confidencePercent(analysis.confidence) }}</strong>
+        </div>
+      </div>
+
+      <p class="summary">{{ analysis.summary }}</p>
+
+      @if (analysis.warnings.length) {
+        <div class="warnings">
+          <h3>Warnings</h3>
+          <ul>
+            @for (warning of analysis.warnings; track warning) {
+              <li>{{ warning }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <h3>Takeoff</h3>
+      @if (analysis.takeoff.length) {
+        <table mat-table [dataSource]="analysis.takeoff" class="takeoff-table">
+          <ng-container matColumnDef="item">
+            <th mat-header-cell *matHeaderCellDef>Item</th>
+            <td mat-cell *matCellDef="let row">{{ row.item }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="quantity">
+            <th mat-header-cell *matHeaderCellDef>Qty</th>
+            <td mat-cell *matCellDef="let row">{{ row.quantity }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="unit">
+            <th mat-header-cell *matHeaderCellDef>Unit</th>
+            <td mat-cell *matCellDef="let row">{{ row.unit }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="notes">
+            <th mat-header-cell *matHeaderCellDef>Notes</th>
+            <td mat-cell *matCellDef="let row">{{ row.notes || '—' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="takeoffColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: takeoffColumns"></tr>
+        </table>
+      } @else {
+        <div class="empty-takeoff">No takeoff rows were returned. Add manual line items during review.</div>
+      }
+
+      @if (analysis.assumptions.length) {
+        <div class="assumptions">
+          <h3>Notes / assumptions</h3>
+          <ul>
+            @for (assumption of analysis.assumptions; track assumption) {
+              <li>{{ assumption }}</li>
+            }
+          </ul>
+          <p class="muted">{{ analysis.notes }}</p>
+        </div>
+      }
+    </section>
+  }
+</mat-card>

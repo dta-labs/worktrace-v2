@@ -13,7 +13,7 @@ import {
   setDoc,
   updateDoc
 } from '@angular/fire/firestore';
-import { Observable, map } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, map, of } from 'rxjs';
 import { FabricationOrder, FabricationOrderStatus } from '../models/shop.models';
 
 @Injectable({ providedIn: 'root' })
@@ -21,39 +21,70 @@ export class OrderStoreService {
   private readonly firestore = inject(Firestore);
   private readonly auth = inject(Auth);
   private readonly collectionName = 'shopOrders';
+  private readonly localStorageKey = 'wt-shop-orders-local-drafts-v1';
+  private readonly localModeSubject = new BehaviorSubject<boolean>(false);
+  readonly localMode$ = this.localModeSubject.asObservable();
 
   list(): Observable<FabricationOrder[]> {
     const ref = collection(this.firestore, this.collectionName);
     const q = query(ref, orderBy('updatedAt', 'desc'));
     return collectionData(q, { idField: 'id' }).pipe(
-      map(rows => rows.map(row => this.normalizeOrder(row as Partial<FabricationOrder>)))
+      map(rows => rows.map(row => this.normalizeOrder(row as Partial<FabricationOrder>))),
+      catchError(error => {
+        this.enableLocalMode(error);
+        return of(this.getLocalOrders());
+      })
     );
   }
 
   get(id: string): Observable<FabricationOrder | undefined> {
     const ref = doc(this.firestore, this.collectionName, id);
     return docData(ref, { idField: 'id' }).pipe(
-      map(row => row ? this.normalizeOrder(row as Partial<FabricationOrder>) : undefined)
+      map(row => row ? this.normalizeOrder(row as Partial<FabricationOrder>) : undefined),
+      catchError(error => {
+        this.enableLocalMode(error);
+        const order = this.getLocalOrders().find(item => item.id === id);
+        return of(order);
+      })
     );
   }
 
   async saveDraft(order: FabricationOrder): Promise<void> {
     const normalized = this.prepareOrder(order, 'Draft');
-    await setDoc(doc(this.firestore, this.collectionName, normalized.id), {
-      ...normalized,
-      status: 'Draft',
-      updatedAt: serverTimestamp(),
-      updatedBy: this.currentUserEmail()
-    }, { merge: true });
+    try {
+      await setDoc(doc(this.firestore, this.collectionName, normalized.id), {
+        ...normalized,
+        status: 'Draft',
+        updatedAt: serverTimestamp(),
+        updatedBy: this.currentUserEmail()
+      }, { merge: true });
+    } catch (error) {
+      this.enableLocalMode(error);
+      this.upsertLocalOrder({
+        ...normalized,
+        status: 'Draft',
+        updatedAt: new Date().toISOString(),
+        updatedBy: this.currentUserEmail()
+      });
+    }
   }
 
   async save(order: FabricationOrder): Promise<void> {
     const normalized = this.prepareOrder(order, order.status);
-    await setDoc(doc(this.firestore, this.collectionName, normalized.id), {
-      ...normalized,
-      updatedAt: serverTimestamp(),
-      updatedBy: this.currentUserEmail()
-    }, { merge: true });
+    try {
+      await setDoc(doc(this.firestore, this.collectionName, normalized.id), {
+        ...normalized,
+        updatedAt: serverTimestamp(),
+        updatedBy: this.currentUserEmail()
+      }, { merge: true });
+    } catch (error) {
+      this.enableLocalMode(error);
+      this.upsertLocalOrder({
+        ...normalized,
+        updatedAt: new Date().toISOString(),
+        updatedBy: this.currentUserEmail()
+      });
+    }
   }
 
   async updateStatus(order: FabricationOrder, status: FabricationOrderStatus): Promise<void> {
@@ -68,16 +99,40 @@ export class OrderStoreService {
     if (status === 'In Production') extra['productionAt'] = serverTimestamp();
     if (status === 'Completed') extra['completedAt'] = serverTimestamp();
 
-    await updateDoc(ref, {
-      status,
-      updatedAt: serverTimestamp(),
-      updatedBy: this.currentUserEmail(),
-      ...extra
-    });
+    try {
+      await updateDoc(ref, {
+        status,
+        updatedAt: serverTimestamp(),
+        updatedBy: this.currentUserEmail(),
+        ...extra
+      });
+    } catch (error) {
+      this.enableLocalMode(error);
+      const current = this.getLocalOrders().find(item => item.id === order.id) ?? this.normalizeOrder(order);
+      const now = new Date().toISOString();
+      const updated: FabricationOrder = {
+        ...current,
+        status,
+        updatedAt: now,
+        updatedBy: this.currentUserEmail(),
+        submittedAt: status === 'Pending Approval' || status === 'Submitted' ? now : current.submittedAt,
+        approvedAt: status === 'Approved' ? now : current.approvedAt,
+        approvedBy: status === 'Approved' ? this.currentUserEmail() : current.approvedBy,
+        productionAt: status === 'In Production' || status === 'Production' ? now : current.productionAt,
+        completedAt: status === 'Completed' ? now : current.completedAt
+      };
+      this.upsertLocalOrder(updated);
+    }
   }
 
   async delete(orderId: string): Promise<void> {
-    await deleteDoc(doc(this.firestore, this.collectionName, orderId));
+    try {
+      await deleteDoc(doc(this.firestore, this.collectionName, orderId));
+    } catch (error) {
+      this.enableLocalMode(error);
+      const next = this.getLocalOrders().filter(order => order.id !== orderId);
+      this.writeLocalOrders(next);
+    }
   }
 
   newOrder(): FabricationOrder {
@@ -85,15 +140,21 @@ export class OrderStoreService {
     return {
       id,
       orderNumber: id,
+      source: 'fabricationOnly',
+      estimateId: null,
+      bidId: null,
       orderType: 'Fabrication Only',
       revision: 0,
       isLocked: false,
+      projectId: null,
       projectName: '',
       customerId: '',
       customerName: '',
       requestedBy: '',
       dateRequired: '',
       status: 'Draft',
+      totalArea: 0,
+      totalWeight: 0,
       totalAreaFt2: 0,
       totalWeightLb: 0,
       totalPieces: 0,
@@ -110,9 +171,13 @@ export class OrderStoreService {
       ...order,
       id,
       orderNumber: order.orderNumber || id,
+      source: order.source || 'fabricationOnly',
+      estimateId: order.estimateId ?? null,
+      bidId: order.bidId ?? null,
       orderType: order.orderType || 'Fabrication Only',
       revision: order.revision ?? 0,
       isLocked: order.isLocked ?? false,
+      projectId: order.projectId ?? null,
       customerId: order.customerId || '',
       customerName: order.customerName || '',
       projectName: order.projectName || '',
@@ -120,6 +185,8 @@ export class OrderStoreService {
       dateRequired: order.dateRequired || '',
       status,
       pieces,
+      totalArea: this.round(pieces.reduce((sum, p) => sum + (p.estimatedAreaFt2 || 0), 0)),
+      totalWeight: this.round(pieces.reduce((sum, p) => sum + (p.estimatedWeightLb || 0), 0)),
       totalAreaFt2: this.round(pieces.reduce((sum, p) => sum + (p.estimatedAreaFt2 || 0), 0)),
       totalWeightLb: this.round(pieces.reduce((sum, p) => sum + (p.estimatedWeightLb || 0), 0)),
       totalPieces: pieces.reduce((sum, p) => sum + Number(p.quantity || 1), 0),
@@ -132,15 +199,21 @@ export class OrderStoreService {
     return {
       id: order.id || this.newId(),
       orderNumber: order.orderNumber || order.id || this.newId(),
+      source: order.source || 'fabricationOnly',
+      estimateId: order.estimateId ?? null,
+      bidId: order.bidId ?? null,
       projectName: order.projectName || '',
       orderType: order.orderType || 'Fabrication Only',
       revision: order.revision ?? 0,
       isLocked: order.isLocked ?? false,
+      projectId: order.projectId ?? null,
       customerId: order.customerId || '',
       customerName: order.customerName || '',
       requestedBy: order.requestedBy || '',
       dateRequired: order.dateRequired || '',
       status: order.status || 'Draft',
+      totalArea: order.totalArea || order.totalAreaFt2 || 0,
+      totalWeight: order.totalWeight || order.totalWeightLb || 0,
       totalAreaFt2: order.totalAreaFt2 || 0,
       totalWeightLb: order.totalWeightLb || 0,
       totalPieces: order.totalPieces || (order.pieces?.length ?? 0),
@@ -184,5 +257,44 @@ export class OrderStoreService {
 
   private round(value: number): number {
     return Math.round(value * 10) / 10;
+  }
+
+  private enableLocalMode(error?: unknown): void {
+    if (!this.localModeSubject.value) {
+      this.localModeSubject.next(true);
+    }
+    if (error) {
+      console.warn('[SHOP] Firestore unavailable. Using local draft mode.', error);
+    }
+  }
+
+  private getLocalOrders(): FabricationOrder[] {
+    try {
+      const raw = localStorage.getItem(this.localStorageKey);
+      if (!raw) return [];
+
+      const parsed = JSON.parse(raw) as Partial<FabricationOrder>[];
+      return parsed
+        .map(row => this.normalizeOrder(row))
+        .sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
+    } catch {
+      return [];
+    }
+  }
+
+  private writeLocalOrders(orders: FabricationOrder[]): void {
+    localStorage.setItem(this.localStorageKey, JSON.stringify(orders));
+  }
+
+  private upsertLocalOrder(order: FabricationOrder): void {
+    const current = this.getLocalOrders();
+    const index = current.findIndex(item => item.id === order.id);
+    if (index >= 0) {
+      current[index] = this.normalizeOrder(order);
+    } else {
+      current.push(this.normalizeOrder(order));
+    }
+    current.sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
+    this.writeLocalOrders(current);
   }
 }

@@ -1,4 +1,4 @@
-import { AsyncPipe, DatePipe, NgClass, TitleCasePipe } from '@angular/common';
+import { AsyncPipe, CommonModule, DatePipe, NgClass, TitleCasePipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, firstValueFrom, of } from 'rxjs';
@@ -35,12 +35,14 @@ import { Auth } from '@angular/fire/auth';
 import { Firestore, doc, docData, getDoc } from '@angular/fire/firestore';
 
 import { BidsAnalyticsOverviewComponent } from './analytics/bids-analytics-overview.component';
+import { BidsAiCoachComponent } from './ai-coach/ai-coach.component';
 
 type BidStatus = 'draft' | 'submitted' | 'won' | 'lost' | 'canceled';
 
 @Component({
   selector: 'app-bids-page',
   imports: [
+    CommonModule,
     DatePipe,
     AsyncPipe,
     TitleCasePipe,
@@ -75,6 +77,7 @@ export class BidsPageComponent implements OnInit {
   private router = inject(Router);
   private auth = inject(Auth);
   private firestore = inject(Firestore);
+  readonly aiPlanEstimatorComponent = BidsAiCoachComponent;
   isAdmin = false;
 
   saving = false;

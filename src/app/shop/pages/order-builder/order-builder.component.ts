@@ -4,36 +4,109 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { FittingLibraryService } from '../../services/fitting-library.service';
 import { OrderStoreService } from '../../services/order-store.service';
-import { ConnectionType, FabricationOrder, FabricationPiece, FittingDefinition, HorizontalDirection, TransitionVariant, VerticalDirection } from '../../models/shop.models';
+import { ConnectionType, ConstructionType, DuctReinforcementType, FabricationOrder, FabricationPiece, FittingDefinition, HorizontalDirection, PressureMode, VerticalDirection } from '../../models/shop.models';
 import { GeneratedPreviewComponent } from '../../components/generated-preview/generated-preview.component';
+import { ShopSelectComponent, ShopSelectOption } from '../../components/shop-select/shop-select.component';
 import { WeightCalculationService } from '../../services/weight-calculation.service';
 import { FabricationCostEngine } from '../../engines/cost/fabrication-cost.engine';
+import { RectangularDuctSmacnaService } from '../../services/rectangular-duct-smacna.service';
+import { PressureClass, SeamType } from '../../models/smacna.models';
 import { ClientsService, ClientItem } from '../../../features/dashboard/pages/construction/bids/clients.service';
 
 @Component({
   selector: 'app-order-builder',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, GeneratedPreviewComponent],
+  imports: [CommonModule, FormsModule, RouterLink, GeneratedPreviewComponent, ShopSelectComponent],
   templateUrl: './order-builder.component.html',
   styleUrl: './order-builder.component.scss'
 })
 export class OrderBuilderComponent {
+  private readonly reinforcementRequiredValues = ['Pending Calculation', 'Yes', 'No'] as const;
+  private readonly reinforcementTypeValues = ['Pending Calculation', 'None', 'External Reinforcement', 'Internal Tie Rods', 'Both', 'Custom'] as const;
+
+  activeBuilderTab: 'builder' | 'approvalPreview' | 'internalShopReport' | 'production' = 'builder';
+  activeRectTechnicalSection: 'smacnaPressure' | 'reinforcement' | 'shopRequirements' = 'smacnaPressure';
+  isEditingOrderInfo = false;
+  orderInfoDraft: {
+    projectName: string;
+    customerId: string;
+    customerName: string;
+    requestedBy: string;
+    dateRequired: string;
+  } = {
+    projectName: '',
+    customerId: '',
+    customerName: '',
+    requestedBy: '',
+    dateRequired: ''
+  };
+
   categories = this.library.categories;
-  category = 'All';
+  category = 'Ducts';
   query = '';
-  selected: FittingDefinition = this.library.fittings[0];
+  selected!: FittingDefinition;
+
+  readonly librarySections = [
+    {
+      section: 'DUCTS',
+      families: [
+        { key: 'Ducts', label: 'Ducts' }
+      ]
+    },
+    {
+      section: 'FITTINGS',
+      families: [
+        { key: 'Elbows', label: 'Elbows' },
+        { key: 'Transitions', label: 'Transitions' },
+        { key: 'Offsets', label: 'Offsets' },
+        { key: 'Branches', label: 'Branches' },
+        { key: 'Take Offs', label: 'Take Offs' }
+      ]
+    },
+    {
+      section: 'TERMINALS / BOOTS',
+      families: [
+        { key: 'Boots', label: 'Boots' },
+        { key: 'Boxes', label: 'Boxes' },
+        { key: 'End Pieces', label: 'End Pieces' }
+      ]
+    },
+    {
+      section: 'HARDWARE / ACCESSORIES',
+      families: [
+        { key: 'Connections', label: 'Connections' },
+        { key: 'Dampers', label: 'Dampers' },
+        { key: 'Access', label: 'Access' },
+        { key: 'Turning Devices', label: 'Turning Devices' },
+        { key: 'Accessories', label: 'Accessories' },
+        { key: 'Specialty', label: 'Specialty' }
+      ]
+    }
+  ];
+
+  expandedSections: Record<string, boolean> = {
+    'DUCTS': true,
+    'FITTINGS': false,
+    'TERMINALS / BOOTS': false,
+    'HARDWARE / ACCESSORIES': false
+  };
 
   ductUses = ['Duct', 'Sleeve', 'Cut Piece'];
   selectedDuctUse = 'Duct';
 
-  transitionVariants: TransitionVariant[] = [
+  // Independent alignment controls for horizontal and vertical axes
+  horizontalAlignments: Array<'Centered' | 'Flat Left' | 'Flat Right' | 'Offset Left' | 'Offset Right'> = [
     'Centered',
-    'Flat Top',
-    'Flat Bottom',
     'Flat Left',
     'Flat Right',
     'Offset Left',
-    'Offset Right',
+    'Offset Right'
+  ];
+
+  verticalAlignments: Array<'Centered' | 'Flat Top' | 'Flat Bottom' | 'Offset Up' | 'Offset Down'> = [
+    'Centered',
+    'Flat Top',
+    'Flat Bottom',
     'Offset Up',
     'Offset Down'
   ];
@@ -42,11 +115,136 @@ export class OrderBuilderComponent {
   materials = ['Galvanized', 'Stainless Steel', 'Aluminum', 'Black Iron'];
   connectionTypes: ConnectionType[] = ['TDF', 'TDC', 'S&D', 'Slip', 'Drive', 'Raw Edge', 'Custom'];
 
+  get ductUseOptions(): ShopSelectOption[] {
+    return this.ductUses.map(value => ({ value, label: value }));
+  }
+
+  get horizontalAlignmentOptions(): ShopSelectOption[] {
+    return this.horizontalAlignments.map(value => ({ value, label: value }));
+  }
+
+  get verticalAlignmentOptions(): ShopSelectOption[] {
+    return this.verticalAlignments.map(value => ({ value, label: value }));
+  }
+
+  get gaugeOptions(): ShopSelectOption[] {
+    return this.gauges.map(value => ({ value, label: value }));
+  }
+
+  get materialOptions(): ShopSelectOption[] {
+    return this.materials.map(value => ({ value, label: value }));
+  }
+
+  get constructionTypeOptions(): ShopSelectOption[] {
+    return this.constructionTypes.map(value => ({ value, label: value }));
+  }
+
+  get connectionOptions(): ShopSelectOption[] {
+    return this.connectionTypes.map(value => ({ value, label: value }));
+  }
+
+  pressureClassSelectOptions: ShopSelectOption[] = [
+    { label: 'Select', value: '' },
+    { label: '0.5 in. w.g.', value: '0.5 in. w.g.' },
+    { label: '1 in. w.g.', value: '1 in. w.g.' },
+    { label: '2 in. w.g.', value: '2 in. w.g.' },
+    { label: '3 in. w.g.', value: '3 in. w.g.' },
+    { label: '4 in. w.g.', value: '4 in. w.g.' },
+    { label: '6 in. w.g.', value: '6 in. w.g.' },
+    { label: '10 in. w.g.', value: '10 in. w.g.' },
+    { label: 'Custom', value: 'Custom' }
+  ];
+  pressureModeSelectOptions: ShopSelectOption[] = [
+    { label: 'Select', value: '' },
+    { label: 'Positive', value: 'Positive' },
+    { label: 'Negative', value: 'Negative' }
+  ];
+  seamTypeSelectOptions: ShopSelectOption[] = [
+    { label: 'Select', value: '' },
+    { label: 'Pittsburgh', value: 'Pittsburgh' },
+    { label: 'Snap Lock', value: 'Snap Lock' },
+    { label: 'Grooved Seam', value: 'Grooved Seam' },
+    { label: 'Button Punch Snap Lock', value: 'Button Punch Snap Lock' },
+    { label: 'Welded Seam', value: 'Welded Seam' },
+    { label: 'Standing Seam', value: 'Standing Seam' },
+    { label: 'Custom', value: 'Custom' }
+  ];
+
+  get fabricationSmacnaStatusOptions(): ShopSelectOption[] {
+    return this.fabricationSmacnaStatuses.map(value => ({ value, label: value }));
+  }
+
+  get reinforcementTypeOptions(): ShopSelectOption[] {
+    return this.reinforcementTypes.map(value => ({ value, label: value }));
+  }
+
+  get reinforcementRequiredSelectOptions(): ShopSelectOption[] {
+    return this.reinforcementRequiredValues.map(value => ({ value, label: value }));
+  }
+
+  get reinforcementTypeSelectOptions(): ShopSelectOption[] {
+    return this.reinforcementTypeValues.map(value => ({ value, label: value }));
+  }
+
+  get booleanOptions(): ShopSelectOption[] {
+    return [
+      { value: 'true', label: 'Yes' },
+      { value: 'false', label: 'No' }
+    ];
+  }
+
   dimensions: Record<string, string | number> = {};
-  selectedVariant: TransitionVariant = 'Centered';
+  // Current independent alignments
+  horizontalAlignment: 'Centered' | 'Flat Left' | 'Flat Right' | 'Offset Left' | 'Offset Right' = 'Centered';
+  verticalAlignment: 'Centered' | 'Flat Top' | 'Flat Bottom' | 'Offset Up' | 'Offset Down' = 'Centered';
+  // Legacy directional fields kept for backward compatibility when a piece
+  // actually has an offset set. New builder-level offset directions are used
+  // while editing.
   horizontalDirection: HorizontalDirection = 'Right';
   verticalDirection: VerticalDirection = 'Up';
+
+  // New offset direction controls (builder-level). Use 'None' when no
+  // offset is selected.
+  horizontalOffsetDirection: 'None' | HorizontalDirection = 'None';
+  verticalOffsetDirection: 'None' | VerticalDirection = 'None';
   gauge = '22';
+  constructionType: ConstructionType = 'Single Wall';
+  constructionTypes: ConstructionType[] = ['Single Wall', 'Lined Inside', 'Double Wall'];
+  fabricationSmacnaStatuses: Array<'Unverified' | 'Needs Review' | 'SMACNA Checked' | 'Approved for Fabrication'> = [
+    'Unverified',
+    'Needs Review',
+    'SMACNA Checked',
+    'Approved for Fabrication'
+  ];
+  reinforcementTypes: DuctReinforcementType[] = ['None', 'External Reinforcement', 'Internal Tie Rods', 'Both'];
+
+  pressureClass: PressureClass | null = null;
+  pressureMode: PressureMode | null = null;
+  fabricationSmacnaStatus: 'Unverified' | 'Needs Review' | 'SMACNA Checked' | 'Approved for Fabrication' = 'Unverified';
+  ductConstructionClass = 'Pending Calculation';
+  reinforcementClass = 'Pending Calculation';
+  smacnaCheckNotes: string[] = [];
+  smacnaMissingFields: string[] = [];
+  jointType: string | null = null;
+  seamType: SeamType | null = null;
+  supportNote = '';
+
+  reinforcementRequired: boolean | null = null;
+  reinforcementType: (typeof this.reinforcementTypeValues)[number] = 'Pending Calculation';
+  reinforcementSize = '';
+  reinforcementSpacing = '';
+  reinforcementQty = 0;
+  tieRodQty = 0;
+  reinforcementNote = '';
+
+  shopNotes = '';
+  markNumber = '';
+  productionNotes = '';
+
+  linerThickness?: number;
+  innerSkinGauge?: string;
+  outerSkinGauge?: string;
+  perforatedInnerLiner?: boolean;
   material = 'Galvanized';
   quantity = 1;
   inletConnection: ConnectionType = 'TDF';
@@ -56,7 +254,6 @@ export class OrderBuilderComponent {
   selectedPieceId = '';
   companies: ClientItem[] = [];
   txtImportMessage = '';
-
 
   saveMessage = '';
   saveError = '';
@@ -70,19 +267,25 @@ export class OrderBuilderComponent {
     private clientsService: ClientsService,
     private orderStore: OrderStoreService,
     private costEngine: FabricationCostEngine,
+    private rectangularDuctSmacnaService: RectangularDuctSmacnaService,
     private route: ActivatedRoute
   ) {
-    this.selectFitting(this.selected);
+    const initialFamily = this.librarySections[0]?.families[0]?.key ?? 'Ducts';
+    this.category = initialFamily;
+    this.selectFamily(initialFamily);
 
     this.clientsService.clients$().subscribe(rows => {
       this.companies = (rows || []).filter(company => company.isActive !== false);
     });
 
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.route.snapshot.paramMap.get('orderId') || this.route.snapshot.paramMap.get('id');
     if (id) {
       this.orderStore.get(id).subscribe(order => {
         if (!order) return;
         this.order = order;
+        if (!this.isEditingOrderInfo) {
+          this.syncOrderInfoDraftFromOrder();
+        }
         this.recalculateWeights(false);
       });
     }
@@ -92,8 +295,17 @@ export class OrderBuilderComponent {
     return this.companies.find(company => company.name === this.order.customerName || company.id === this.order.customerId);
   }
 
+  get orderInfoSelectedCompany(): ClientItem | undefined {
+    if (!this.orderInfoDraft.customerId) return undefined;
+    return this.companies.find(company => company.id === this.orderInfoDraft.customerId);
+  }
+
   get requestedByContacts() {
     return this.selectedCompany?.contacts?.filter(contact => !!contact?.fullName?.trim()) ?? [];
+  }
+
+  get orderInfoRequestedByContacts() {
+    return this.orderInfoSelectedCompany?.contacts?.filter(contact => !!contact?.fullName?.trim()) ?? [];
   }
 
   onCustomerChange() {
@@ -104,8 +316,284 @@ export class OrderBuilderComponent {
     this.saveDraft();
   }
 
+  get pressureClassSelectModel(): string {
+    return this.pressureClass ?? '';
+  }
+
+  set pressureClassSelectModel(value: string) {
+    this.pressureClass = this.isPressureClass(value) ? value : null;
+  }
+
+  get pressureModeSelectModel(): string {
+    return this.pressureMode ?? '';
+  }
+
+  set pressureModeSelectModel(value: string) {
+    this.pressureMode = this.isPressureMode(value) ? value : null;
+  }
+
+  get reinforcementRequiredSelectModel(): string {
+    if (this.reinforcementRequired === true) return 'Yes';
+    if (this.reinforcementRequired === false) return 'No';
+    return 'Pending Calculation';
+  }
+
+  set reinforcementRequiredSelectModel(value: string) {
+    if (value === 'Yes') {
+      this.reinforcementRequired = true;
+      return;
+    }
+    if (value === 'No') {
+      this.reinforcementRequired = false;
+      return;
+    }
+    this.reinforcementRequired = null;
+  }
+
+  get reinforcementTypeSelectModel(): string {
+    return this.reinforcementType;
+  }
+
+  set reinforcementTypeSelectModel(value: string) {
+    this.reinforcementType = this.reinforcementTypeValues.includes(value as (typeof this.reinforcementTypeValues)[number])
+      ? value as (typeof this.reinforcementTypeValues)[number]
+      : 'Pending Calculation';
+  }
+
+  get seamTypeSelectModel(): string {
+    return this.seamType ?? '';
+  }
+
+  set seamTypeSelectModel(value: string) {
+    this.seamType = this.isSeamType(value) ? value : null;
+  }
+
+  onPressureModeChange(value: PressureMode | null): void {
+    this.pressureMode = value;
+  }
+
+  private isPressureClass(value: string): value is PressureClass {
+    return value !== '' && this.pressureClassSelectOptions.some(option => option.value === value);
+  }
+
+  private isPressureMode(value: string): value is PressureMode {
+    return value !== '' && this.pressureModeSelectOptions.some(option => option.value === value);
+  }
+
+  private isSeamType(value: string): value is SeamType {
+    return value !== '' && this.seamTypeSelectOptions.some(option => option.value === value);
+  }
+
+  onPressureClassChange(value: PressureClass | null): void {
+    this.pressureClass = value;
+  }
+
+  runSmacnaCheck(): void {
+    if (this.selected.id !== 'rectangular-duct') {
+      return;
+    }
+
+    const result = this.rectangularDuctSmacnaService.checkRectangularDuct({
+      shape: 'Rectangular',
+      width: this.num('width'),
+      height: this.num('height'),
+      length: this.num('length'),
+      gauge: this.gauge,
+      material: this.material,
+      constructionType: this.constructionType,
+      pressureClass: this.pressureClass,
+      pressureMode: this.pressureMode,
+      inletConnection: this.inletConnection,
+      outletConnection: this.outletConnection,
+      jointType: this.jointType,
+      seamType: this.seamType
+    });
+
+    this.fabricationSmacnaStatus = result.status;
+    this.ductConstructionClass = result.constructionClass;
+    this.reinforcementClass = result.reinforcementClass;
+    this.smacnaCheckNotes = result.notes;
+    this.smacnaMissingFields = result.missingFields;
+  }
+
+  get rectangularDuctPieces(): FabricationPiece[] {
+    return this.order.pieces.filter(piece => piece.fittingId === 'rectangular-duct');
+  }
+
+  get hasLegacyJointTypeData(): boolean {
+    return this.rectangularDuctPieces.some(piece => !!piece.jointType?.trim());
+  }
+
+  private resetRectangularTechnicalProfile(): void {
+    this.pressureClass = null;
+    this.pressureMode = null;
+    this.fabricationSmacnaStatus = 'Unverified';
+    this.ductConstructionClass = 'Pending Calculation';
+    this.reinforcementClass = 'Pending Calculation';
+    this.smacnaCheckNotes = [];
+    this.smacnaMissingFields = [];
+    this.jointType = null;
+    this.seamType = null;
+    this.supportNote = '';
+    this.reinforcementRequired = null;
+    this.reinforcementType = 'Pending Calculation';
+    this.reinforcementSize = '';
+    this.reinforcementSpacing = '';
+    this.reinforcementQty = 0;
+    this.tieRodQty = 0;
+    this.reinforcementNote = '';
+    this.shopNotes = '';
+    this.markNumber = '';
+    this.productionNotes = '';
+  }
+
+  private toAdvisorySmacnaStatus(value: FabricationPiece['smacnaStatus'] | undefined): 'Unverified' | 'Needs Review' | 'SMACNA Checked' | 'Approved for Fabrication' {
+    if (value === 'Needs Review' || value === 'SMACNA Checked' || value === 'Approved for Fabrication' || value === 'Unverified') {
+      return value;
+    }
+    return 'Unverified';
+  }
+
+  private withRectangularTechnicalProfile(piece: FabricationPiece, previous?: FabricationPiece): FabricationPiece {
+    const source = previous ?? piece;
+    const breakdown = piece.manufacturingBreakdown;
+    return {
+      ...piece,
+      widthA: this.getNumericDimension(piece, 'width') || source.widthA || 0,
+      heightB: this.getNumericDimension(piece, 'height') || source.heightB || 0,
+      lengthL: this.getNumericDimension(piece, 'length') || source.lengthL || 0,
+      pressureClass: source.pressureClass ?? this.pressureClass ?? null,
+      pressureMode: source.pressureMode ?? this.pressureMode ?? null,
+      smacnaStatus: this.toAdvisorySmacnaStatus(source.smacnaStatus ?? this.fabricationSmacnaStatus),
+      smacnaNotes: source.smacnaNotes ?? this.smacnaCheckNotes,
+      smacnaMissingFields: source.smacnaMissingFields ?? this.smacnaMissingFields,
+      ductConstructionClass: source.ductConstructionClass ?? this.ductConstructionClass,
+      reinforcementClass: source.reinforcementClass ?? this.reinforcementClass,
+      jointType: source.jointType ?? this.jointType ?? undefined,
+      seamType: source.seamType ?? this.seamType ?? undefined,
+      supportNote: source.supportNote ?? this.supportNote,
+      reinforcementRequired: source.reinforcementRequired ?? this.reinforcementRequired ?? undefined,
+      reinforcementType: source.reinforcementType
+        ?? (this.reinforcementType === 'Pending Calculation'
+          ? undefined
+          : this.reinforcementType as unknown as DuctReinforcementType),
+      reinforcementSize: source.reinforcementSize ?? this.reinforcementSize,
+      reinforcementSpacing: source.reinforcementSpacing
+        ?? (this.reinforcementSpacing.trim() ? this.reinforcementSpacing as unknown as number : null),
+      reinforcementQty: source.reinforcementQty ?? this.reinforcementQty,
+      tieRodQty: source.tieRodQty ?? this.tieRodQty,
+      reinforcementNote: source.reinforcementNote ?? this.reinforcementNote,
+      tdfFt: breakdown?.connectionMaterial.tdfLinearFt ?? source.tdfFt ?? 0,
+      tdcFt: breakdown?.connectionMaterial.tdcLinearFt ?? source.tdcFt ?? 0,
+      slipCount: breakdown?.connectionMaterial.slipPieces ?? source.slipCount ?? 0,
+      driveCount: breakdown?.connectionMaterial.drivePieces ?? source.driveCount ?? 0,
+      cleatCount: breakdown?.accessories.cleats ?? source.cleatCount ?? 0,
+      screwCount: breakdown?.accessories.screws ?? source.screwCount ?? 0,
+      cornerCount: breakdown?.accessories.corners ?? source.cornerCount ?? 0,
+      shopNotes: source.shopNotes ?? this.shopNotes,
+      markNumber: source.markNumber ?? this.markNumber,
+      productionNotes: source.productionNotes ?? this.productionNotes
+    };
+  }
+
+  startEditOrderInfo(): void {
+    this.syncOrderInfoDraftFromOrder();
+    this.isEditingOrderInfo = true;
+  }
+
+  cancelEditOrderInfo(): void {
+    this.isEditingOrderInfo = false;
+    this.syncOrderInfoDraftFromOrder();
+  }
+
+  onOrderInfoCustomerChange(): void {
+    const selected = this.orderInfoSelectedCompany;
+    this.orderInfoDraft.customerName = selected?.name || '';
+    this.orderInfoDraft.requestedBy = '';
+  }
+
+  async saveOrderInfo(): Promise<void> {
+    this.order.projectName = this.orderInfoDraft.projectName.trim();
+    this.order.customerId = this.orderInfoDraft.customerId;
+    this.order.customerName = this.orderInfoDraft.customerName.trim();
+    this.order.requestedBy = this.orderInfoDraft.requestedBy.trim();
+    this.order.dateRequired = this.orderInfoDraft.dateRequired;
+    await this.saveDraft();
+    this.isEditingOrderInfo = false;
+  }
+
+  sourceLabel(source?: FabricationOrder['source']): string {
+    if (source === 'project') return 'From Project';
+    if (source === 'estimate') return 'From Estimate / Bid';
+    return 'Fabrication Only';
+  }
+
+  formatOrderInfoDate(value?: string): string {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleDateString();
+  }
+
+  private syncOrderInfoDraftFromOrder(): void {
+    const matchedCompany = this.companies.find(company => company.id === this.order.customerId || company.name === this.order.customerName);
+    this.orderInfoDraft = {
+      projectName: this.order.projectName || '',
+      customerId: matchedCompany?.id || this.order.customerId || '',
+      customerName: matchedCompany?.name || this.order.customerName || '',
+      requestedBy: this.order.requestedBy || '',
+      dateRequired: this.order.dateRequired || ''
+    };
+  }
+
   get fittings() {
-    return this.library.search(this.category, this.query);
+    return this.library.search(this.category, this.query)
+      .slice()
+      .sort((a, b) => {
+        if (a.status === b.status) {
+          return a.name.localeCompare(b.name);
+        }
+        return a.status === 'available' ? -1 : 1;
+      });
+  }
+
+  get groupedFittings() {
+    const groups = new Map<string, FittingDefinition[]>();
+    for (const fitting of this.library.fittings) {
+      const family = fitting.family ?? fitting.category;
+      const items = groups.get(family) ?? [];
+      items.push(fitting);
+      groups.set(family, items);
+    }
+    return Array.from(groups.entries(), ([family, items]) => ({ family, items }));
+  }
+
+  toggleFamily(section: string) {
+    this.expandedSections[section] = !this.expandedSections[section];
+  }
+
+  selectFamily(family: string) {
+    this.category = family;
+    this.librarySections.forEach(section => {
+      if (section.families.some(f => f.key === family)) {
+        this.expandedSections[section.section] = true;
+      }
+    });
+    const firstFit = this.library.fittings.find(f => f.family === family);
+    if (firstFit) {
+      this.selectFitting(firstFit);
+    }
+  }
+
+  familyCount(family: string): number {
+    return this.library.fittings.filter(f => f.family === family).length;
+  }
+
+  get selectedFamilyLabel(): string {
+    const family = this.librarySections
+      .flatMap(section => section.families)
+      .find(item => item.key === this.category);
+    return family?.label ?? this.category;
   }
 
   selectFitting(f: FittingDefinition) {
@@ -118,9 +606,13 @@ export class OrderBuilderComponent {
       this.dimensions['offsetY'] = 0;
       this.horizontalDirection = 'Right';
       this.verticalDirection = 'Up';
+      this.horizontalAlignment = 'Centered';
+      this.verticalAlignment = 'Centered';
     }
-    this.selectedVariant = 'Centered';
-    if (f.id === 'rectangular-duct') this.selectedDuctUse = 'Duct';
+    if (f.id === 'rectangular-duct') {
+      this.selectedDuctUse = 'Duct';
+      this.resetRectangularTechnicalProfile();
+    }
     this.selectedPieceId = '';
   }
 
@@ -133,6 +625,7 @@ export class OrderBuilderComponent {
       return;
     }
 
+    // Build piece and only include directional values when an offset is present
     const piece: FabricationPiece = {
       id: crypto.randomUUID(),
       fittingId: this.selected.id,
@@ -141,9 +634,17 @@ export class OrderBuilderComponent {
       category: this.selected.category,
       image: this.selected.image,
       builderKind: this.selected.builderKind,
-      variant: this.selected.builderKind === 'transition' ? this.selectedVariant : (this.selected.id === 'rectangular-duct' ? this.selectedDuctUse : undefined),
-      horizontalDirection: this.selected.builderKind === 'transition' ? this.horizontalDirection : undefined,
-      verticalDirection: this.selected.builderKind === 'transition' ? this.verticalDirection : undefined,
+      variant: this.selected.builderKind === 'transition'
+        ? `${this.horizontalAlignment} / ${this.verticalAlignment}`
+        : (this.selected.id === 'rectangular-duct' ? this.selectedDuctUse : undefined),
+      horizontalDirection:
+        this.selected.builderKind === 'transition' && this.getNumericDimension({ dimensions: this.dimensions } as any, 'offsetX') > 0 && this.horizontalAlignment.startsWith('Offset')
+          ? (this.horizontalAlignment === 'Offset Left' ? 'Left' : 'Right')
+          : undefined,
+      verticalDirection:
+        this.selected.builderKind === 'transition' && this.getNumericDimension({ dimensions: this.dimensions } as any, 'offsetY') > 0 && this.verticalAlignment.startsWith('Offset')
+          ? (this.verticalAlignment === 'Offset Up' ? 'Up' : 'Down')
+          : undefined,
       dimensions: { ...this.dimensions },
       gauge: this.gauge,
       material: this.material,
@@ -151,9 +652,13 @@ export class OrderBuilderComponent {
       inletConnection: this.inletConnection,
       outletConnection: this.outletConnection,
       connectionNote: this.connectionNote,
-      notes: this.notes
+      notes: this.notes,
+      constructionType: this.constructionType ?? 'Single Wall'
     };
-    const calculatedPiece = this.weightCalc.applyCalculation(piece);
+    const calculatedPieceBase = this.weightCalc.applyCalculation(piece);
+    const calculatedPiece = this.selected.id === 'rectangular-duct'
+      ? this.withRectangularTechnicalProfile(calculatedPieceBase)
+      : calculatedPieceBase;
 
     this.order.pieces.push(calculatedPiece);
     this.selectedPieceId = piece.id;
@@ -196,58 +701,64 @@ export class OrderBuilderComponent {
 
   get showHorizontalOffset(): boolean {
     return this.isTransition && (
-      this.selectedVariant === 'Centered' ||
-      this.selectedVariant === 'Flat Top' ||
-      this.selectedVariant === 'Flat Bottom' ||
-      this.selectedVariant === 'Offset Left' ||
-      this.selectedVariant === 'Offset Right'
+      this.horizontalAlignment.startsWith('Offset') ||
+      this.verticalAlignment === 'Flat Top' ||
+      this.verticalAlignment === 'Flat Bottom'
     );
   }
 
   get showVerticalOffset(): boolean {
     return this.isTransition && (
-      this.selectedVariant === 'Centered' ||
-      this.selectedVariant === 'Flat Left' ||
-      this.selectedVariant === 'Flat Right' ||
-      this.selectedVariant === 'Offset Up' ||
-      this.selectedVariant === 'Offset Down'
+      this.verticalAlignment.startsWith('Offset') ||
+      this.horizontalAlignment === 'Flat Left' ||
+      this.horizontalAlignment === 'Flat Right'
     );
   }
 
   get horizontalOffsetLabel(): string {
-    if (this.selectedVariant === 'Offset Left') return 'Horizontal Offset Left';
-    if (this.selectedVariant === 'Offset Right') return 'Horizontal Offset Right';
-    if (this.selectedVariant === 'Flat Top' || this.selectedVariant === 'Flat Bottom') return 'Horizontal Offset';
+    if (this.horizontalAlignment === 'Offset Left') return 'Horizontal Offset Left';
+    if (this.horizontalAlignment === 'Offset Right') return 'Horizontal Offset Right';
+    if (this.verticalAlignment === 'Flat Top' || this.verticalAlignment === 'Flat Bottom') return 'Horizontal Offset';
     return 'Horizontal Offset';
   }
 
   get verticalOffsetLabel(): string {
-    if (this.selectedVariant === 'Offset Up') return 'Vertical Offset Up';
-    if (this.selectedVariant === 'Offset Down') return 'Vertical Offset Down';
-    if (this.selectedVariant === 'Flat Left' || this.selectedVariant === 'Flat Right') return 'Vertical Offset';
+    if (this.verticalAlignment === 'Offset Up') return 'Vertical Offset Up';
+    if (this.verticalAlignment === 'Offset Down') return 'Vertical Offset Down';
+    if (this.horizontalAlignment === 'Flat Left' || this.horizontalAlignment === 'Flat Right') return 'Vertical Offset';
     return 'Vertical Offset';
   }
 
-  onVariantChange() {
-    if (this.selectedVariant === 'Offset Left') this.horizontalDirection = 'Left';
-    if (this.selectedVariant === 'Offset Right') this.horizontalDirection = 'Right';
-    if (this.selectedVariant === 'Offset Up') this.verticalDirection = 'Up';
-    if (this.selectedVariant === 'Offset Down') this.verticalDirection = 'Down';
+  onAlignmentChange() {
+    // If both centered, clear offsets
+    if (this.horizontalAlignment === 'Centered' && this.verticalAlignment === 'Centered') {
+      this.dimensions['offsetX'] = 0;
+      this.dimensions['offsetY'] = 0;
+    }
 
-    if (!this.showHorizontalOffset) this.dimensions['offsetX'] = 0;
-    if (!this.showVerticalOffset) this.dimensions['offsetY'] = 0;
+    // Horizontal alignment: only Offset Left/Right allow offsetX
+    if (!(this.horizontalAlignment === 'Offset Left' || this.horizontalAlignment === 'Offset Right')) {
+      this.dimensions['offsetX'] = 0;
+    }
+
+    // Vertical alignment: only Offset Up/Down allow offsetY
+    if (!(this.verticalAlignment === 'Offset Up' || this.verticalAlignment === 'Offset Down')) {
+      this.dimensions['offsetY'] = 0;
+    }
+
+    // Ensure offsets respect clamps
     this.clampOffsets();
   }
 
   transitionRuleNote(): string {
     if (!this.isTransition) return '';
-    if (this.selectedVariant === 'Flat Left' || this.selectedVariant === 'Flat Right') {
+    if (this.horizontalAlignment === 'Flat Left' || this.horizontalAlignment === 'Flat Right') {
       return 'Horizontal offset is locked because the selected side is flat. Vertical offset is allowed when heights differ or when the outlet must move up/down.';
     }
-    if (this.selectedVariant === 'Flat Top' || this.selectedVariant === 'Flat Bottom') {
+    if (this.verticalAlignment === 'Flat Top' || this.verticalAlignment === 'Flat Bottom') {
       return 'Vertical offset is locked because the selected side is flat. Horizontal offset is allowed when widths differ or when the outlet must move left/right.';
     }
-    if (this.selectedVariant.startsWith('Offset')) {
+    if (this.horizontalAlignment.startsWith('Offset') || this.verticalAlignment.startsWith('Offset')) {
       return 'Offset distance applies only in the selected direction.';
     }
     return 'Centered transition is centered at 0 offset. If you enter offset, choose the direction so the preview shows where the outlet moves.';
@@ -259,28 +770,46 @@ export class OrderBuilderComponent {
     return Number(this.dimensions[key] || 0);
   }
 
+  getNumericDimension(piece: FabricationPiece, key: string): number {
+    return Number((piece.dimensions as Record<string, any>)?.[key] ?? 0);
+  }
+
+  hasOffsetX(piece: FabricationPiece): boolean {
+    return this.getNumericDimension(piece, 'offsetX') > 0;
+  }
+
+  hasOffsetY(piece: FabricationPiece): boolean {
+    return this.getNumericDimension(piece, 'offsetY') > 0;
+  }
+
+  hasAnyOffset(piece: FabricationPiece): boolean {
+    return this.hasOffsetX(piece) || this.hasOffsetY(piece);
+  }
+
   absDiff(a: string, b: string): number {
     return Math.abs(this.num(a) - this.num(b));
   }
 
   get maxHorizontalOffset(): number {
     const diff = this.absDiff('widthA', 'widthB');
-
-    if (this.selectedVariant === 'Flat Left' || this.selectedVariant === 'Flat Right') return 0;
-    if (this.selectedVariant === 'Flat Top' || this.selectedVariant === 'Flat Bottom') return diff;
-    if (this.selectedVariant === 'Offset Left' || this.selectedVariant === 'Offset Right') return diff;
-    if (this.selectedVariant === 'Centered') return diff / 2;
+    if (this.horizontalAlignment === 'Flat Left' || this.horizontalAlignment === 'Flat Right') return 0;
+    if (this.horizontalAlignment === 'Offset Left' || this.horizontalAlignment === 'Offset Right') return diff;
+    if (this.horizontalAlignment === 'Centered') {
+      if (this.verticalAlignment === 'Flat Top' || this.verticalAlignment === 'Flat Bottom') return diff;
+      return diff / 2;
+    }
 
     return 0;
   }
 
   get maxVerticalOffset(): number {
     const diff = this.absDiff('heightA', 'heightB');
-
-    if (this.selectedVariant === 'Flat Top' || this.selectedVariant === 'Flat Bottom') return 0;
-    if (this.selectedVariant === 'Flat Left' || this.selectedVariant === 'Flat Right') return diff;
-    if (this.selectedVariant === 'Offset Up' || this.selectedVariant === 'Offset Down') return diff;
-    if (this.selectedVariant === 'Centered') return diff / 2;
+    if (this.verticalAlignment === 'Flat Top' || this.verticalAlignment === 'Flat Bottom') return 0;
+    if (this.verticalAlignment === 'Offset Up' || this.verticalAlignment === 'Offset Down') return diff;
+    if (this.verticalAlignment === 'Centered') {
+      if (this.horizontalAlignment === 'Flat Left' || this.horizontalAlignment === 'Flat Right') return diff;
+      return diff / 2;
+    }
 
     return 0;
   }
@@ -308,6 +837,11 @@ export class OrderBuilderComponent {
     if (x < 0) x = 0;
     if (y < 0) y = 0;
 
+    // If horizontal alignment does not allow offsets, enforce zero
+    if (!(this.horizontalAlignment === 'Offset Left' || this.horizontalAlignment === 'Offset Right')) x = 0;
+    // If vertical alignment does not allow offsets, enforce zero
+    if (!(this.verticalAlignment === 'Offset Up' || this.verticalAlignment === 'Offset Down')) y = 0;
+
     this.dimensions['offsetX'] = x;
     this.dimensions['offsetY'] = y;
   }
@@ -331,24 +865,24 @@ export class OrderBuilderComponent {
 
   get horizontalLockMessage(): string {
     if (!this.horizontalOffsetLocked) return `Maximum allowed: ${this.maxHorizontalOffset}"`;
-    if (this.selectedVariant === 'Flat Left') return 'Locked: left side is flat.';
-    if (this.selectedVariant === 'Flat Right') return 'Locked: right side is flat.';
-    if (this.selectedVariant === 'Offset Up' || this.selectedVariant === 'Offset Down') return 'Locked: this variant only uses vertical offset.';
+    if (this.horizontalAlignment === 'Flat Left') return 'Locked: left side is flat.';
+    if (this.horizontalAlignment === 'Flat Right') return 'Locked: right side is flat.';
+    if (this.verticalAlignment === 'Offset Up' || this.verticalAlignment === 'Offset Down') return 'Locked: this variant only uses vertical offset.';
     return 'Locked for this variant.';
   }
 
   get verticalLockMessage(): string {
     if (!this.verticalOffsetLocked) return `Maximum allowed: ${this.maxVerticalOffset}"`;
-    if (this.selectedVariant === 'Flat Top') return 'Locked: top side is flat.';
-    if (this.selectedVariant === 'Flat Bottom') return 'Locked: bottom side is flat.';
-    if (this.selectedVariant === 'Offset Left' || this.selectedVariant === 'Offset Right') return 'Locked: this variant only uses horizontal offset.';
+    if (this.verticalAlignment === 'Flat Top') return 'Locked: top side is flat.';
+    if (this.verticalAlignment === 'Flat Bottom') return 'Locked: bottom side is flat.';
+    if (this.horizontalAlignment === 'Offset Left' || this.horizontalAlignment === 'Offset Right') return 'Locked: this variant only uses horizontal offset.';
     return 'Locked for this variant.';
   }
 
 
 
   get centeredHorizontalLimitWarning(): string {
-    if (!this.isTransition || this.selectedVariant !== 'Centered') return '';
+    if (!this.isTransition || this.horizontalAlignment !== 'Centered') return '';
     const x = Number(this.dimensions['offsetX'] || 0);
     if (x === this.maxHorizontalOffset && x > 0) {
       return `At ${x}" horizontal offset, this is effectively Flat ${this.horizontalDirection === 'Right' ? 'Right' : 'Left'}. Consider selecting Flat ${this.horizontalDirection === 'Right' ? 'Right' : 'Left'}.`;
@@ -357,7 +891,7 @@ export class OrderBuilderComponent {
   }
 
   get centeredVerticalLimitWarning(): string {
-    if (!this.isTransition || this.selectedVariant !== 'Centered') return '';
+    if (!this.isTransition || this.verticalAlignment !== 'Centered') return '';
     const y = Number(this.dimensions['offsetY'] || 0);
     if (y === this.maxVerticalOffset && y > 0) {
       return `At ${y}" vertical offset, this is effectively Flat ${this.verticalDirection === 'Up' ? 'Top' : 'Bottom'}. Consider selecting Flat ${this.verticalDirection === 'Up' ? 'Top' : 'Bottom'}.`;
@@ -389,7 +923,10 @@ export class OrderBuilderComponent {
 
   recalculateWeights(save = true) {
     this.order.pieces = this.order.pieces.map(piece => {
-      return this.weightCalc.applyCalculation(piece);
+      const recalculated = this.weightCalc.applyCalculation(piece);
+      return piece.fittingId === 'rectangular-duct'
+        ? this.withRectangularTechnicalProfile(recalculated, piece)
+        : recalculated;
     });
     if (save) this.saveDraft();
   }
@@ -623,10 +1160,14 @@ export class OrderBuilderComponent {
       inletConnection: connection,
       outletConnection: connection,
       connectionNote: 'Imported from TXT',
-      notes: sourceLine
+      notes: sourceLine,
+      constructionType: this.constructionType ?? 'Single Wall'
     };
 
-    return this.weightCalc.applyCalculation(piece);
+    const calculated = this.weightCalc.applyCalculation(piece);
+    return fitting.id === 'rectangular-duct'
+      ? this.withRectangularTechnicalProfile(calculated)
+      : calculated;
   }
 
   private parseSizes(line: string): number[][] {

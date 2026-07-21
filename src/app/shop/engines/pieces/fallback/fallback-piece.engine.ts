@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { FabricationPiece, BuilderKind } from '../../../models/shop.models';
 import { PieceCalculationResult, PieceEngine } from '../../../models/engine.models';
-import { GAUGE_WEIGHT_TABLE } from '../../shared/gauge-weight.table';
+import { MaterialDensityService } from '../../../services/material-density.service';
 import { inchesToFeet2, n, round1 } from '../../shared/shop-math';
 
 @Injectable({ providedIn: 'root' })
 export class FallbackPieceEngine implements PieceEngine {
+  constructor(private density: MaterialDensityService) {}
   readonly engineId = 'fallback.legacy-area.v1';
   readonly family = 'Legacy Fallback';
   readonly variant = 'Legacy';
@@ -16,14 +17,16 @@ export class FallbackPieceEngine implements PieceEngine {
 
   calculate(piece: FabricationPiece): PieceCalculationResult {
     const areaFt2 = this.calculateAreaFt2(piece.builderKind, piece.dimensions);
-    const gaugeRecord = GAUGE_WEIGHT_TABLE[String(piece.gauge)] ?? GAUGE_WEIGHT_TABLE['26'];
-    const weightLb = areaFt2 * gaugeRecord.lbFt2;
+      const material = (piece.material as string) || 'Galvanized';
+      const gauge = String(piece.gauge || '26');
+      const densityLbFt2 = this.density.getDensity(material, gauge);
+      const weightLb = areaFt2 * densityLbFt2;
 
     return {
       areaFt2: round1(areaFt2),
       developedAreaFt2: round1(areaFt2),
-      weightLb: round1(weightLb),
-      materialLbFt2: gaugeRecord.lbFt2,
+        weightLb: round1(weightLb),
+        materialLbFt2: densityLbFt2,
       wasteFactor: 1,
       smacna: {
         status: 'unverified',

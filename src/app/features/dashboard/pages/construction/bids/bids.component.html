@@ -204,14 +204,7 @@
       </span>
     </ng-template>
     <div class="tab-content" data-cy="ai-coach-content">
-      <mat-card class="page">
-        <div class="page__header">
-          <div>
-            <h1>AI Coach</h1>
-            <p class="muted">Recommendations and alerts (coming next).</p>
-          </div>
-        </div>
-      </mat-card>
+      <ng-container [ngComponentOutlet]="aiPlanEstimatorComponent"></ng-container>
     </div>
   </mat-tab>
   <!-- Incoming Bids Trash (ADMIN only) -->

@@ -24,16 +24,16 @@ export type TransitionVariant =
   | 'Flat Top'
   | 'Flat Bottom'
   | 'Flat Left'
-  | 'Flat Right'
-  | 'Offset Left'
-  | 'Offset Right'
-  | 'Offset Up'
-  | 'Offset Down';
+  | 'Flat Right';
 
 export type ConnectionType = 'TDF' | 'TDC' | 'S&D' | 'Slip' | 'Drive' | 'Raw Edge' | 'Custom';
 export type FabricationOrderType = 'Fabrication Only' | 'Internal Project' | 'From Bid';
+export type ShopOrderSource = 'project' | 'fabricationOnly' | 'estimate';
 export type HorizontalDirection = 'Left' | 'Right';
 export type VerticalDirection = 'Up' | 'Down';
+export type ConstructionType = 'Single Wall' | 'Lined Inside' | 'Double Wall';
+export type PressureMode = 'Positive' | 'Negative';
+export type DuctReinforcementType = 'None' | 'External Reinforcement' | 'Internal Tie Rods' | 'Both';
 
 export interface DimensionField {
   key: string;
@@ -47,9 +47,14 @@ export interface FittingDefinition {
   name: string;
   spanishAlias: string;
   category: FittingCategory;
+  family?: string;
   image: string;
   builderKind: BuilderKind;
   description: string;
+  status?: 'available' | 'comingSoon';
+  engineKey?: string;
+  icon?: string;
+  tags?: string[];
   fields: DimensionField[];
   buildStatus: 'Generated Preview' | 'Catalog Preview Only';
 }
@@ -109,6 +114,9 @@ export interface FabricationPiece {
   horizontalDirection?: HorizontalDirection;
   verticalDirection?: VerticalDirection;
   dimensions: Record<string, string | number>;
+  widthA?: number;
+  heightB?: number;
+  lengthL?: number;
   gauge: string;
   material: string;
   quantity: number;
@@ -116,6 +124,11 @@ export interface FabricationPiece {
   outletConnection: ConnectionType;
   connectionNote?: string;
   notes?: string;
+  constructionType: ConstructionType;
+  linerThickness?: number;
+  innerSkinGauge?: string;
+  outerSkinGauge?: string;
+  perforatedInnerLiner?: boolean;
   estimatedAreaFt2?: number;
   estimatedWeightLb?: number;
   developedAreaFt2?: number;
@@ -127,18 +140,46 @@ export interface FabricationPiece {
   materialCost?: number;
   laborCost?: number;
   totalCost?: number;
-  smacnaStatus?: 'compliant' | 'warning' | 'nonCompliant' | 'unverified';
+  smacnaStatus?: 'compliant' | 'warning' | 'nonCompliant' | 'unverified' | 'Unverified' | 'Needs Review' | 'SMACNA Checked' | 'Approved for Fabrication';
   smacnaMessage?: string;
   smacnaRuleReference?: string;
+  smacnaNotes?: string[];
+  smacnaMissingFields?: string[];
   connectionSummary?: string;
+  pressureClass?: string | null;
+  pressureMode?: PressureMode | null;
+  ductConstructionClass?: string;
+  reinforcementClass?: string;
+  jointType?: string;
+  seamType?: string;
+  supportNote?: string;
+  reinforcementRequired?: boolean;
+  reinforcementType?: DuctReinforcementType;
+  reinforcementSize?: string;
+  reinforcementSpacing?: number | null;
+  reinforcementQty?: number;
+  tieRodQty?: number;
+  reinforcementNote?: string;
+  tdfFt?: number;
+  tdcFt?: number;
+  slipCount?: number;
+  driveCount?: number;
+  cleatCount?: number;
+  screwCount?: number;
+  cornerCount?: number;
+  shopNotes?: string;
+  markNumber?: string;
+  productionNotes?: string;
   manufacturingBreakdown?: ShopManufacturingBreakdown;
   engineId?: string;
 }
 
 export type FabricationOrderStatus =
   | 'Draft'
+  | 'Submitted'
   | 'Pending Approval'
   | 'Approved'
+  | 'Production'
   | 'In Production'
   | 'Completed'
   | 'Cancelled';
@@ -146,15 +187,21 @@ export type FabricationOrderStatus =
 export interface FabricationOrder {
   id: string;
   orderNumber: string;
+  source?: ShopOrderSource;
+  estimateId?: string | null;
+  bidId?: string | null;
   orderType?: FabricationOrderType;
   revision?: number;
   isLocked?: boolean;
+  projectId?: string | null;
   projectName: string;
   customerId?: string;
   customerName: string;
   requestedBy: string;
   dateRequired: string;
   status: FabricationOrderStatus;
+  totalArea?: number;
+  totalWeight?: number;
   totalAreaFt2?: number;
   totalWeightLb?: number;
   totalPieces?: number;

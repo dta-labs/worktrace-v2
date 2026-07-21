@@ -1,6 +1,6 @@
 <div class="preview-wrap">
-  <div *ngIf="kind === 'transition'" class="multi-view">
-    <svg viewBox="0 0 620 420" class="generated-svg">
+    <div *ngIf="kind === 'transition'" class="multi-view">
+        <svg viewBox="0 0 620 420" class="generated-svg">
       <defs>
         <linearGradient id="metal" x1="0" x2="1">
           <stop offset="0%" stop-color="#f4f7fb"/>
@@ -37,8 +37,8 @@
       <text x="215" y="380" class="conn">Offset: {{ directionDescription }}</text>
     </svg>
 
-    <div class="orthographic">
-      <svg viewBox="0 0 300 170" class="small-view">
+        <div class="orthographic">
+            <svg viewBox="0 0 300 170" class="small-view">
         <rect x="1" y="1" width="298" height="168" rx="10" fill="#fff" stroke="#d8e1ed"/>
         <text x="12" y="22" class="small-title">TOP VIEW</text>
         <rect x="35" y="65" width="210" height="55" fill="#eef2f7" stroke="#111" stroke-width="2"/>
@@ -50,7 +50,7 @@
         <text x="42" y="145" class="mini-dim">A1 {{ d('widthA') }}" → A2 {{ d('widthB') }}" / X {{ d('offsetX',0) }} {{ horizontalDirection }}"</text>
       </svg>
 
-      <svg viewBox="0 0 300 170" class="small-view">
+            <svg viewBox="0 0 300 170" class="small-view">
         <rect x="1" y="1" width="298" height="168" rx="10" fill="#fff" stroke="#d8e1ed"/>
         <text x="12" y="22" class="small-title">FRONT VIEW</text>
         <rect x="40" y="65" width="210" height="70" fill="#eef2f7" stroke="#111" stroke-width="2"/>
@@ -62,33 +62,114 @@
         <text x="45" y="155" class="mini-dim">B1 {{ d('heightA') }}" → B2 {{ d('heightB') }}" / Y {{ d('offsetY',0) }} {{ verticalDirection }}"</text>
       </svg>
 
-      <svg viewBox="0 0 300 170" class="small-view">
+            <svg viewBox="0 0 300 170" class="small-view">
         <rect x="1" y="1" width="298" height="168" rx="10" fill="#fff" stroke="#d8e1ed"/>
         <text x="12" y="22" class="small-title">SIDE VIEW</text>
         <path d="M45 115 L210 65 L250 85 L85 135 Z" fill="#eef2f7" stroke="#111" stroke-width="2"/>
         <text x="85" y="150" class="mini-dim">L {{ d('length') }}"</text>
         <text x="185" y="58" class="mini-dim">{{ variant }}</text>
       </svg>
+        </div>
     </div>
-  </div>
 
-  <svg *ngIf="kind !== 'generic' && kind !== 'transition'" viewBox="0 0 520 340" class="generated-svg">
+    <svg *ngIf="kind !== 'generic' && kind !== 'transition'" viewBox="0 0 520 340" class="generated-svg cad-svg">
     <defs>
-      <linearGradient id="metal2" x1="0" x2="1">
-        <stop offset="0%" stop-color="#f4f7fb"/>
-        <stop offset="100%" stop-color="#aeb8c5"/>
+      <linearGradient id="cadTop" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="18%" stop-color="#f9fbfe"/>
+        <stop offset="52%" stop-color="#e6ecf2"/>
+        <stop offset="100%" stop-color="#c9d2db"/>
       </linearGradient>
+      <linearGradient id="cadLeft" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#dfe7ee"/>
+        <stop offset="40%" stop-color="#cfd8e0"/>
+        <stop offset="100%" stop-color="#99a6b2"/>
+      </linearGradient>
+      <linearGradient id="cadRight" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#d6dce2"/>
+        <stop offset="48%" stop-color="#b4bcc7"/>
+        <stop offset="100%" stop-color="#8893a0"/>
+      </linearGradient>
+      <filter id="cadShadow" x="-60%" y="-60%" width="220%" height="220%" filterUnits="userSpaceOnUse">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/>
+        <feOffset in="blur" dx="0" dy="14" result="offsetBlur"/>
+        <feFlood flood-color="#071124" flood-opacity="0.12" result="flood"/>
+        <feComposite in2="offsetBlur" in="flood" operator="in" result="shadow"/>
+        <feMerge>
+          <feMergeNode in="shadow"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <!-- softer blurred ground shadow for the piece -->
+      <filter id="cadSoftShadow" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="gblur"/>
+        <feOffset in="gblur" dx="0" dy="10" result="goff"/>
+        <feFlood flood-color="#071124" flood-opacity="0.10" result="gflood"/>
+        <feComposite in2="goff" in="gflood" operator="in" result="gshadow"/>
+        <feMerge>
+          <feMergeNode in="gshadow"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+      <pattern id="cadGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e8eef6" stroke-width="0.75"/>
+      </pattern>
+      <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/>
+      </marker>
+
+      <!-- Professional dimension arrow marker -->
+      <marker id="arrowDim" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,4 L6,0 L5,4 L6,8 Z" fill="#0b2a66" stroke="#0b2a66" stroke-width="0.3"/>
+      </marker>
     </defs>
 
-    <rect x="1" y="1" width="518" height="338" rx="12" fill="#fff" stroke="#d8e1ed"/>
+    <rect x="1" y="1" width="518" height="338" rx="16" fill="#ffffff" stroke="#d8e1ed"/>
+    <rect x="12" y="12" width="496" height="316" rx="12" fill="url(#cadGrid)" opacity="0.55"/>
 
-    <g *ngIf="kind === 'straight'">
-      <path d="M90 120 L290 60 L430 130 L230 205 Z" fill="url(#metal2)" stroke="#111" stroke-width="3"/>
-      <path d="M230 205 L230 255 L430 180 L430 130" fill="#c1c8d2" stroke="#111" stroke-width="3"/>
-      <path d="M90 120 L90 170 L230 255 L230 205" fill="#a8b2c0" stroke="#111" stroke-width="3"/>
-      <text x="238" y="32" class="dimtext">L={{ d('length') }}"</text>
-      <text x="50" y="155" class="dimtext">B={{ d('height') }}"</text>
-      <text x="240" y="285" class="dimtext">A={{ d('width') }}"</text>
+    <g *ngIf="kind === 'straight'" class="cad-piece" transform="translate(260 170) scale(1.15) translate(-260 -170)">
+      <!-- soft blurred ground shadow -->
+      <ellipse cx="262" cy="286" rx="182" ry="30" fill="#071124" opacity="0.07" filter="url(#cadSoftShadow)"/>
+
+      <!-- main piece with refined faces and darker, crisper edges -->
+      <g filter="url(#cadShadow)">
+        <path d="M92 122 L290 58 L432 130 L232 207 Z" class="face face-top" fill="url(#cadTop)" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M92 122 L92 174 L232 258 L232 207 Z" class="face face-left" fill="url(#cadLeft)" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M232 207 L232 258 L432 181 L432 130 Z" class="face face-right" fill="url(#cadRight)" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
+      </g>
+
+      <!-- subtle seam/highlight -->
+      <path d="M92 122 L232 207 L432 130" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.72"/>
+
+      <!-- light construction lines for depth -->
+      <path d="M108 115 L289 56 L416 121" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.48"/>
+
+      <!-- dimensioning: professional arrows and clearer placement -->
+      <g class="cad-dimensions">
+        <line x1="140" y1="58" x2="340" y2="4" class="dim-line" marker-start="url(#arrowDim)" marker-end="url(#arrowDim)"/>
+        <line x1="137" y1="73" x2="137" y2="49" class="extension-line"/>
+        <line x1="337" y1="15" x2="337" y2="-9" class="extension-line"/>
+        <text x="238" y="24" class="dimtext dim-label">L={{ d('length') }}&quot;</text>
+
+        <line x1="56" y1="126" x2="56" y2="174" class="dim-line" marker-start="url(#arrowDim)" marker-end="url(#arrowDim)"/>
+        <line x1="70" y1="124" x2="45" y2="124" class="extension-line"/>
+        <line x1="70" y1="176" x2="45" y2="176" class="extension-line"/>
+        <text x="20" y="153" class="dimtext dim-label">B={{ d('height') }}&quot;</text>
+
+        <line x1="198" y1="295" x2="308" y2="258" class="dim-line" marker-start="url(#arrowDim)" marker-end="url(#arrowDim)"/>
+        <line x1="195" y1="278" x2="195" y2="305" class="extension-line"/>
+        <line x1="306" y1="240" x2="306" y2="267" class="extension-line"/>
+        <text x="234" y="318" class="dimtext dim-label">A={{ d('width') }}&quot;</text>
+      </g>
+
+      <!-- connection tags repositioned with clearer spacing -->
+      <g class="connection-tags">
+        <rect x="36" y="296" width="116" height="28" rx="10" class="tag-bg"/>
+        <text x="94" y="316" text-anchor="middle" class="conn tag-text">Inlet: {{ inletConnection }}</text>
+        <rect x="358" y="296" width="132" height="28" rx="10" class="tag-bg"/>
+        <text x="424" y="316" text-anchor="middle" class="conn tag-text">Outlet: {{ outletConnection }}</text>
+      </g>
     </g>
 
     <g *ngIf="kind === 'elbow90'">
@@ -120,12 +201,14 @@
       <text x="230" y="70" class="dimtext">L={{ d('length') }}"</text>
     </g>
 
-    <text x="35" y="315" class="conn">Inlet: {{ inletConnection }}</text>
-    <text x="345" y="315" class="conn">Outlet: {{ outletConnection }}</text>
+    <g *ngIf="kind !== 'straight'">
+      <text x="35" y="315" class="conn">Inlet: {{ inletConnection }}</text>
+      <text x="345" y="315" class="conn">Outlet: {{ outletConnection }}</text>
+    </g>
   </svg>
 
-  <div *ngIf="kind === 'generic'" class="catalog-preview">
-    <img [src]="image" alt="Catalog fitting">
-    <div class="warning">Catalog preview only. Geometry builder will be added later for this fitting.</div>
-  </div>
+    <div *ngIf="kind === 'generic'" class="catalog-preview">
+        <img [src]="image" alt="Catalog fitting">
+        <div class="warning">Catalog preview only. Geometry builder will be added later for this fitting.</div>
+    </div>
 </div>

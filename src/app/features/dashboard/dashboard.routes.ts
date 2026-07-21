@@ -38,14 +38,24 @@ export const DASHBOARD_ROUTES: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        loadComponent: () => import('../../shop/pages/order-builder/order-builder.component')
-          .then(m => m.OrderBuilderComponent),
+        redirectTo: 'orders',
       },
       {
         path: 'orders',
         pathMatch: 'full',
         loadComponent: () => import('../../shop/pages/orders-list/orders-list.component')
           .then(m => m.OrdersListComponent),
+      },
+      {
+        path: 'orders/new',
+        pathMatch: 'full',
+        loadComponent: () => import('../../shop/pages/orders-list/orders-list.component')
+          .then(m => m.OrdersListComponent),
+      },
+      {
+        path: 'orders/:orderId/builder',
+        loadComponent: () => import('../../shop/pages/order-builder/order-builder.component')
+          .then(m => m.OrderBuilderComponent),
       },
       {
         path: 'orders/:id',
@@ -75,13 +85,6 @@ export const DASHBOARD_ROUTES: Routes = [
     data: { screen: 'companies' },
     loadComponent: () => import('./pages/companies/companies.component')
       .then(m => m.CompaniesPageComponent),
-  },
-  {
-    path: 'shop',
-    canActivate: [screenAccessGuard],
-    data: { screen: 'shop' },
-    loadComponent: () => import('../shop/order-builder/order-builder.component')
-      .then(m => m.OrderBuilderComponent),
   },
   {
     path: 'settings',

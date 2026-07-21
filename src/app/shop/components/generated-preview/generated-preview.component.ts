@@ -55,8 +55,9 @@ export class GeneratedPreviewComponent {
 
   get directionDescription() {
     const parts: string[] = [];
-    if (this.offsetX) parts.push(`${this.offsetX}" ${this.horizontalDirection}`);
-    if (this.offsetY) parts.push(`${this.offsetY}" ${this.verticalDirection}`);
+    // Only show direction if offset value is > 0
+    if (this.offsetX > 0) parts.push(`${this.offsetX}" ${this.horizontalDirection}`);
+    if (this.offsetY > 0) parts.push(`${this.offsetY}" ${this.verticalDirection}`);
     return parts.length ? parts.join(' / ') : 'None';
   }
 

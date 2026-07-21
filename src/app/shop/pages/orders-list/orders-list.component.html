@@ -1,63 +1,159 @@
 <div class="shop-orders-page">
-  <header class="orders-header">
-    <div>
-      <h1>Fabrication Orders</h1>
-      <p>Independent SHOP orders. Project Name is text-only until the Projects module is connected.</p>
-    </div>
-    <a class="primary" routerLink="/dashboard/shop">+ New Fabrication Order</a>
-  </header>
+    <section class="page orders-header-card">
+        <div class="page__header">
+            <div>
+                <h1>SHOP Orders</h1>
+                <p class="muted">Create, manage, and open fabrication orders.</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" type="button" (click)="openNewOrder()">+ New Order</button>
+            </div>
+        </div>
+    </section>
 
-  <section class="orders-filters">
-    <label>
-      <span>Status</span>
-      <select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
-        <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
-      </select>
-    </label>
+    <section class="page orders-create" *ngIf="showNewOrderPanel">
+        <div class="orders-create__header">
+            <h2>New Fabrication Order</h2>
+            <button class="btn btn-secondary" type="button" (click)="cancelNewOrder()">Close</button>
+        </div>
 
-    <label>
-      <span>Search</span>
-      <input [(ngModel)]="query" (ngModelChange)="applyFilters()" placeholder="Order, customer, project, requested by...">
-    </label>
-  </section>
+        <div class="form-grid">
+            <label class="form-field">
+        <span>Order Source</span>
+        <select [(ngModel)]="selectedSource" (ngModelChange)="onSourceChange()">
+          <option *ngFor="let source of sourceOptions" [value]="source.id">
+            {{ source.label }}
+          </option>
+        </select>
 
-  <div *ngIf="isLoading" class="state-box">Loading fabrication orders...</div>
-  <div *ngIf="error" class="error-box">{{ error }}</div>
+        <div class="source-linked-field" *ngIf="selectedSource === 'project'">
+          <span>Project</span>
+          <select [(ngModel)]="selectedProjectId" (ngModelChange)="onProjectChange()">
+            <option value="">Select project</option>
+            <option *ngFor="let project of projectOptions" [value]="project.id">
+              {{ project.projectName }}
+            </option>
+          </select>
+        </div>
 
-  <section class="orders-table-card" *ngIf="!isLoading && !error">
-    <table>
-      <thead>
-        <tr>
-          <th>Order #</th>
-          <th>Customer</th>
-          <th>Project</th>
-          <th>Requested By</th>
-          <th>Status</th>
-          <th>Pieces</th>
-          <th>Area</th>
-          <th>Weight</th>
-          <th>Updated</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let order of filteredOrders">
-          <td><b>{{ order.orderNumber }}</b></td>
-          <td>{{ order.customerName || '—' }}</td>
-          <td>{{ order.projectName || '—' }}</td>
-          <td>{{ order.requestedBy || '—' }}</td>
-          <td><span class="status-pill" [class]="statusClass(order.status)">{{ order.status }}</span></td>
-          <td>{{ order.totalPieces || order.pieces.length }}</td>
-          <td>{{ order.totalAreaFt2 || 0 }} ft²</td>
-          <td>{{ order.totalWeightLb || 0 }} lb</td>
-          <td>{{ formatDate(order.updatedAt || order.createdAt) }}</td>
-          <td><a class="secondary" [routerLink]="['/dashboard/shop/orders', order.id]">Open</a></td>
-        </tr>
-      </tbody>
-    </table>
+        <div class="source-linked-field" *ngIf="selectedSource === 'estimate'">
+          <span>Estimate / Bid</span>
+          <select [(ngModel)]="selectedEstimateBidId">
+            <option value="">Select estimate or bid</option>
+            <option *ngFor="let option of estimateBidOptions" [value]="option.id">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+      </label>
 
-    <div *ngIf="!filteredOrders.length" class="state-box">
-      No fabrication orders found for this filter.
-    </div>
-  </section>
+            <label class="form-field">
+        <span>Project / Job Name</span>
+        <input [(ngModel)]="projectName" placeholder="Project or job name">
+      </label>
+
+            <label class="form-field">
+        <span>Customer</span>
+        <input [(ngModel)]="customerName" placeholder="Customer name">
+      </label>
+
+            <label class="form-field">
+        <span>Requested By</span>
+        <input [(ngModel)]="requestedBy" placeholder="Requested by">
+      </label>
+
+            <label class="form-field">
+        <span>Date Required</span>
+        <input type="date" [(ngModel)]="dateRequired">
+      </label>
+
+            <div class="form-grid__actions">
+                <button class="btn btn-primary" type="button" (click)="createOrder()" [disabled]="isCreating">
+          {{ isCreating ? 'Creating…' : 'Create Order' }}
+        </button>
+            </div>
+        </div>
+
+        <div class="orders-create__feedback">
+            <div class="error-box" *ngIf="createError">{{ createError }}</div>
+        </div>
+    </section>
+
+    <section class="page filters-card">
+        <div class="filters-grid">
+            <label>
+        <span>Status</span>
+        <select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
+          <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+        </select>
+      </label>
+
+            <label>
+        <span>Source</span>
+        <select [(ngModel)]="selectedSourceFilter" (ngModelChange)="applyFilters()">
+          <option value="All">All</option>
+          <option value="project">From Project</option>
+          <option value="fabricationOnly">Fabrication Only</option>
+          <option value="estimate">From Estimate / Bid</option>
+        </select>
+      </label>
+
+            <label>
+        <span>Search</span>
+        <input [(ngModel)]="query" (ngModelChange)="applyFilters()" placeholder="Order, project, customer, requested by...">
+      </label>
+        </div>
+    </section>
+
+    <div *ngIf="localModeWarning" class="local-mode-banner">{{ localModeWarning }}</div>
+    <div *ngIf="isLoading" class="page state-box">Loading fabrication orders...</div>
+    <div *ngIf="error" class="error-box">{{ error }}</div>
+
+    <section class="page table-card" *ngIf="!isLoading && !error">
+        <div class="table-wrap" *ngIf="filteredOrders.length; else emptyState">
+            <div class="list-scroll">
+                <table class="wt-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Source</th>
+                            <th>Project / Job</th>
+                            <th>Customer</th>
+                            <th>Requested By</th>
+                            <th>Date Required</th>
+                            <th>Status</th>
+                            <th>Pieces</th>
+                            <th>Weight</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let order of filteredOrders">
+                            <td><b>{{ order.orderNumber }}</b></td>
+                            <td>{{ sourceLabel(order) }}</td>
+                            <td>{{ order.projectName || '—' }}</td>
+                            <td>{{ order.customerName || '—' }}</td>
+                            <td>{{ order.requestedBy || '—' }}</td>
+                            <td>{{ formatDate(order.dateRequired) }}</td>
+                            <td><span class="status-pill" [class]="statusClass(order.status)">{{ order.status }}</span></td>
+                            <td>{{ order.totalPieces || order.pieces.length }}</td>
+                            <td>{{ order.totalWeightLb || 0 }} lb</td>
+                            <td class="actions-cell">
+                                <button class="btn btn-secondary" type="button" (click)="openBuilder(order)">Open</button>
+                                <button class="btn btn-secondary" type="button" (click)="editOrder(order)">Edit</button>
+                                <button class="btn btn-secondary" type="button" (click)="archiveOrder(order)">Archive</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <ng-template #emptyState>
+            <div class="empty">
+                <p>No fabrication orders yet.</p>
+                <button class="btn btn-primary" type="button" (click)="openNewOrder()">New Order</button>
+            </div>
+        </ng-template>
+    </section>
 </div>

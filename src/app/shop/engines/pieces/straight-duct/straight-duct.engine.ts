@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { FabricationPiece } from '../../../models/shop.models';
 import { PieceCalculationResult, PieceDrawingResult, PieceEngine } from '../../../models/engine.models';
-import { GAUGE_WEIGHT_TABLE } from '../../shared/gauge-weight.table';
+import { MaterialDensityService } from '../../../services/material-density.service';
 import { ConnectionEngineService } from '../../connection/connection-engine.service';
 import { inchesToFeet2, n, round1 } from '../../shared/shop-math';
 
 @Injectable({ providedIn: 'root' })
 export class StraightDuctEngine implements PieceEngine {
-  constructor(private connectionEngine: ConnectionEngineService) {}
+  constructor(private connectionEngine: ConnectionEngineService, private density: MaterialDensityService) {}
 
   readonly engineId = 'straight-duct.rectangular.v1';
   readonly family = 'Straight Duct';
@@ -24,26 +24,28 @@ export class StraightDuctEngine implements PieceEngine {
 
     const developedAreaIn2 = 2 * (width * length) + 2 * (height * length);
     const developedAreaFt2 = inchesToFeet2(developedAreaIn2);
-    const gaugeRecord = GAUGE_WEIGHT_TABLE[String(piece.gauge)] ?? GAUGE_WEIGHT_TABLE['26'];
-    const wasteFactor = 1.00;
-    const sheetWeightLb = developedAreaFt2 * gaugeRecord.lbFt2 * wasteFactor;
+    const material = (piece.material as string) || 'Galvanized';
+    const gauge = String(piece.gauge || '26');
+    const densityLbFt2 = this.density.getDensity(material, gauge);
+    const sheetWeightLb = developedAreaFt2 * densityLbFt2;
     const connection = this.connectionEngine.calculate(piece);
     const connectionWeightLb = connection.totalAddedWeightLb;
     const weightLb = sheetWeightLb + connectionWeightLb;
+    const wasteFactor = (piece as any).wasteFactor ?? 0;
 
     return {
       areaFt2: round1(developedAreaFt2),
       developedAreaFt2: round1(developedAreaFt2),
       weightLb: round1(weightLb),
-      materialLbFt2: gaugeRecord.lbFt2,
+      materialLbFt2: densityLbFt2,
       sheetWeightLb: round1(sheetWeightLb),
       connectionWeightLb: round1(connectionWeightLb),
+      wasteFactor: wasteFactor,
       reinforcementWeightLb: 0,
       connection,
-      wasteFactor,
       smacna: {
         status: 'unverified',
-        source: gaugeRecord.source === 'SMT_CALIBRATION' ? 'SMT_INTERNAL' : 'SHOP_PLACEHOLDER',
+        source: this.density.getSource(gauge) === 'SMT_CALIBRATION' ? 'SMT_INTERNAL' : 'SHOP_PLACEHOLDER',
         message: 'Geometry and weight calculated. SMACNA construction validation is pending until the official table data is entered.',
         ruleReference: 'SMACNA 4th Edition table reference pending',
         selectedValue: `${piece.gauge}ga`,
@@ -52,7 +54,7 @@ export class StraightDuctEngine implements PieceEngine {
       notes: [
         'Straight rectangular duct developed area = 2(width × length) + 2(height × length).',
         `Sheet weight: ${round1(sheetWeightLb)} lb. Connection weight: ${round1(connectionWeightLb)} lb.`,
-        gaugeRecord.note,
+        this.density.getNote(material, gauge),
         ...connection.notes
       ]
     };

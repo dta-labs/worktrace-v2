@@ -3,7 +3,12 @@ import { FittingDefinition } from '../models/shop.models';
 
 @Injectable({ providedIn: 'root' })
 export class FittingLibraryService {
-  readonly fittings: FittingDefinition[] = [
+  private readonly familyMap: Record<string, string> = {
+    Reducers: 'Transitions',
+    Caps: 'End Pieces'
+  };
+
+  readonly fittings: FittingDefinition[] = ([
   {
     "id": "rectangular-duct",
     "name": "Rectangular Duct",
@@ -31,6 +36,114 @@ export class FittingLibraryService {
         "label": "Length L",
         "unit": "in",
         "defaultValue": 59
+      }
+    ]
+  },
+  {
+    "id": "round-duct",
+    "name": "Round Duct",
+    "spanishAlias": "Ducto Redondo",
+    "category": "Ducts",
+    "image": "assets/fittings/pattern-round.png",
+    "builderKind": "generic",
+    "description": "Round duct fitting. Catalog preview only.",
+    "buildStatus": "Catalog Preview Only",
+    "fields": [
+      {
+        "key": "diameter",
+        "label": "Diameter D",
+        "unit": "in",
+        "defaultValue": 24
+      },
+      {
+        "key": "length",
+        "label": "Length L",
+        "unit": "in",
+        "defaultValue": 48
+      }
+    ]
+  },
+  {
+    "id": "flat-oval-duct",
+    "name": "Flat Oval Duct",
+    "spanishAlias": "Ducto Ovalado Plano",
+    "category": "Ducts",
+    "image": "assets/fittings/boot-oval.png",
+    "builderKind": "generic",
+    "description": "Flat oval duct fitting. Catalog preview only.",
+    "buildStatus": "Catalog Preview Only",
+    "fields": [
+      {
+        "key": "width",
+        "label": "Width A",
+        "unit": "in",
+        "defaultValue": 24
+      },
+      {
+        "key": "height",
+        "label": "Height B",
+        "unit": "in",
+        "defaultValue": 12
+      },
+      {
+        "key": "length",
+        "label": "Length L",
+        "unit": "in",
+        "defaultValue": 48
+      }
+    ]
+  },
+  {
+    "id": "oval-duct",
+    "name": "Oval Duct",
+    "spanishAlias": "Ducto Ovalado",
+    "category": "Ducts",
+    "image": "assets/fittings/square-round.png",
+    "builderKind": "generic",
+    "description": "Oval duct fitting. Catalog preview only.",
+    "buildStatus": "Catalog Preview Only",
+    "fields": [
+      {
+        "key": "width",
+        "label": "Width A",
+        "unit": "in",
+        "defaultValue": 24
+      },
+      {
+        "key": "height",
+        "label": "Height B",
+        "unit": "in",
+        "defaultValue": 14
+      },
+      {
+        "key": "length",
+        "label": "Length L",
+        "unit": "in",
+        "defaultValue": 48
+      }
+    ]
+  },
+  {
+    "id": "spiral-duct",
+    "name": "Spiral Duct",
+    "spanishAlias": "Ducto Espiral",
+    "category": "Ducts",
+    "image": "assets/fittings/transition-duct.png",
+    "builderKind": "generic",
+    "description": "Spiral duct fitting. Catalog preview only.",
+    "buildStatus": "Catalog Preview Only",
+    "fields": [
+      {
+        "key": "diameter",
+        "label": "Diameter D",
+        "unit": "in",
+        "defaultValue": 18
+      },
+      {
+        "key": "length",
+        "label": "Length L",
+        "unit": "in",
+        "defaultValue": 48
       }
     ]
   },
@@ -1198,15 +1311,22 @@ export class FittingLibraryService {
       }
     ]
   }
-] as FittingDefinition[];
+] as FittingDefinition[]).map((f: FittingDefinition) => ({
+      ...f,
+      family: this.familyMap[f.category] ?? f.category,
+      status: f.id === 'rectangular-duct' || f.id === 'transition' ? 'available' : 'comingSoon',
+      engineKey: f.builderKind === 'straight' ? 'straight-duct' : f.builderKind,
+      icon: f.image,
+      tags: [f.category, f.builderKind]
+    }));
 
-  categories = ['All', 'Ducts', 'Elbows', 'Transitions', 'Offsets', 'Reducers', 'Branches', 'Caps', 'Boxes', 'Boots', 'Accessories'];
+  categories = ['All', 'Ducts', 'Elbows', 'Transitions', 'Offsets', 'Branches', 'Take Offs', 'Boots', 'End Pieces', 'Connections', 'Dampers', 'Access', 'Turning Devices', 'Boxes', 'Accessories', 'Specialty'];
 
   search(category: string, query: string): FittingDefinition[] {
     const q = query.trim().toLowerCase();
     return this.fittings.filter(f =>
-      (category === 'All' || f.category === category) &&
-      (!q || `${f.name} ${f.category} ${f.spanishAlias}`.toLowerCase().includes(q))
+      (category === 'All' || f.family === category) &&
+      (!q || `${f.name} ${f.family} ${f.spanishAlias}`.toLowerCase().includes(q))
     );
   }
 }

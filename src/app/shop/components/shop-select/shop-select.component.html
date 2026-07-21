@@ -1,0 +1,15 @@
+<div class="shop-select" [class.shop-select--open]="open" [class.shop-select--disabled]="disabled">
+    <span *ngIf="label" class="shop-select__label">{{ label }}</span>
+
+    <button type="button" class="shop-select__control" [disabled]="disabled" (click)="toggle()" [attr.aria-expanded]="open" aria-haspopup="listbox">
+    <span class="shop-select__value">{{ displayValue }}</span>
+    <span class="shop-select__icon" aria-hidden="true">▾</span>
+  </button>
+
+    <ul *ngIf="open" class="shop-select__list" role="listbox">
+        <li *ngFor="let option of options" class="shop-select__item" [class.selected]="option.value === value" [class.disabled]="option.disabled" role="option" tabindex="0" [attr.aria-selected]="option.value === value" [attr.aria-disabled]="option.disabled" (mousedown)="selectFromMouse($event, option)"
+            (keydown)="selectFromKeyboard($event, option)">
+            {{ option.label }}
+        </li>
+    </ul>
+</div>
