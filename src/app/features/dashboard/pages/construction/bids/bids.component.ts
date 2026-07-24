@@ -35,7 +35,7 @@ import { Auth } from '@angular/fire/auth';
 import { Firestore, doc, docData, getDoc } from '@angular/fire/firestore';
 
 import { BidsAnalyticsOverviewComponent } from './analytics/bids-analytics-overview.component';
-import { BidsAiCoachComponent } from './ai-coach/ai-coach.component';
+import { IbiderEstimatorComponent } from '../../../../../ibider/pages/estimator/estimator.component';
 
 type BidStatus = 'draft' | 'submitted' | 'won' | 'lost' | 'canceled';
 
@@ -62,7 +62,8 @@ type BidStatus = 'draft' | 'submitted' | 'won' | 'lost' | 'canceled';
     MatDialogModule,
     MatSnackBarModule,
     BidsCreatedComponent,
-    BidsAnalyticsOverviewComponent
+    BidsAnalyticsOverviewComponent,
+    IbiderEstimatorComponent
   ],
   templateUrl: './bids.component.html',
   styleUrls: ['./bids.component.scss']
@@ -77,7 +78,6 @@ export class BidsPageComponent implements OnInit {
   private router = inject(Router);
   private auth = inject(Auth);
   private firestore = inject(Firestore);
-  readonly aiPlanEstimatorComponent = BidsAiCoachComponent;
   isAdmin = false;
 
   saving = false;
