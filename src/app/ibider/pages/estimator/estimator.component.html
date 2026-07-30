@@ -1,0 +1,466 @@
+<mat-toolbar color="primary" class="toolbar">
+  <mat-icon>architecture</mat-icon>
+  <span>iBider HVAC Estimator</span>
+</mat-toolbar>
+
+<main class="page" [formGroup]="form">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Plano y proyecto</mat-card-title>
+      <mat-card-subtitle>Fase 1: GPT o Groq extrae cantidades del plano. Fase 2: tú validas y el motor calcula el presupuesto.</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="grid two">
+      <div class="file-field file-first">
+        <button mat-stroked-button type="button" (click)="fileInput.click()">
+          <mat-icon>upload_file</mat-icon>
+          Seleccionar plano PDF
+        </button>
+        <span>{{ selectedFile?.name || 'Ningún archivo seleccionado' }}</span>
+        <input #fileInput hidden type="file" accept="application/pdf" (change)="onFileSelected($event)">
+      </div>
+
+      <mat-form-field>
+        <mat-label>Nombre del proyecto</mat-label>
+        <input matInput formControlName="projectName">
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Ubicación</mat-label>
+        <input matInput formControlName="location">
+      </mat-form-field>
+
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Alcance y parámetros</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="scope">
+        <mat-checkbox *ngFor="let item of scopes.controls; let i = index" [formControl]="scopeSelectedControl(i)">
+          {{ item.value.label }}
+        </mat-checkbox>
+      </div>
+
+      <div class="add-scope">
+        <mat-form-field>
+          <mat-label>Agregar alcance</mat-label>
+          <input matInput formControlName="newScope" (keyup.enter)="addScope()">
+        </mat-form-field>
+
+        <button mat-icon-button type="button" aria-label="Agregar alcance" (click)="addScope()">
+          <mat-icon>add_circle</mat-icon>
+        </button>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="grid three">
+        <mat-form-field>
+          <mat-label>Millas al sitio</mat-label>
+          <input matInput type="number" formControlName="milesFromShop">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Cuadrilla</mat-label>
+          <input matInput type="number" formControlName="crewSize">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>MPG</mat-label>
+          <input matInput type="number" formControlName="mpg">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Gasolina USD/gal</mat-label>
+          <input matInput type="number" formControlName="gasPrice">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Hotel USD/noche</mat-label>
+          <input matInput type="number" formControlName="hotelRate">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Comidas USD/día</mat-label>
+          <input matInput type="number" formControlName="mealRate">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Sales tax %</mat-label>
+          <input matInput type="number" formControlName="salesTaxRate">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Indirectos %</mat-label>
+          <input matInput type="number" formControlName="indirectRate">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Utilidad %</mat-label>
+          <input matInput type="number" formControlName="profitRate">
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button mat-flat-button color="primary" type="button" [disabled]="loading" (click)="analyzePlan()">
+        <mat-icon>document_scanner</mat-icon>
+        Analizar plano / generar takeoff
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <div class="loading-overlay" *ngIf="loading" role="dialog" aria-modal="true" aria-label="Progreso del análisis">
+    <mat-card appearance="outlined" class="loading-popup">
+      <mat-spinner diameter="44"></mat-spinner>
+      <mat-card-content>
+      <strong>IA en uso: {{ activeAi }}</strong><br>
+      <ng-container *ngIf="queueTotal > 0">
+        <strong>Cola: {{ queueCompleted + (queueCompleted < queueTotal ? 1 : 0) }} de {{ queueTotal }}</strong>
+        · Completadas: {{ queueCompleted }} · Pendientes: {{ queueTotal - queueCompleted }}
+        <span *ngIf="queueCurrent"> · {{ queueCurrent }}</span><br>
+        <progress [value]="queueCompleted" [max]="queueTotal"></progress><br>
+      </ng-container>
+      <ng-container *ngIf="retryWaitSeconds > 0; else analyzing">
+        <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+        Esperando disponibilidad. Continuando en {{ retryWaitSeconds }}s…
+      </ng-container>
+        <ng-template #analyzing>Buscando hojas Mxxx / Mx.x y procesando regiones…</ng-template>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <section #takeoffPanel *ngIf="takeoff" [formGroup]="takeoffForm">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Takeoff propuesto por IA</mat-card-title>
+        <mat-card-subtitle>
+          Revisa estas cantidades antes de generar el presupuesto. Estrategia:
+          {{ aggregationStrategy === 'conservative' ? 'conservadora' : 'promedio' }}.
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <mat-card appearance="outlined" class="hint">
+          <mat-card-content>La IA propone; tú validas. El presupuesto final se calcula únicamente con los valores editables de esta sección.</mat-card-content>
+        </mat-card>
+
+        <section class="sheet-list" *ngIf="selectedSheets.length">
+          <h3>Hojas mecánicas analizadas</h3>
+          <mat-chip-set>
+            <mat-chip *ngFor="let sheet of selectedSheets">
+              {{ sheet.sheet_number }} · pág. {{ sheet.page }}
+            </mat-chip>
+          </mat-chip-set>
+        </section>
+
+        <section class="component-gallery" *ngIf="visibleComponents.length">
+          <h3>Componentes detectados / simbología técnica</h3>
+          <p class="muted">
+            Los dibujos proceden de la biblioteca técnica local de iBider y representan símbolos en vista de planta; no son fotografías ni validan marca o modelo.
+          </p>
+
+          <div class="component-grid">
+            <mat-card appearance="outlined" class="component-card" *ngFor="let item of visibleComponents">
+              <img mat-card-image [src]="item.image_url" [alt]="item.label || item.type" loading="lazy">
+
+              <mat-card-content class="component-body">
+                <div class="component-title">
+                  <mat-card-title>{{ item.label || item.type }}</mat-card-title>
+                  <mat-chip>{{ item.quantity }} {{ item.unit || 'ea' }}</mat-chip>
+                </div>
+
+                <p>{{ item.description || item.type }}</p>
+                <small *ngIf="item.specifications">Specs: {{ item.specifications }}</small>
+                <small *ngIf="item.material">Material: {{ item.material }}</small>
+                <small *ngIf="item.size">Tamaño: {{ item.size }}</small>
+                <small *ngIf="item.weight_kg">Peso: {{ item.weight_kg }} kg</small>
+                <small>Tipo: {{ item.type }} · Conf. {{ percent(item.confidence) }}</small>
+                <small *ngIf="item.symbol_id">Símbolo: {{ item.symbol_id }} · Vista: {{ item.symbol_view }}</small>
+                <small *ngIf="item.plan_reference">Plano: {{ item.plan_reference }}</small>
+                <small *ngIf="item.notes">{{ item.notes }}</small>
+
+              </mat-card-content>
+            </mat-card>
+          </div>
+
+          <ibider-component-inventory-table
+            *ngIf="confirmedComponents.length"
+            title="Inventario confirmado"
+            subtitle="Transcripción verificada contra el PDF"
+            [items]="confirmedComponents" />
+
+          <ibider-component-inventory-table
+            *ngIf="calculatedComponents.length"
+            title="Inventario calculado"
+            subtitle="Requiere validación humana"
+            [items]="calculatedComponents" />
+          <button mat-stroked-button type="button" (click)="downloadComponentText()">
+            <mat-icon>text_snippet</mat-icon>
+            Descargar tabla TXT
+          </button>
+        </section>
+
+        <mat-card appearance="outlined" class="hint warning" *ngIf="!visibleComponents.length">
+          <mat-card-content>No se generaron componentes visuales para este takeoff. Revisa las cantidades o vuelve a leer el plano con el proveedor disponible.</mat-card-content>
+        </mat-card>
+
+        <mat-expansion-panel *ngIf="aiReadings.length > 1">
+          <mat-expansion-panel-header>
+            <mat-panel-title>Lecturas individuales de IA</mat-panel-title>
+            <mat-panel-description>{{ aiReadings.length }} lecturas guardadas</mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <table mat-table [dataSource]="aiReadings">
+            <ng-container matColumnDef="run">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let row; let i = index">{{ i + 1 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="tons">
+              <th mat-header-cell *matHeaderCellDef>Tons</th>
+              <td mat-cell *matCellDef="let row">{{ row.tonnage_total || 0 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="vav">
+              <th mat-header-cell *matHeaderCellDef>VAV</th>
+              <td mat-cell *matCellDef="let row">{{ row.equipment?.vav_units || 0 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="fcu">
+              <th mat-header-cell *matHeaderCellDef>FCU</th>
+              <td mat-cell *matCellDef="let row">{{ row.equipment?.fcu_units || 0 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="supply">
+              <th mat-header-cell *matHeaderCellDef>Supply</th>
+              <td mat-cell *matCellDef="let row">{{ row.air_distribution?.supply_diffusers || 0 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="days">
+              <th mat-header-cell *matHeaderCellDef>Días</th>
+              <td mat-cell *matCellDef="let row">{{ row.installation_days_estimate || 0 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="demo">
+              <th mat-header-cell *matHeaderCellDef>Demo h</th>
+              <td mat-cell *matCellDef="let row">{{ row.demo_hours_estimate || 0 }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="readingColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: readingColumns"></tr>
+          </table>
+        </mat-expansion-panel>
+
+        <div class="grid three takeoff-grid">
+          <mat-form-field>
+            <mat-label>Tons totales</mat-label>
+            <input matInput type="number" formControlName="tonnage_total">
+            <mat-hint>Conf. {{ percent(confidence?.tonnage_total) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Días instalación</mat-label>
+            <input matInput type="number" formControlName="installation_days_estimate">
+            <mat-hint>Conf. {{ percent(confidence?.installation_days_estimate) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Horas demo</mat-label>
+            <input matInput type="number" formControlName="demo_hours_estimate">
+            <mat-hint>Conf. {{ percent(confidence?.demo_hours_estimate) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Package units</mat-label>
+            <input matInput type="number" formControlName="package_units">
+            <mat-hint>Conf. {{ percent(confidence?.equipment?.['package_units']) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>PIU</mat-label>
+            <input matInput type="number" formControlName="piu_units">
+            <mat-hint>Conf. {{ percent(confidence?.equipment?.['piu_units']) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>VAV</mat-label>
+            <input matInput type="number" formControlName="vav_units">
+            <mat-hint>Conf. {{ percent(confidence?.equipment?.['vav_units']) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>FCU CHW</mat-label>
+            <input matInput type="number" formControlName="fcu_units">
+            <mat-hint>Conf. {{ percent(confidence?.equipment?.['fcu_units']) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Exhaust fans</mat-label>
+            <input matInput type="number" formControlName="exhaust_fans">
+            <mat-hint>Conf. {{ percent(confidence?.equipment?.['exhaust_fans']) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Supply diffusers</mat-label>
+            <input matInput type="number" formControlName="supply_diffusers">
+            <mat-hint>Conf. {{ percent(confidence?.air_distribution?.['supply_diffusers']) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Return grilles</mat-label>
+            <input matInput type="number" formControlName="return_grilles">
+            <mat-hint>Conf. {{ percent(confidence?.air_distribution?.['return_grilles']) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Transfer grilles</mat-label>
+            <input matInput type="number" formControlName="transfer_grilles">
+            <mat-hint>Conf. {{ percent(confidence?.air_distribution?.['transfer_grilles']) }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Condensate piping ft</mat-label>
+            <input matInput type="number" formControlName="condensate_piping_ft">
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Ductwork complexity</mat-label>
+            <input matInput formControlName="ductwork_complexity" placeholder="low, medium o high">
+            <mat-hint>Conf. {{ percent(confidence?.ductwork_complexity) }}</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="scope flags">
+          <mat-checkbox formControlName="needs_spiral_duct">Spiral duct</mat-checkbox>
+          <mat-checkbox formControlName="needs_flex_duct">Flex duct</mat-checkbox>
+          <mat-checkbox formControlName="needs_liner">Liner</mat-checkbox>
+          <mat-checkbox formControlName="refrigeration_lines_needed">Refrigeration lines</mat-checkbox>
+          <mat-checkbox formControlName="needs_high_lift">High lift</mat-checkbox>
+          <mat-checkbox formControlName="needs_test_balance">Test & Balance</mat-checkbox>
+        </div>
+
+        <mat-form-field>
+          <mat-label>Notas técnicas IA / validador</mat-label>
+          <textarea matInput rows="3" formControlName="technical_notes"></textarea>
+        </mat-form-field>
+
+        <mat-chip-set *ngIf="takeoff.warnings?.length">
+          <mat-chip *ngFor="let warning of takeoff.warnings">{{ warning }}</mat-chip>
+        </mat-chip-set>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-stroked-button type="button" (click)="analyzePlan()" [disabled]="loading">
+          <mat-icon>refresh</mat-icon>
+          Releer plano con IA
+        </button>
+
+        <button *ngIf="workflowStep === 1" mat-flat-button color="primary" type="button" (click)="continueWorkflow()">
+          Continuar
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+
+        <button *ngIf="workflowStep >= 2" mat-flat-button color="primary" type="button" (click)="generateEstimate()">
+          <mat-icon>fact_check</mat-icon>
+          Validar cantidades y generar presupuesto
+        </button>
+
+        <button *ngIf="workflowStep >= 2" mat-button type="button" (click)="recalculateEstimate()" [disabled]="!result">
+          <mat-icon>calculate</mat-icon>
+          Recalcular costos
+        </button>
+
+        <button *ngIf="workflowStep >= 2" mat-button type="button" (click)="localizeComponents()" [disabled]="locating || loading">
+          <mat-icon>center_focus_strong</mat-icon>
+          {{ locating ? 'Localizando…' : 'Localizar sombreado' }}
+        </button>
+
+        <button *ngIf="workflowStep >= 2" mat-button type="button" (click)="downloadReviewPdf()">
+          <mat-icon>rule</mat-icon>
+          PDF revisión
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </section>
+
+  <section #resultPanel *ngIf="result as estimate">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Presupuesto generado</mat-card-title>
+        <mat-card-subtitle>{{ estimate.project.projectName }} · {{ estimate.project.location }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <mat-card appearance="outlined" class="total">
+          <mat-card-content>Total del proyecto</mat-card-content>
+          <mat-card-title>{{ currency(estimate.totals['grandTotal']) }}</mat-card-title>
+        </mat-card>
+
+        <mat-accordion>
+          <mat-expansion-panel *ngFor="let division of estimate.divisions">
+            <mat-expansion-panel-header>
+              <mat-panel-title>{{ division.name }}</mat-panel-title>
+              <mat-panel-description>{{ currency(division.total) }}</mat-panel-description>
+            </mat-expansion-panel-header>
+
+            <table mat-table [dataSource]="division.lines">
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef>Concepto</th>
+                <td mat-cell *matCellDef="let row">{{ row.description }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="quantity">
+                <th mat-header-cell *matHeaderCellDef>Cant.</th>
+                <td mat-cell *matCellDef="let row">{{ row.quantity }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="unitCost">
+                <th mat-header-cell *matHeaderCellDef>Unitario</th>
+                <td mat-cell *matCellDef="let row">{{ currency(row.unitCost) }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef>Total</th>
+                <td mat-cell *matCellDef="let row">{{ currency(row.total) }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columns"></tr>
+              <tr mat-row *matRowDef="let row; columns: columns"></tr>
+            </table>
+          </mat-expansion-panel>
+        </mat-accordion>
+
+        <p *ngIf="estimate.technicalNotes">
+          <strong>Notas técnicas:</strong> {{ estimate.technicalNotes }}
+        </p>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-button type="button" (click)="downloadExcel()">
+          <mat-icon>table_view</mat-icon>
+          Excel
+        </button>
+
+        <button mat-button type="button" (click)="downloadPdf()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          PDF
+        </button>
+
+        <button mat-button type="button" (click)="localizeComponents()" [disabled]="locating || loading">
+          <mat-icon>center_focus_strong</mat-icon>
+          {{ locating ? 'Localizando…' : 'Localizar sombreado' }}
+        </button>
+
+        <button mat-button type="button" (click)="downloadReviewPdf()">
+          <mat-icon>rule</mat-icon>
+          PDF revisión
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </section>
+</main>
