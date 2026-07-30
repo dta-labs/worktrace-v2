@@ -1,8 +1,8 @@
-<div class="preview-wrap">
-    <div *ngIf="kind === 'transition'" class="multi-view">
-        <svg viewBox="0 0 620 420" class="generated-svg">
+<div class="preview-wrap" [class.approval-layout]="isApprovalLayout" [class.print-layout]="printMode" [class.compact-layout]="compactMode">
+    <div *ngIf="renderKind === 'transition'" class="multi-view">
+        <svg viewBox="0 0 620 420" preserveAspectRatio="xMidYMid meet" class="generated-svg">
       <defs>
-        <linearGradient id="metal" x1="0" x2="1">
+        <linearGradient [attr.id]="svgUid + '-metal'" x1="0" x2="1">
           <stop offset="0%" stop-color="#f4f7fb"/>
           <stop offset="100%" stop-color="#aeb8c5"/>
         </linearGradient>
@@ -10,87 +10,91 @@
 
       <rect x="1" y="1" width="618" height="418" rx="12" fill="#fff" stroke="#d8e1ed"/>
 
-      <text x="24" y="28" class="view-title">ISOMETRIC VIEW — {{ variant }}</text>
+      <text x="24" y="28" class="view-title drawing-view-title">ISOMETRIC VIEW — {{ renderVariant }}</text>
 
-      <path d="M75 120 L210 70 L455 110 L320 190 Z" fill="url(#metal)" stroke="#111" stroke-width="3"/>
+      <path d="M75 120 L210 70 L455 110 L320 190 Z" [attr.fill]="'url(#' + svgUid + '-metal)'" stroke="#111" stroke-width="3"/>
       <path d="M75 120 L75 180 L320 290 L320 190" fill="#a8b2c0" stroke="#111" stroke-width="3"/>
       <path d="M320 190 L320 290 L455 205 L455 110" fill="#c1c8d2" stroke="#111" stroke-width="3"/>
 
-      <g *ngIf="variant === 'Flat Bottom'">
+      <g *ngIf="renderVariant === 'Flat Bottom'">
         <path d="M75 180 L320 290" stroke="#dc2626" stroke-width="5"/>
       </g>
-      <g *ngIf="variant === 'Flat Top'">
+      <g *ngIf="renderVariant === 'Flat Top'">
         <path d="M75 120 L210 70 L455 110" stroke="#dc2626" stroke-width="5" fill="none"/>
       </g>
-      <g *ngIf="variant === 'Flat Left'">
+      <g *ngIf="renderVariant === 'Flat Left'">
         <path d="M75 120 L75 180" stroke="#dc2626" stroke-width="5"/>
       </g>
-      <g *ngIf="variant === 'Flat Right'">
+      <g *ngIf="renderVariant === 'Flat Right'">
         <path d="M455 110 L455 205" stroke="#dc2626" stroke-width="5"/>
       </g>
 
-      <text x="82" y="98" class="dimtext">A1={{ d('widthA') }}" B1={{ d('heightA') }}"</text>
-      <text x="305" y="320" class="dimtext">A2={{ d('widthB') }}" B2={{ d('heightB') }}"</text>
-      <text x="250" y="52" class="dimtext">L={{ d('length') }}"</text>
-      <text x="80" y="350" class="conn">Inlet: {{ inletConnection }}</text>
-      <text x="350" y="350" class="conn">Outlet: {{ outletConnection }}</text>
-      <text x="215" y="380" class="conn">Offset: {{ directionDescription }}</text>
+      <text x="82" y="98" class="dimtext drawing-dimension-label">A1={{ d('widthA') }}" B1={{ d('heightA') }}"</text>
+      <text x="305" y="320" class="dimtext drawing-dimension-label">A2={{ d('widthB') }}" B2={{ d('heightB') }}"</text>
+      <text x="250" y="52" class="dimtext drawing-dimension-label">L={{ d('length') }}"</text>
+      <text x="80" y="350" class="conn drawing-connection-label">Inlet: {{ renderInletConnection }}</text>
+      <text x="350" y="350" class="conn drawing-connection-label">Outlet: {{ renderOutletConnection }}</text>
+      <text x="215" y="380" class="conn drawing-connection-label">Offset: {{ directionDescription }}</text>
     </svg>
 
         <div class="orthographic">
             <svg viewBox="0 0 300 170" class="small-view">
         <rect x="1" y="1" width="298" height="168" rx="10" fill="#fff" stroke="#d8e1ed"/>
-        <text x="12" y="22" class="small-title">TOP VIEW</text>
+        <text x="12" y="22" class="small-title drawing-view-title drawing-secondary-label">TOP VIEW</text>
         <rect x="35" y="65" width="210" height="55" fill="#eef2f7" stroke="#111" stroke-width="2"/>
         <rect [attr.x]="topSmallX + dx" y="78" width="52" height="28" fill="#dbeafe" stroke="#111" stroke-width="2"/>
         <line x1="35" y1="65" [attr.x2]="topSmallX + dx" y2="78" stroke="#111" stroke-width="2"/>
         <line x1="245" y1="65" [attr.x2]="topSmallX + dx + 52" y2="78" stroke="#111" stroke-width="2"/>
         <line x1="35" y1="120" [attr.x2]="topSmallX + dx" y2="106" stroke="#111" stroke-width="2"/>
         <line x1="245" y1="120" [attr.x2]="topSmallX + dx + 52" y2="106" stroke="#111" stroke-width="2"/>
-        <text x="42" y="145" class="mini-dim">A1 {{ d('widthA') }}" → A2 {{ d('widthB') }}" / X {{ d('offsetX',0) }} {{ horizontalDirection }}"</text>
+        <text x="42" y="145" class="mini-dim drawing-secondary-label">A1 {{ d('widthA') }}" → A2 {{ d('widthB') }}" / X {{ d('offsetX',0) }} {{ renderHorizontalDirection }}"</text>
       </svg>
 
             <svg viewBox="0 0 300 170" class="small-view">
         <rect x="1" y="1" width="298" height="168" rx="10" fill="#fff" stroke="#d8e1ed"/>
-        <text x="12" y="22" class="small-title">FRONT VIEW</text>
+        <text x="12" y="22" class="small-title drawing-view-title drawing-secondary-label">FRONT VIEW</text>
         <rect x="40" y="65" width="210" height="70" fill="#eef2f7" stroke="#111" stroke-width="2"/>
         <rect x="120" [attr.y]="frontSmallY + dy" width="80" height="35" fill="#dbeafe" stroke="#111" stroke-width="2"/>
         <line x1="40" y1="65" x2="120" [attr.y2]="frontSmallY + dy" stroke="#111" stroke-width="2"/>
         <line x1="250" y1="65" x2="200" [attr.y2]="frontSmallY + dy" stroke="#111" stroke-width="2"/>
         <line x1="40" y1="135" x2="120" [attr.y2]="frontSmallY + dy + 35" stroke="#111" stroke-width="2"/>
         <line x1="250" y1="135" x2="200" [attr.y2]="frontSmallY + dy + 35" stroke="#111" stroke-width="2"/>
-        <text x="45" y="155" class="mini-dim">B1 {{ d('heightA') }}" → B2 {{ d('heightB') }}" / Y {{ d('offsetY',0) }} {{ verticalDirection }}"</text>
+        <text x="45" y="155" class="mini-dim drawing-secondary-label">B1 {{ d('heightA') }}" → B2 {{ d('heightB') }}" / Y {{ d('offsetY',0) }} {{ renderVerticalDirection }}"</text>
       </svg>
 
             <svg viewBox="0 0 300 170" class="small-view">
         <rect x="1" y="1" width="298" height="168" rx="10" fill="#fff" stroke="#d8e1ed"/>
-        <text x="12" y="22" class="small-title">SIDE VIEW</text>
+        <text x="12" y="22" class="small-title drawing-view-title drawing-secondary-label">SIDE VIEW</text>
         <path d="M45 115 L210 65 L250 85 L85 135 Z" fill="#eef2f7" stroke="#111" stroke-width="2"/>
-        <text x="85" y="150" class="mini-dim">L {{ d('length') }}"</text>
-        <text x="185" y="58" class="mini-dim">{{ variant }}</text>
+        <text x="85" y="150" class="mini-dim drawing-secondary-label">L {{ d('length') }}"</text>
+        <text x="185" y="58" class="mini-dim drawing-secondary-label">{{ renderVariant }}</text>
       </svg>
         </div>
     </div>
 
-    <svg *ngIf="kind !== 'generic' && kind !== 'transition'" viewBox="0 0 520 340" class="generated-svg cad-svg">
+    <svg *ngIf="renderKind !== 'generic' && renderKind !== 'transition'" viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet" class="generated-svg cad-svg">
     <defs>
-      <linearGradient id="cadTop" x1="0" y1="0" x2="1" y2="1">
+      <linearGradient [attr.id]="svgUid + '-cadTop'" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#ffffff"/>
         <stop offset="18%" stop-color="#f9fbfe"/>
         <stop offset="52%" stop-color="#e6ecf2"/>
         <stop offset="100%" stop-color="#c9d2db"/>
       </linearGradient>
-      <linearGradient id="cadLeft" x1="0" y1="0" x2="1" y2="1">
+      <linearGradient [attr.id]="svgUid + '-cadLeft'" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#dfe7ee"/>
         <stop offset="40%" stop-color="#cfd8e0"/>
         <stop offset="100%" stop-color="#99a6b2"/>
       </linearGradient>
-      <linearGradient id="cadRight" x1="0" y1="0" x2="1" y2="1">
+      <linearGradient [attr.id]="svgUid + '-cadRight'" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#d6dce2"/>
         <stop offset="48%" stop-color="#b4bcc7"/>
         <stop offset="100%" stop-color="#8893a0"/>
       </linearGradient>
-      <filter id="cadShadow" x="-60%" y="-60%" width="220%" height="220%" filterUnits="userSpaceOnUse">
+      <linearGradient [attr.id]="svgUid + '-metal2'" x1="0" x2="1">
+        <stop offset="0%" stop-color="#eef3f8"/>
+        <stop offset="100%" stop-color="#aab5c3"/>
+      </linearGradient>
+      <filter [attr.id]="svgUid + '-cadShadow'" x="-60%" y="-60%" width="220%" height="220%" filterUnits="userSpaceOnUse">
         <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/>
         <feOffset in="blur" dx="0" dy="14" result="offsetBlur"/>
         <feFlood flood-color="#071124" flood-opacity="0.12" result="flood"/>
@@ -102,7 +106,7 @@
       </filter>
 
       <!-- softer blurred ground shadow for the piece -->
-      <filter id="cadSoftShadow" x="-60%" y="-60%" width="220%" height="220%">
+      <filter [attr.id]="svgUid + '-cadSoftShadow'" x="-60%" y="-60%" width="220%" height="220%">
         <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="gblur"/>
         <feOffset in="gblur" dx="0" dy="10" result="goff"/>
         <feFlood flood-color="#071124" flood-opacity="0.10" result="gflood"/>
@@ -112,102 +116,119 @@
           <feMergeNode in="SourceGraphic"/>
         </feMerge>
       </filter>
-      <pattern id="cadGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <pattern [attr.id]="svgUid + '-cadGrid'" width="24" height="24" patternUnits="userSpaceOnUse">
         <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e8eef6" stroke-width="0.75"/>
       </pattern>
-      <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="strokeWidth">
+      <marker [attr.id]="svgUid + '-arrowBlue'" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="strokeWidth">
         <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/>
       </marker>
 
       <!-- Professional dimension arrow marker -->
-      <marker id="arrowDim" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="strokeWidth">
+      <marker [attr.id]="svgUid + '-arrowDim'" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="strokeWidth">
         <path d="M0,4 L6,0 L5,4 L6,8 Z" fill="#0b2a66" stroke="#0b2a66" stroke-width="0.3"/>
       </marker>
     </defs>
 
     <rect x="1" y="1" width="518" height="338" rx="16" fill="#ffffff" stroke="#d8e1ed"/>
-    <rect x="12" y="12" width="496" height="316" rx="12" fill="url(#cadGrid)" opacity="0.55"/>
+    <rect x="12" y="12" width="496" height="316" rx="12" [attr.fill]="'url(#' + svgUid + '-cadGrid)'" opacity="0.55"/>
 
-    <g *ngIf="kind === 'straight'" class="cad-piece" transform="translate(260 170) scale(1.15) translate(-260 -170)">
+    <g *ngIf="renderKind === 'straight'" class="cad-piece">
       <!-- soft blurred ground shadow -->
-      <ellipse cx="262" cy="286" rx="182" ry="30" fill="#071124" opacity="0.07" filter="url(#cadSoftShadow)"/>
+      <ellipse [attr.cx]="(straightGeometry.points.frontBottomLeft.x + straightGeometry.points.backBottomRight.x) / 2" [attr.cy]="straightGeometry.points.frontBottomLeft.y + 38" [attr.rx]="Math.max(32, (straightGeometry.points.frontBottomRight.x - straightGeometry.points.frontBottomLeft.x) * 0.55)"
+        ry="24" fill="#071124" opacity="0.07" [attr.filter]="'url(#' + svgUid + '-cadSoftShadow)'"/>
 
       <!-- main piece with refined faces and darker, crisper edges -->
-      <g filter="url(#cadShadow)">
-        <path d="M92 122 L290 58 L432 130 L232 207 Z" class="face face-top" fill="url(#cadTop)" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M92 122 L92 174 L232 258 L232 207 Z" class="face face-left" fill="url(#cadLeft)" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M232 207 L232 258 L432 181 L432 130 Z" class="face face-right" fill="url(#cadRight)" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
+      <g [attr.filter]="'url(#' + svgUid + '-cadShadow)'">
+        <path [attr.d]="straightGeometry.paths.top" class="face face-top" [attr.fill]="'url(#' + svgUid + '-cadTop)'" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
+        <path [attr.d]="straightGeometry.paths.left" class="face face-left" [attr.fill]="'url(#' + svgUid + '-cadLeft)'" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
+        <path [attr.d]="straightGeometry.paths.right" class="face face-right" [attr.fill]="'url(#' + svgUid + '-cadRight)'" stroke="#0b1320" stroke-width="1.8" stroke-linejoin="round"/>
       </g>
 
       <!-- subtle seam/highlight -->
-      <path d="M92 122 L232 207 L432 130" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.72"/>
+      <path [attr.d]="'M' + straightGeometry.points.frontBottomLeft.x + ' ' + straightGeometry.points.frontBottomLeft.y + ' L' + straightGeometry.points.backBottomLeft.x + ' ' + straightGeometry.points.backBottomLeft.y + ' L' + straightGeometry.points.backBottomRight.x + ' ' + straightGeometry.points.backBottomRight.y"
+        fill="none" stroke="#ffffff" stroke-width="1" opacity="0.72"/>
 
       <!-- light construction lines for depth -->
-      <path d="M108 115 L289 56 L416 121" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.48"/>
+      <path [attr.d]="'M' + (straightGeometry.points.frontTopLeft.x + 8) + ' ' + (straightGeometry.points.frontTopLeft.y - 8) + ' L' + (straightGeometry.points.backTopLeft.x - 8) + ' ' + (straightGeometry.points.backTopLeft.y - 8) + ' L' + (straightGeometry.points.backTopRight.x - 12) + ' ' + (straightGeometry.points.backTopRight.y - 9)"
+        fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.48"/>
+
+      <text [attr.x]="straightGeometry.points.frontTopLeft.x - 2" [attr.y]="straightGeometry.points.frontTopLeft.y - 18" class="view-title drawing-view-title">ISOMETRIC VIEW</text>
 
       <!-- dimensioning: professional arrows and clearer placement -->
       <g class="cad-dimensions">
-        <line x1="140" y1="58" x2="340" y2="4" class="dim-line" marker-start="url(#arrowDim)" marker-end="url(#arrowDim)"/>
-        <line x1="137" y1="73" x2="137" y2="49" class="extension-line"/>
-        <line x1="337" y1="15" x2="337" y2="-9" class="extension-line"/>
-        <text x="238" y="24" class="dimtext dim-label">L={{ d('length') }}&quot;</text>
+        <line [attr.x1]="straightGeometry.dimensions.lengthL.start.x" [attr.y1]="straightGeometry.dimensions.lengthL.start.y" [attr.x2]="straightGeometry.dimensions.lengthL.end.x" [attr.y2]="straightGeometry.dimensions.lengthL.end.y" class="dim-line" [attr.marker-start]="'url(#' + svgUid + '-arrowDim)'" [attr.marker-end]="'url(#' + svgUid + '-arrowDim)'"/>
+        <line [attr.x1]="straightGeometry.dimensions.lengthL.extensionStart.x" [attr.y1]="straightGeometry.dimensions.lengthL.extensionStart.y" [attr.x2]="straightGeometry.dimensions.lengthL.start.x" [attr.y2]="straightGeometry.dimensions.lengthL.start.y" class="extension-line"/>
+        <line [attr.x1]="straightGeometry.dimensions.lengthL.extensionEnd.x" [attr.y1]="straightGeometry.dimensions.lengthL.extensionEnd.y" [attr.x2]="straightGeometry.dimensions.lengthL.end.x" [attr.y2]="straightGeometry.dimensions.lengthL.end.y" class="extension-line"/>
+        <text [attr.x]="straightGeometry.dimensions.lengthL.label.x" [attr.y]="straightGeometry.dimensions.lengthL.label.y" class="dimtext dim-label drawing-dimension-label">L={{ d('length') }}&quot;</text>
 
-        <line x1="56" y1="126" x2="56" y2="174" class="dim-line" marker-start="url(#arrowDim)" marker-end="url(#arrowDim)"/>
-        <line x1="70" y1="124" x2="45" y2="124" class="extension-line"/>
-        <line x1="70" y1="176" x2="45" y2="176" class="extension-line"/>
-        <text x="20" y="153" class="dimtext dim-label">B={{ d('height') }}&quot;</text>
+        <line [attr.x1]="straightGeometry.dimensions.heightB.start.x" [attr.y1]="straightGeometry.dimensions.heightB.start.y" [attr.x2]="straightGeometry.dimensions.heightB.end.x" [attr.y2]="straightGeometry.dimensions.heightB.end.y" class="dim-line" [attr.marker-start]="'url(#' + svgUid + '-arrowDim)'" [attr.marker-end]="'url(#' + svgUid + '-arrowDim)'"/>
+        <line [attr.x1]="straightGeometry.dimensions.heightB.extensionStart.x" [attr.y1]="straightGeometry.dimensions.heightB.extensionStart.y" [attr.x2]="straightGeometry.dimensions.heightB.start.x" [attr.y2]="straightGeometry.dimensions.heightB.start.y" class="extension-line"/>
+        <line [attr.x1]="straightGeometry.dimensions.heightB.extensionEnd.x" [attr.y1]="straightGeometry.dimensions.heightB.extensionEnd.y" [attr.x2]="straightGeometry.dimensions.heightB.end.x" [attr.y2]="straightGeometry.dimensions.heightB.end.y" class="extension-line"/>
+        <text [attr.x]="straightGeometry.dimensions.heightB.label.x" [attr.y]="straightGeometry.dimensions.heightB.label.y" class="dimtext dim-label drawing-dimension-label">B={{ d('height') }}&quot;</text>
 
-        <line x1="198" y1="295" x2="308" y2="258" class="dim-line" marker-start="url(#arrowDim)" marker-end="url(#arrowDim)"/>
-        <line x1="195" y1="278" x2="195" y2="305" class="extension-line"/>
-        <line x1="306" y1="240" x2="306" y2="267" class="extension-line"/>
-        <text x="234" y="318" class="dimtext dim-label">A={{ d('width') }}&quot;</text>
+        <line [attr.x1]="straightGeometry.dimensions.widthA.start.x" [attr.y1]="straightGeometry.dimensions.widthA.start.y" [attr.x2]="straightGeometry.dimensions.widthA.end.x" [attr.y2]="straightGeometry.dimensions.widthA.end.y" class="dim-line" [attr.marker-start]="'url(#' + svgUid + '-arrowDim)'" [attr.marker-end]="'url(#' + svgUid + '-arrowDim)'"/>
+        <line [attr.x1]="straightGeometry.dimensions.widthA.extensionStart.x" [attr.y1]="straightGeometry.dimensions.widthA.extensionStart.y" [attr.x2]="straightGeometry.dimensions.widthA.start.x" [attr.y2]="straightGeometry.dimensions.widthA.start.y" class="extension-line"/>
+        <line [attr.x1]="straightGeometry.dimensions.widthA.extensionEnd.x" [attr.y1]="straightGeometry.dimensions.widthA.extensionEnd.y" [attr.x2]="straightGeometry.dimensions.widthA.end.x" [attr.y2]="straightGeometry.dimensions.widthA.end.y" class="extension-line"/>
+        <text [attr.x]="straightGeometry.dimensions.widthA.label.x" [attr.y]="straightGeometry.dimensions.widthA.label.y" class="dimtext dim-label drawing-dimension-label">A={{ d('width') }}&quot;</text>
+      </g>
+
+      <g class="end-view-panel">
+        <rect [attr.x]="straightGeometry.endView.box.x" [attr.y]="straightGeometry.endView.box.y" [attr.width]="straightGeometry.endView.box.width" [attr.height]="straightGeometry.endView.box.height" rx="10" fill="#fbfdff" stroke="#d8e1ed"/>
+        <text [attr.x]="straightGeometry.endView.title.x" [attr.y]="straightGeometry.endView.title.y" class="small-title drawing-view-title drawing-secondary-label">END VIEW</text>
+        <rect [attr.x]="straightGeometry.endView.section.x" [attr.y]="straightGeometry.endView.section.y" [attr.width]="straightGeometry.endView.section.width" [attr.height]="straightGeometry.endView.section.height" fill="#eef2f7" stroke="#0b1320" stroke-width="1.6"/>
+
+        <line [attr.x1]="straightGeometry.endView.widthLine.start.x" [attr.y1]="straightGeometry.endView.widthLine.start.y" [attr.x2]="straightGeometry.endView.widthLine.end.x" [attr.y2]="straightGeometry.endView.widthLine.end.y" class="dim-line" [attr.marker-start]="'url(#' + svgUid + '-arrowDim)'" [attr.marker-end]="'url(#' + svgUid + '-arrowDim)'"/>
+        <text [attr.x]="straightGeometry.endView.widthLine.label.x" [attr.y]="straightGeometry.endView.widthLine.label.y" text-anchor="middle" class="mini-dim drawing-secondary-label">A={{ d('width') }}&quot;</text>
+
+        <line [attr.x1]="straightGeometry.endView.heightLine.start.x" [attr.y1]="straightGeometry.endView.heightLine.start.y" [attr.x2]="straightGeometry.endView.heightLine.end.x" [attr.y2]="straightGeometry.endView.heightLine.end.y" class="dim-line" [attr.marker-start]="'url(#' + svgUid + '-arrowDim)'" [attr.marker-end]="'url(#' + svgUid + '-arrowDim)'"/>
+        <text [attr.x]="straightGeometry.endView.heightLine.label.x" [attr.y]="straightGeometry.endView.heightLine.label.y" text-anchor="end" class="mini-dim drawing-secondary-label">B={{ d('height') }}&quot;</text>
       </g>
 
       <!-- connection tags repositioned with clearer spacing -->
       <g class="connection-tags">
-        <rect x="36" y="296" width="116" height="28" rx="10" class="tag-bg"/>
-        <text x="94" y="316" text-anchor="middle" class="conn tag-text">Inlet: {{ inletConnection }}</text>
-        <rect x="358" y="296" width="132" height="28" rx="10" class="tag-bg"/>
-        <text x="424" y="316" text-anchor="middle" class="conn tag-text">Outlet: {{ outletConnection }}</text>
+        <rect [attr.x]="straightGeometry.points.frontBottomLeft.x - 8" [attr.y]="straightGeometry.points.frontBottomLeft.y + 42" width="116" height="28" rx="10" class="tag-bg"/>
+        <text [attr.x]="straightGeometry.points.frontBottomLeft.x + 50" [attr.y]="straightGeometry.points.frontBottomLeft.y + 62" text-anchor="middle" class="conn tag-text drawing-connection-label">Inlet: {{ renderInletConnection }}</text>
+        <rect [attr.x]="straightGeometry.endView.box.x" [attr.y]="straightGeometry.endView.box.y + straightGeometry.endView.box.height - 34" [attr.width]="straightGeometry.endView.box.width" height="28" rx="10" class="tag-bg"/>
+        <text [attr.x]="straightGeometry.endView.box.x + straightGeometry.endView.box.width / 2" [attr.y]="straightGeometry.endView.box.y + straightGeometry.endView.box.height - 14" text-anchor="middle" class="conn tag-text drawing-connection-label">Outlet: {{ renderOutletConnection }}</text>
       </g>
     </g>
 
-    <g *ngIf="kind === 'elbow90'">
-      <path d="M110 80 H260 Q390 80 390 210 V265 H305 V210 Q305 165 260 165 H110 Z" fill="url(#metal2)" stroke="#111" stroke-width="3"/>
+    <g *ngIf="renderKind === 'elbow90'">
+      <path d="M110 80 H260 Q390 80 390 210 V265 H305 V210 Q305 165 260 165 H110 Z" [attr.fill]="'url(#' + svgUid + '-metal2)'" stroke="#111" stroke-width="3"/>
       <path d="M150 123 H260 Q342 123 342 210" stroke="#dc2626" stroke-width="3" stroke-dasharray="9,7" fill="none"/>
-      <text x="55" y="132" class="dimtext">B={{ d('height') }}"</text>
-      <text x="157" y="58" class="dimtext">A={{ d('width') }}"</text>
-      <text x="355" y="155" class="dimtext">R={{ d('radius') }}"</text>
-      <text x="250" y="300" class="dimtext">Angle={{ d('angle',90) }}°</text>
-      <text x="118" y="98" class="dimtext">N1={{ d('inletNeck',6) }}&quot;</text>
-      <text x="310" y="248" class="dimtext">N2={{ d('outletNeck',6) }}&quot;</text>
+      <text x="55" y="132" class="dimtext drawing-dimension-label">B={{ d('height') }}"</text>
+      <text x="157" y="58" class="dimtext drawing-dimension-label">A={{ d('width') }}"</text>
+      <text x="355" y="155" class="dimtext drawing-secondary-label">R={{ d('radius') }}"</text>
+      <text x="250" y="300" class="dimtext drawing-secondary-label">Angle={{ d('angle',90) }}°</text>
+      <text x="118" y="98" class="dimtext drawing-secondary-label">N1={{ d('inletNeck',6) }}&quot;</text>
+      <text x="310" y="248" class="dimtext drawing-secondary-label">N2={{ d('outletNeck',6) }}&quot;</text>
     </g>
 
-    <g *ngIf="kind === 'elbow45'">
-      <path d="M95 220 L295 95 L425 155 L225 285 Z" fill="url(#metal2)" stroke="#111" stroke-width="3"/>
+    <g *ngIf="renderKind === 'elbow45'">
+      <path d="M95 220 L295 95 L425 155 L225 285 Z" [attr.fill]="'url(#' + svgUid + '-metal2)'" stroke="#111" stroke-width="3"/>
       <path d="M125 212 L295 115" stroke="#dc2626" stroke-width="3" stroke-dasharray="9,7" fill="none"/>
-      <text x="220" y="80" class="dimtext">Angle={{ d('angle',45) }}°</text>
-      <text x="180" y="310" class="dimtext">A={{ d('width') }}"/B={{ d('height') }}"</text>
-      <text x="310" y="125" class="dimtext">R={{ d('radius') }}"</text>
+      <text x="220" y="80" class="dimtext drawing-secondary-label">Angle={{ d('angle',45) }}°</text>
+      <text x="180" y="310" class="dimtext drawing-dimension-label">A={{ d('width') }}"/B={{ d('height') }}"</text>
+      <text x="310" y="125" class="dimtext drawing-secondary-label">R={{ d('radius') }}"</text>
     </g>
 
-    <g *ngIf="kind === 'offset'">
-      <path d="M75 190 L210 105 L440 145 L305 250 Z" fill="url(#metal2)" stroke="#111" stroke-width="3"/>
+    <g *ngIf="renderKind === 'offset'">
+      <path d="M75 190 L210 105 L440 145 L305 250 Z" [attr.fill]="'url(#' + svgUid + '-metal2)'" stroke="#111" stroke-width="3"/>
       <path d="M75 190 L75 230 L305 305 L305 250" fill="#a8b2c0" stroke="#111" stroke-width="3"/>
       <path d="M305 250 L305 305 L440 215 L440 145" fill="#c1c8d2" stroke="#111" stroke-width="3"/>
       <path d="M130 255 L390 140" stroke="#dc2626" stroke-width="3" stroke-dasharray="9,7" fill="none"/>
-      <text x="95" y="165" class="dimtext">A/B={{ d('width') }}x{{ d('height') }}"</text>
-      <text x="320" y="105" class="dimtext">O={{ d('offset') }}"</text>
-      <text x="230" y="70" class="dimtext">L={{ d('length') }}"</text>
+      <text x="95" y="165" class="dimtext drawing-dimension-label">A/B={{ d('width') }}x{{ d('height') }}"</text>
+      <text x="320" y="105" class="dimtext drawing-secondary-label">O={{ d('offset') }}"</text>
+      <text x="230" y="70" class="dimtext drawing-dimension-label">L={{ d('length') }}"</text>
     </g>
 
-    <g *ngIf="kind !== 'straight'">
-      <text x="35" y="315" class="conn">Inlet: {{ inletConnection }}</text>
-      <text x="345" y="315" class="conn">Outlet: {{ outletConnection }}</text>
+    <g *ngIf="renderKind !== 'straight'">
+      <text x="35" y="315" class="conn drawing-connection-label">Inlet: {{ renderInletConnection }}</text>
+      <text x="345" y="315" class="conn drawing-connection-label">Outlet: {{ renderOutletConnection }}</text>
     </g>
   </svg>
 
-    <div *ngIf="kind === 'generic'" class="catalog-preview">
+    <div *ngIf="renderKind === 'generic'" class="catalog-preview">
         <img [src]="image" alt="Catalog fitting">
         <div class="warning">Catalog preview only. Geometry builder will be added later for this fitting.</div>
     </div>

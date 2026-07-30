@@ -9,6 +9,99 @@
     display: block;
 }
 
+.preview-wrap.approval-layout {
+    height: auto;
+}
+
+.preview-wrap.approval-layout .generated-svg {
+    width: 100%;
+    height: auto;
+    max-height: 540px;
+    overflow: visible;
+}
+
+.preview-wrap.approval-layout .dimtext {
+    font-size: 19px;
+}
+
+.preview-wrap.approval-layout .conn {
+    font-size: 15px;
+}
+
+.preview-wrap.print-layout {
+    height: 100%;
+}
+
+.preview-wrap.print-layout .generated-svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+}
+
+.preview-wrap.print-layout .multi-view {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.preview-wrap.print-layout .orthographic {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.preview-wrap.print-layout .small-view {
+    height: 92px;
+}
+
+.preview-wrap.print-layout .dimtext {
+    font-size: 14px;
+}
+
+.preview-wrap.print-layout .mini-dim {
+    font-size: 10px;
+}
+
+.preview-wrap.print-layout .conn {
+    font-size: 12px;
+}
+
+.preview-wrap.compact-layout {
+    height: 100%;
+}
+
+.preview-wrap.compact-layout .generated-svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+}
+
+.preview-wrap.compact-layout .view-title {
+    font-size: 12px;
+}
+
+.preview-wrap.compact-layout .small-title {
+    font-size: 12px;
+}
+
+.preview-wrap.compact-layout .dimtext {
+    font-size: 13.5px;
+}
+
+.preview-wrap.compact-layout .mini-dim {
+    font-size: 11px;
+}
+
+.preview-wrap.compact-layout .conn {
+    font-size: 11.5px;
+}
+
+.preview-wrap.compact-layout .orthographic {
+    gap: 4px;
+}
+
+.preview-wrap.compact-layout .small-view {
+    height: 66px;
+}
+
 .multi-view {
     display: grid;
     grid-template-columns: 1fr;
@@ -28,33 +121,51 @@
 }
 
 .view-title {
-    font-size: 18px;
-    fill: #0f172a;
-    font-weight: 800;
+    font-size: 16px;
+    fill: #111;
+    font-weight: 600;
 }
 
 .small-title {
     font-size: 13px;
-    fill: #0f172a;
-    font-weight: 800;
+    fill: #333;
+    font-weight: 600;
 }
 
 .dimtext {
     font-size: 16px;
-    fill: #2563eb;
+    fill: #1d3f70;
     font-weight: 700;
 }
 
 .mini-dim {
-    font-size: 11px;
-    fill: #2563eb;
-    font-weight: 700;
+    font-size: 12px;
+    fill: #333;
+    font-weight: 500;
 }
 
 .conn {
     font-size: 14px;
-    fill: #1e40af;
-    font-weight: 700;
+    fill: #111;
+    font-weight: 600;
+}
+
+.drawing-view-title,
+.drawing-dimension-label {
+    paint-order: stroke fill;
+    stroke: #ffffff;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+.drawing-secondary-label {
+    fill: #444;
+    font-weight: 500;
+}
+
+.drawing-connection-label {
+    fill: #111;
+    font-weight: 600;
 }
 
 .catalog-preview {
@@ -75,9 +186,9 @@
 
 .warning {
     font-size: 12px;
-    color: #92400e;
-    background: #fffbeb;
-    border: 1px solid #fde68a;
+    color: var(--wt-warning);
+    background: var(--wt-warning-soft);
+    border: 1px solid var(--wt-warning);
     border-radius: 8px;
     padding: 8px;
     text-align: center;
@@ -98,8 +209,6 @@
 .dim-line {
     stroke: #2563eb;
     stroke-width: 1.8;
-    marker-start: url(#arrowBlue);
-    marker-end: url(#arrowBlue);
     vector-effect: non-scaling-stroke;
 }
 
@@ -137,23 +246,19 @@
     transform-origin: center;
 }
 
+.end-view-panel rect {
+    vector-effect: non-scaling-stroke;
+}
+
 .cad-piece .face {
     stroke-linejoin: round;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
 }
 
-.cad-piece .face-top {}
-
-.cad-piece .face-left {}
-
-.cad-piece .face-right {}
-
 .cad-dimensions .dim-line {
     stroke: #0b2a66;
     stroke-width: 1.9;
-    marker-start: url(#arrowDim);
-    marker-end: url(#arrowDim);
 }
 
 .cad-dimensions .extension-line {
@@ -165,7 +270,7 @@
 
 .dim-label {
     fill: #082047;
-    font-weight: 800;
+    font-weight: 700;
     paint-order: stroke;
     stroke: #ffffff;
     stroke-width: 3px;
@@ -179,8 +284,8 @@
 
 .conn {
     font-size: 13px;
-    fill: #082047;
-    font-weight: 800;
+    fill: #111;
+    font-weight: 600;
 }
 
 
@@ -191,9 +296,16 @@
         max-width: 100%;
         max-height: 100%;
     }
-    .cad-piece {
-        /* Reduce scale by 20%: 1.15 * 0.8 = 0.92 */
-        /* Recenter by translating to new center point */
-        transform: translate(260px, 170px) scale(0.92) translate(-260px, -170px) !important;
+    .preview-wrap.compact-layout .drawing-view-title {
+        font-size: 9pt;
+    }
+    .preview-wrap.compact-layout .drawing-dimension-label {
+        font-size: 10pt;
+    }
+    .preview-wrap.compact-layout .drawing-connection-label {
+        font-size: 8.5pt;
+    }
+    .preview-wrap.compact-layout .drawing-secondary-label {
+        font-size: 8pt;
     }
 }

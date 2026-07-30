@@ -4,117 +4,86 @@
 @use '@angular/material' as mat;
 
 /* Sistema de Tokens y Diseño WorkTrace (Legacy / Custom) */
+
 @use "styles/worktrace-system/tokens";
 @use "styles/worktrace-system/themes";
 @use "styles/worktrace-system/primitives";
 @use "styles/worktrace-system/components";
 @use "styles/worktrace-system/utilities";
-
 @use "styles/worktrace-ui/index";
-
 // ============================================================================
 // 2. CONFIGURACIÓN DE TEMAS Y DENSIDAD (Angular Material M3)
 // ============================================================================
 $base-light: mat.define-theme((color: (theme-type: light, primary: mat.$azure-palette)));
 $base-dark: mat.define-theme((color: (theme-type: dark, primary: mat.$azure-palette)));
-
 $density-spacious: mat.define-theme((density: (scale: 0)));
 $density-comfortable: mat.define-theme((density: (scale: -2)));
 $density-compact: mat.define-theme((density: (scale: -4)));
-
 // ============================================================================
 // 3. ESTILOS BASE Y RESETS GLOBALES
 // ============================================================================
 :root {
-  color-scheme: light dark;
-  --bg-color: #0f1115;
-  --surface-1: #16191f;
-  --text-color: #e5e7eb;
-  --text-strong: #f3f4f6;
-  --text-muted: #9ca3af;
-  --border-color: rgba(255, 255, 255, 0.06);
-  --primary: #3b82f6;
+    color-scheme: light dark;
+    --bg-color: #0f1115;
+    --surface-1: #16191f;
+    --text-color: #e5e7eb;
+    --text-strong: #f3f4f6;
+    --text-muted: #9ca3af;
+    --border-color: rgba(255, 255, 255, 0.06);
+    --primary: #3b82f6;
 }
 
 html {
-  @include mat.theme($base-dark);
-  @include mat.all-component-themes($base-dark);
-  @include mat.system-level-colors($base-dark);
-
-  color-scheme: dark;
+    @include mat.theme($base-dark);
+    @include mat.all-component-themes($base-dark);
+    @include mat.system-level-colors($base-dark);
+    color-scheme: dark;
 }
 
 html,
 body {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  font-family: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  background: var(--bg-color);
-  color: var(--text-color);
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-family: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
 }
 
 a {
-  color: #3b82f6;
-  text-decoration: none;
+    color: #3b82f6;
+    text-decoration: none;
 }
 
 button {
-  cursor: pointer;
+    cursor: pointer;
 }
 
 app-root {
-  display: block;
-  height: 100dvh;
-  overflow: hidden;
+    display: block;
+    height: 100dvh;
+    overflow: hidden;
 }
 
 // ============================================================================
 // 4. OVERRIDES GENERALES DE COMPONENTES MATERIAL (body base)
 // ============================================================================
 body {
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  transition: background-color 0.3s, color 0.3s;
-
-  .mat-mdc-tab-header {
-    @include mat.tabs-overrides((
-      active-label-text-color: var(--mat-sys-primary),
-      active-hover-label-text-color: var(--mat-sys-primary),
-      active-focus-label-text-color: var(--mat-sys-primary),
-      active-indicator-color: var(--mat-sys-primary),
-      active-hover-indicator-color: var(--mat-sys-primary),
-      active-focus-indicator-color: var(--mat-sys-primary),
-      inactive-label-text-color: color-mix(in srgb, var(--mat-sys-on-surface) 70%, transparent),
-      inactive-hover-label-text-color: var(--mat-sys-on-surface),
-      inactive-focus-label-text-color: var(--mat-sys-primary),
-    ));
-  }
-
-  .mat-mdc-chip:not([highlighted]) {
-    @include mat.chips-overrides((
-      outline-width: 1px,
-      label-text-color: var(--mat-sys-on-surface),
-      outline-color: var(--sys-outline),
-    ));
-
-    &[color="primary"] {
-      @include mat.chips-overrides((
-        elevated-container-color: color-mix(in srgb, var(--mat-sys-primary) 15%, transparent),
-        label-text-color: var(--mat-sys-primary),
-        outline-color: color-mix(in srgb, var(--mat-sys-primary) 35%, transparent),
-      ));
+    background-color: var(--mat-sys-surface);
+    color: var(--mat-sys-on-surface);
+    transition: background-color 0.3s, color 0.3s;
+    .mat-mdc-tab-header {
+        @include mat.tabs-overrides(( active-label-text-color: var(--mat-sys-primary), active-hover-label-text-color: var(--mat-sys-primary), active-focus-label-text-color: var(--mat-sys-primary), active-indicator-color: var(--mat-sys-primary), active-hover-indicator-color: var(--mat-sys-primary), active-focus-indicator-color: var(--mat-sys-primary), inactive-label-text-color: color-mix(in srgb, var(--mat-sys-on-surface) 70%, transparent), inactive-hover-label-text-color: var(--mat-sys-on-surface), inactive-focus-label-text-color: var(--mat-sys-primary), ));
     }
-
-    &[color="accent"] {
-      @include mat.chips-overrides((
-        elevated-container-color: #443514,
-        label-text-color: #f6c46a,
-        outline-color: #b07308,
-      ));
+    .mat-mdc-chip:not([highlighted]) {
+        @include mat.chips-overrides(( outline-width: 1px, label-text-color: var(--mat-sys-on-surface), outline-color: var(--sys-outline), ));
+        &[color="primary"] {
+            @include mat.chips-overrides(( elevated-container-color: color-mix(in srgb, var(--mat-sys-primary) 15%, transparent), label-text-color: var(--mat-sys-primary), outline-color: color-mix(in srgb, var(--mat-sys-primary) 35%, transparent), ));
+        }
+        &[color="accent"] {
+            @include mat.chips-overrides(( elevated-container-color: #443514, label-text-color: #f6c46a, outline-color: #b07308, ));
+        }
     }
-  }
 }
 
 // ============================================================================
@@ -122,27 +91,24 @@ body {
 // ============================================================================
 body:not([data-density]),
 body[data-density="spacious"] {
-  --wt-density-table-row: 58px;
-  --wt-density-input-height: 48px;
-  --wt-density-toolbar-height: 56px;
-
-  @include mat.all-component-densities($density-spacious);
+    --wt-density-table-row: 58px;
+    --wt-density-input-height: 48px;
+    --wt-density-toolbar-height: 56px;
+    @include mat.all-component-densities($density-spacious);
 }
 
 body[data-density="comfortable"] {
-  --wt-density-table-row: 52px;
-  --wt-density-input-height: 44px;
-  --wt-density-toolbar-height: 52px;
-
-  @include mat.all-component-densities($density-comfortable);
+    --wt-density-table-row: 52px;
+    --wt-density-input-height: 44px;
+    --wt-density-toolbar-height: 52px;
+    @include mat.all-component-densities($density-comfortable);
 }
 
 body[data-density="compact"] {
-  --wt-density-table-row: 44px;
-  --wt-density-input-height: 40px;
-  --wt-density-toolbar-height: 46px;
-
-  @include mat.all-component-densities($density-compact);
+    --wt-density-table-row: 44px;
+    --wt-density-input-height: 40px;
+    --wt-density-toolbar-height: 46px;
+    @include mat.all-component-densities($density-compact);
 }
 
 // ============================================================================
@@ -150,455 +116,511 @@ body[data-density="compact"] {
 // ============================================================================
 
 /* --- Light --- */
+
 body[data-theme="light"] {
-  color-scheme: light;
-  @include mat.theme($base-light);
-  @include mat.all-component-colors($base-light);
-  @include mat.system-level-colors($base-light);
+    color-scheme: light;
+    @include mat.theme($base-light);
+    @include mat.all-component-colors($base-light);
+    @include mat.system-level-colors($base-light);
 }
+
 
 /* --- Dark --- */
+
 body[data-theme="dark"] {
-  color-scheme: dark;
-  @include mat.theme($base-dark);
-  @include mat.all-component-colors($base-dark);
-  @include mat.system-level-colors($base-dark);
+    color-scheme: dark;
+    @include mat.theme($base-dark);
+    @include mat.all-component-colors($base-dark);
+    @include mat.system-level-colors($base-dark);
 }
+
 
 /* --- Aurora --- */
+
 body[data-theme="aurora"] {
-  color-scheme: light;
-  @include mat.theme($base-light);
-  @include mat.all-component-colors($base-light);
-  @include mat.system-level-colors($base-light);
-
-  --mat-sys-surface: #f3f7f5;
-  --mat-sys-surface-dim: #d7deda;
-  --mat-sys-surface-bright: #f3f7f5;
-
-  --mat-sys-surface-container-lowest: #ffffff;
-  --mat-sys-surface-container-low: #edf3ef;
-  --mat-sys-surface-container: #e6eee9;
-  --mat-sys-surface-container-high: #dae5df;
-  --mat-sys-surface-container-highest: #cfdad4;
-  --mat-sys-surface-variant: #e0e4e1;
-
-  --mat-sys-on-surface: #141f1a;
-  --mat-sys-on-surface-variant: #405249;
-
-  --mat-sys-primary: #1b6a4b;
-  --mat-sys-on-primary: #ffffff;
-  --mat-sys-primary-container: #c2eed5;
-  --mat-sys-on-primary-container: #002114;
-  --mat-sys-primary-fixed: #c2eed5;
-  --mat-sys-primary-fixed-dim: #a3d2ba;
-  --mat-sys-on-primary-fixed: #002114;
-  --mat-sys-on-primary-fixed-variant: #005237;
-
-  --mat-sys-secondary: #4f6357;
-  --mat-sys-on-secondary: #ffffff;
-  --mat-sys-secondary-container: #d2e8d8;
-  --mat-sys-on-secondary-container: #0c1f16;
-
-  --mat-sys-outline: #708578;
-  --mat-sys-outline-variant: #bfc9c2;
+    color-scheme: light;
+    @include mat.theme($base-light);
+    @include mat.all-component-colors($base-light);
+    @include mat.system-level-colors($base-light);
+    --mat-sys-surface: #f3f7f5;
+    --mat-sys-surface-dim: #d7deda;
+    --mat-sys-surface-bright: #f3f7f5;
+    --mat-sys-surface-container-lowest: #ffffff;
+    --mat-sys-surface-container-low: #edf3ef;
+    --mat-sys-surface-container: #e6eee9;
+    --mat-sys-surface-container-high: #dae5df;
+    --mat-sys-surface-container-highest: #cfdad4;
+    --mat-sys-surface-variant: #e0e4e1;
+    --mat-sys-on-surface: #141f1a;
+    --mat-sys-on-surface-variant: #405249;
+    --mat-sys-primary: #1b6a4b;
+    --mat-sys-on-primary: #ffffff;
+    --mat-sys-primary-container: #c2eed5;
+    --mat-sys-on-primary-container: #002114;
+    --mat-sys-primary-fixed: #c2eed5;
+    --mat-sys-primary-fixed-dim: #a3d2ba;
+    --mat-sys-on-primary-fixed: #002114;
+    --mat-sys-on-primary-fixed-variant: #005237;
+    --mat-sys-secondary: #4f6357;
+    --mat-sys-on-secondary: #ffffff;
+    --mat-sys-secondary-container: #d2e8d8;
+    --mat-sys-on-secondary-container: #0c1f16;
+    --mat-sys-outline: #708578;
+    --mat-sys-outline-variant: #bfc9c2;
 }
 
+
 /* --- Midnight --- */
+
 body[data-theme="midnight"] {
-  color-scheme: dark;
-  @include mat.theme($base-dark);
-  @include mat.all-component-colors($base-dark);
-  @include mat.system-level-colors($base-dark);
-
-  --mat-sys-surface: #070a13;
-  --mat-sys-surface-dim: #070a13;
-  --mat-sys-surface-bright: #1c2232;
-
-  --mat-sys-surface-container-lowest: #03050a;
-  --mat-sys-surface-container-low: #0b0f1b;
-  --mat-sys-surface-container: #0f1526;
-  --mat-sys-surface-container-high: #18223c;
-  --mat-sys-surface-container-highest: #222e4f;
-  --mat-sys-surface-variant: #1e293b;
-
-  --mat-sys-on-surface: #e2e8f0;
-  --mat-sys-on-surface-variant: #94a3b8;
-
-  --mat-sys-primary: #38bdf8;
-  --mat-sys-on-primary: #032f46;
-  --mat-sys-primary-container: #004d71;
-  --mat-sys-on-primary-container: #bfe8ff;
-  --mat-sys-primary-fixed: #bfe8ff;
-  --mat-sys-primary-fixed-dim: #7dd3fc;
-  --mat-sys-on-primary-fixed: #001e30;
-  --mat-sys-on-primary-fixed-variant: #004d71;
-
-  --mat-sys-secondary: #7dd3fc;
-  --mat-sys-on-secondary: #00354b;
-  --mat-sys-secondary-container: #004d6b;
-  --mat-sys-on-secondary-container: #bae6fd;
-
-  --mat-sys-outline: #334155;
-  --mat-sys-outline-variant: #475569;
+    color-scheme: dark;
+    @include mat.theme($base-dark);
+    @include mat.all-component-colors($base-dark);
+    @include mat.system-level-colors($base-dark);
+    --mat-sys-surface: #070a13;
+    --mat-sys-surface-dim: #070a13;
+    --mat-sys-surface-bright: #1c2232;
+    --mat-sys-surface-container-lowest: #03050a;
+    --mat-sys-surface-container-low: #0b0f1b;
+    --mat-sys-surface-container: #0f1526;
+    --mat-sys-surface-container-high: #18223c;
+    --mat-sys-surface-container-highest: #222e4f;
+    --mat-sys-surface-variant: #1e293b;
+    --mat-sys-on-surface: #e2e8f0;
+    --mat-sys-on-surface-variant: #94a3b8;
+    --mat-sys-primary: #38bdf8;
+    --mat-sys-on-primary: #032f46;
+    --mat-sys-primary-container: #004d71;
+    --mat-sys-on-primary-container: #bfe8ff;
+    --mat-sys-primary-fixed: #bfe8ff;
+    --mat-sys-primary-fixed-dim: #7dd3fc;
+    --mat-sys-on-primary-fixed: #001e30;
+    --mat-sys-on-primary-fixed-variant: #004d71;
+    --mat-sys-secondary: #7dd3fc;
+    --mat-sys-on-secondary: #00354b;
+    --mat-sys-secondary-container: #004d6b;
+    --mat-sys-on-secondary-container: #bae6fd;
+    --mat-sys-outline: #334155;
+    --mat-sys-outline-variant: #475569;
 }
 
 body[data-theme="dark"],
 body[data-theme="midnight"] {
-  --mat-sys-primary: rgb(59, 130, 246);
+    --mat-sys-primary: rgb(59, 130, 246);
 }
 
 // ============================================================================
 // 7. BRIDGE COMPATIBILIDAD (Dashboard Legacy Views)
 // ============================================================================
-
 body[data-theme='midnight'] {
-  .content {
-    color: #dbe5f1;
-  }
-
-  app-overview-page,
-  app-workers-page,
-  app-hr-page,
-  app-projects-page,
-  app-construction-page,
-  app-bids-page,
-  app-home-page,
-  app-settings-page,
-  app-bid-detail-page,
-  app-companies-page {
-
-    .title,
-    .name,
-    .card__header h2,
-    .hr-card__head h3,
-    .cell-main,
-    .v {
-      color: #f8fbff !important;
+    .content {
+        color: #dbe5f1;
     }
-
-    .subtitle,
-    .muted,
-    .address,
-    .cell-sub,
-    .k,
-    .empty,
-    .hr-card__head p,
-    .field span {
-      color: #93a4bc !important;
-      opacity: 1 !important;
+    app-overview-page,
+    app-workers-page,
+    app-hr-page,
+    app-projects-page,
+    app-construction-page,
+    app-bids-page,
+    app-home-page,
+    app-settings-page,
+    app-bid-detail-page,
+    app-companies-page {
+        .title,
+        .name,
+        .card__header h2,
+        .hr-card__head h3,
+        .cell-main,
+        .v {
+            color: #f8fbff !important;
+        }
+        .subtitle,
+        .muted,
+        .address,
+        .cell-sub,
+        .k,
+        .empty,
+        .hr-card__head p,
+        .field span {
+            color: #93a4bc !important;
+            opacity: 1 !important;
+        }
+        .subnav,
+        .subnav--inner {
+            border-bottom-color: rgba(148, 163, 184, 0.18) !important;
+        }
+        .subnav-item {
+            color: #93a4bc !important;
+        }
+        .subnav-item.active {
+            color: #60a5fa !important;
+            border-bottom-color: #60a5fa !important;
+        }
+        .btn-clear,
+        .icon-btn,
+        .mat-mdc-outlined-button {
+            border-color: rgba(148, 163, 184, 0.24) !important;
+            background: rgba(19, 34, 56, 0.8) !important;
+            color: #dbe5f1 !important;
+        }
+        .filters,
+        .card,
+        .hr-card,
+        .tab-placeholder,
+        .panel,
+        .panel-inner,
+        .coming-soon {
+            border-color: rgba(148, 163, 184, 0.18) !important;
+            background: #132238 !important;
+            color: #dbe5f1 !important;
+            box-shadow: 0 6px 24px rgba(8, 17, 31, 0.3) !important;
+        }
+        .badge,
+        .field--check {
+            border-color: rgba(148, 163, 184, 0.24) !important;
+            background: rgba(23, 43, 69, 0.9) !important;
+            color: #c5d3e6 !important;
+        }
+        .code,
+        .eyebrow,
+        .subnav-item.active,
+        .badge.planned {
+            color: #60a5fa !important;
+        }
+        .f input,
+        .f select,
+        .field input,
+        .field select,
+        .field textarea,
+        .mat-mdc-input-element,
+        .mat-mdc-select-value-text,
+        .mat-mdc-select-min-line {
+            background: #0f172a !important;
+            border-color: rgba(148, 163, 184, 0.18) !important;
+            color: #f8fbff !important;
+            caret-color: #f8fbff !important;
+        }
+        .mat-mdc-table,
+        .mat-mdc-header-row,
+        .mat-mdc-row:hover {
+            background: transparent !important;
+        }
+        .mat-mdc-header-cell {
+            color: #93a4bc !important;
+            border-bottom-color: rgba(148, 163, 184, 0.12) !important;
+        }
+        .mat-mdc-cell {
+            color: #dbe5f1 !important;
+            border-bottom-color: rgba(148, 163, 184, 0.1) !important;
+        }
     }
-
-    .subnav,
-    .subnav--inner {
-      border-bottom-color: rgba(148, 163, 184, 0.18) !important;
-    }
-
-    .subnav-item {
-      color: #93a4bc !important;
-    }
-
-    .subnav-item.active {
-      color: #60a5fa !important;
-      border-bottom-color: #60a5fa !important;
-    }
-
-    .btn-clear,
-    .icon-btn,
-    .mat-mdc-outlined-button {
-      border-color: rgba(148, 163, 184, 0.24) !important;
-      background: rgba(19, 34, 56, 0.8) !important;
-      color: #dbe5f1 !important;
-    }
-
-    .filters,
-    .card,
-    .hr-card,
-    .tab-placeholder,
-    .panel,
-    .panel-inner,
-    .coming-soon {
-      border-color: rgba(148, 163, 184, 0.18) !important;
-      background: #132238 !important;
-      color: #dbe5f1 !important;
-      box-shadow: 0 6px 24px rgba(8, 17, 31, 0.3) !important;
-    }
-
-    .badge,
-    .field--check {
-      border-color: rgba(148, 163, 184, 0.24) !important;
-      background: rgba(23, 43, 69, 0.9) !important;
-      color: #c5d3e6 !important;
-    }
-
-    .code,
-    .eyebrow,
-    .subnav-item.active,
-    .badge.planned {
-      color: #60a5fa !important;
-    }
-
-    .f input,
-    .f select,
-    .field input,
-    .field select,
-    .field textarea,
-    .mat-mdc-input-element,
-    .mat-mdc-select-value-text,
-    .mat-mdc-select-min-line {
-      background: #0f172a !important;
-      border-color: rgba(148, 163, 184, 0.18) !important;
-      color: #f8fbff !important;
-      caret-color: #f8fbff !important;
-    }
-
-    .mat-mdc-table,
-    .mat-mdc-header-row,
-    .mat-mdc-row:hover {
-      background: transparent !important;
-    }
-
-    .mat-mdc-header-cell {
-      color: #93a4bc !important;
-      border-bottom-color: rgba(148, 163, 184, 0.12) !important;
-    }
-
-    .mat-mdc-cell {
-      color: #dbe5f1 !important;
-      border-bottom-color: rgba(148, 163, 184, 0.1) !important;
-    }
-  }
 }
 
 body[data-theme='light'],
 body[data-theme='aurora'] {
-  .content {
-    color: #1f2937;
-  }
-
-  app-overview-page,
-  app-workers-page,
-  app-hr-page,
-  app-projects-page,
-  app-construction-page,
-  app-bids-page,
-  app-home-page,
-  app-settings-page,
-  app-bid-detail-page,
-  app-companies-page {
-
-    .title,
-    .name,
-    .card__header h2,
-    .hr-card__head h3,
-    .cell-main,
-    .v {
-      color: #0f172a !important;
+    .content {
+        color: #1f2937;
     }
-
-    .subtitle,
-    .muted,
-    .address,
-    .cell-sub,
-    .k,
-    .empty,
-    .hr-card__head p,
-    .field span {
-      color: #64748b !important;
-      opacity: 1 !important;
+    app-overview-page,
+    app-workers-page,
+    app-hr-page,
+    app-projects-page,
+    app-construction-page,
+    app-bids-page,
+    app-home-page,
+    app-settings-page,
+    app-bid-detail-page,
+    app-companies-page {
+        .title,
+        .name,
+        .card__header h2,
+        .hr-card__head h3,
+        .cell-main,
+        .v {
+            color: #0f172a !important;
+        }
+        .subtitle,
+        .muted,
+        .address,
+        .cell-sub,
+        .k,
+        .empty,
+        .hr-card__head p,
+        .field span {
+            color: #64748b !important;
+            opacity: 1 !important;
+        }
+        .subnav,
+        .subnav--inner {
+            border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        .subnav-item {
+            color: #64748b !important;
+        }
+        .subnav-item.active {
+            color: #2563eb !important;
+            border-bottom-color: #2563eb !important;
+        }
+        .btn-clear,
+        .icon-btn,
+        .mat-mdc-outlined-button {
+            border-color: rgba(15, 23, 42, 0.18) !important;
+            background: rgba(255, 255, 255, 0.9) !important;
+            color: #1e293b !important;
+        }
+        .filters,
+        .card,
+        .hr-card,
+        .tab-placeholder,
+        .panel,
+        .panel-inner,
+        .coming-soon {
+            border-color: rgba(15, 23, 42, 0.1) !important;
+            background: #ffffff !important;
+            color: #1f2937 !important;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06) !important;
+        }
+        .badge,
+        .field--check {
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            background: rgba(248, 250, 252, 0.9) !important;
+            color: #334155 !important;
+        }
+        .code,
+        .eyebrow,
+        .subnav-item.active,
+        .badge.planned {
+            color: #2563eb !important;
+        }
+        .f input,
+        .f select,
+        .field input,
+        .field select,
+        .field textarea,
+        .mat-mdc-input-element,
+        .mat-mdc-select-value-text,
+        .mat-mdc-select-min-line {
+            background: #ffffff !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            color: #0f172a !important;
+            caret-color: #0f172a !important;
+        }
+        .mat-mdc-table,
+        .mat-mdc-header-row,
+        .mat-mdc-row:hover {
+            background: transparent !important;
+        }
+        .mat-mdc-header-cell {
+            color: #64748b !important;
+            border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+        }
+        .mat-mdc-cell {
+            color: #0f172a !important;
+            border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+        }
     }
-
-    .subnav,
-    .subnav--inner {
-      border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+    /* Ajuste de contraste para el modo claro */
+    app-overview-page,
+    app-workers-page,
+    app-hr-page,
+    app-projects-page,
+    app-construction-page,
+    app-bids-page,
+    app-home-page,
+    app-settings-page,
+    app-bid-detail-page,
+    app-companies-page {
+        .title,
+        .name,
+        .card__header h2,
+        .hr-card__head h3,
+        .cell-main,
+        .v,
+        .page__title,
+        h1,
+        h2,
+        h3 {
+            font-weight: 800 !important;
+        }
+        .subtitle,
+        .muted,
+        .address,
+        .cell-sub,
+        .k,
+        .empty,
+        .hr-card__head p,
+        .field span,
+        .mat-mdc-cell,
+        .mat-mdc-header-cell,
+        .subnav-item,
+        .badge,
+        .assign-chip,
+        .priority-chip,
+        p,
+        td,
+        th,
+        label {
+            font-weight: 600 !important;
+        }
     }
-
-    .subnav-item {
-      color: #64748b !important;
-    }
-
-    .subnav-item.active {
-      color: #2563eb !important;
-      border-bottom-color: #2563eb !important;
-    }
-
-    .btn-clear,
-    .icon-btn,
-    .mat-mdc-outlined-button {
-      border-color: rgba(15, 23, 42, 0.18) !important;
-      background: rgba(255, 255, 255, 0.9) !important;
-      color: #1e293b !important;
-    }
-
-    .filters,
-    .card,
-    .hr-card,
-    .tab-placeholder,
-    .panel,
-    .panel-inner,
-    .coming-soon {
-      border-color: rgba(15, 23, 42, 0.1) !important;
-      background: #ffffff !important;
-      color: #1f2937 !important;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06) !important;
-    }
-
-    .badge,
-    .field--check {
-      border-color: rgba(15, 23, 42, 0.14) !important;
-      background: rgba(248, 250, 252, 0.9) !important;
-      color: #334155 !important;
-    }
-
-    .code,
-    .eyebrow,
-    .subnav-item.active,
-    .badge.planned {
-      color: #2563eb !important;
-    }
-
-    .f input,
-    .f select,
-    .field input,
-    .field select,
-    .field textarea,
-    .mat-mdc-input-element,
-    .mat-mdc-select-value-text,
-    .mat-mdc-select-min-line {
-      background: #ffffff !important;
-      border-color: rgba(15, 23, 42, 0.14) !important;
-      color: #0f172a !important;
-      caret-color: #0f172a !important;
-    }
-
-    .mat-mdc-table,
-    .mat-mdc-header-row,
-    .mat-mdc-row:hover {
-      background: transparent !important;
-    }
-
-    .mat-mdc-header-cell {
-      color: #64748b !important;
-      border-bottom-color: rgba(15, 23, 42, 0.1) !important;
-    }
-
-    .mat-mdc-cell {
-      color: #0f172a !important;
-      border-bottom-color: rgba(15, 23, 42, 0.08) !important;
-    }
-  }
-
-  /* Ajuste de contraste para el modo claro */
-  app-overview-page,
-  app-workers-page,
-  app-hr-page,
-  app-projects-page,
-  app-construction-page,
-  app-bids-page,
-  app-home-page,
-  app-settings-page,
-  app-bid-detail-page,
-  app-companies-page {
-
-    .title,
-    .name,
-    .card__header h2,
-    .hr-card__head h3,
-    .cell-main,
-    .v,
-    .page__title,
-    h1,
-    h2,
-    h3 {
-      font-weight: 800 !important;
-    }
-
-    .subtitle,
-    .muted,
-    .address,
-    .cell-sub,
-    .k,
-    .empty,
-    .hr-card__head p,
-    .field span,
-    .mat-mdc-cell,
-    .mat-mdc-header-cell,
-    .subnav-item,
-    .badge,
-    .assign-chip,
-    .priority-chip,
-    p,
-    td,
-    th,
-    label {
-      font-weight: 600 !important;
-    }
-  }
 }
 
 // ============================================================================
-// 8. IMPRESIÓN / SHOP PRINT MODE
+// 8. IMPRESIÓN / SHOP APPROVAL
 // ============================================================================
+@page {
+    size: Letter landscape;
+    margin: 0.2in;
+}
+
 @media print {
-  body.shop-print-mode {
-    background: #ffffff !important;
-
-    * {
-      visibility: hidden !important;
+    html,
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        position: static !important;
+        transform: none !important;
     }
-
-    app-order-builder,
-    app-order-builder *,
-    .approval-sheet,
-    .approval-sheet * {
-      visibility: visible !important;
+    body.shop-approval-printing {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
     }
-
-    app-order-builder .no-print,
-    app-order-builder .no-print * {
-      display: none !important;
-      visibility: hidden !important;
+    body.shop-approval-printing app-root {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        position: static !important;
+        transform: none !important;
     }
-
-    app-order-builder .app-shell,
-    app-order-builder .workspace {
-      display: block !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-      width: 100% !important;
-      max-width: none !important;
-      min-height: auto !important;
-      overflow: visible !important;
+    body.shop-approval-printing app-shop-approval-print,
+    body.shop-approval-printing shop-approval-print,
+    body.shop-approval-printing .approval-print-document {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        position: static !important;
+        transform: none !important;
     }
-
-    app-order-builder .approval-sheet {
-      display: block !important;
-      position: absolute !important;
-      left: 0 !important;
-      top: 0 !important;
-      width: 100% !important;
-      max-width: none !important;
-      margin: 0 !important;
-      padding: 0.25in !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-      box-shadow: none !important;
-      overflow: visible !important;
+    body.shop-approval-printing mat-sidenav-container,
+    body.shop-approval-printing mat-sidenav-content,
+    body.shop-approval-printing .app-view,
+    body.shop-approval-printing .approval-print-route {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        position: static !important;
+        transform: none !important;
     }
-
-    app-order-builder .approval-piece {
-      break-inside: avoid !important;
-      page-break-inside: avoid !important;
+    body.shop-approval-printing mat-toolbar,
+    body.shop-approval-printing mat-sidenav,
+    body.shop-approval-printing mat-nav-list,
+    body.shop-approval-printing app-header,
+    body.shop-approval-printing app-sidebar,
+    body.shop-approval-printing app-navbar,
+    body.shop-approval-printing .sidebar,
+    body.shop-approval-printing .app-sidebar,
+    body.shop-approval-printing .main-header,
+    body.shop-approval-printing .topbar,
+    body.shop-approval-printing .toolbar,
+    body.shop-approval-printing .screen-loading,
+    body.shop-approval-printing .screen-error,
+    body.shop-approval-printing .print-controls,
+    body.shop-approval-printing .no-print,
+    body.shop-approval-printing .screen-only {
+        display: none !important;
     }
-
-    app-order-builder app-generated-preview,
-    app-order-builder svg,
-    app-order-builder img {
-      visibility: visible !important;
-      print-color-adjust: exact !important;
-      -webkit-print-color-adjust: exact !important;
+    body.shop-approval-printing #shop-approval-print-root {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        transform: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
     }
-  }
+    body.shop-approval-printing #shop-approval-print-root .print-document,
+    body.shop-approval-printing #shop-approval-print-root .approval-print-document {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        position: static !important;
+        transform: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    body.shop-approval-printing #shop-approval-print-root .approval-print-page {
+        display: grid !important;
+        grid-template-rows: auto auto minmax(0, 1fr) !important;
+        position: relative !important;
+        width: 10.6in !important;
+        height: 8.1in !important;
+        min-height: 8.1in !important;
+        max-height: 8.1in !important;
+        margin: 0 auto !important;
+        padding: 0.12in !important;
+        gap: 0.08in !important;
+        box-sizing: border-box !important;
+        break-after: page !important;
+        page-break-after: always !important;
+        break-before: auto !important;
+        page-break-before: auto !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    body.shop-approval-printing #shop-approval-print-root .approval-print-page:first-child {
+        break-before: auto !important;
+        page-break-before: auto !important;
+        margin-top: 0 !important;
+    }
+    body.shop-approval-printing #shop-approval-print-root .approval-print-page:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+    }
+    body.shop-approval-printing #shop-approval-print-root app-generated-preview,
+    body.shop-approval-printing #shop-approval-print-root svg,
+    body.shop-approval-printing #shop-approval-print-root img {
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+    }
+    body.shop-approval-printing app-order-builder .no-print,
+    body.shop-approval-printing app-order-builder .no-print * {
+        display: none !important;
+    }
 }

@@ -39,6 +39,12 @@ export class ProjectService {
   private firestore = inject(Firestore);
   private auth = inject(Auth);
 
+  /** Read all projects from /projects */
+  listProjects(): Observable<Project[]> {
+    const col = collection(this.firestore, 'projects') as CollectionReference<Project>;
+    return collectionData(col, { idField: 'id' }) as Observable<Project[]>;
+  }
+
   private async auditUser(): Promise<{ uid: string | null; email: string | null }> {
     // AngularFire currentUser can be Promise<User|null> in modular API
     const user = await this.auth.currentUser;

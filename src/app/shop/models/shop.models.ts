@@ -1,3 +1,5 @@
+import { InsulationApplication, InsulationAreaSource, MaterialPricingBasis, PieceCostBreakdown, PricingIssue, SyncRatePolicy } from './pricing-catalog.models';
+
 export type FittingCategory =
   | 'All'
   | 'Ducts'
@@ -102,6 +104,95 @@ export interface ShopManufacturingBreakdown {
   notes: string[];
 }
 
+export interface FabricationManualPriceOverride {
+  enabled: boolean;
+  finalPrice: number;
+  reason: string;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
+export interface FabricationOrderPricing {
+  materialCost: number;
+  metalMaterialCost?: number;
+  insulationMaterialCost?: number;
+  fabricationLaborCost: number;
+  insulationLaborCost?: number;
+  machineCost: number;
+  directLaborHours?: number;
+  baseLaborRate?: number;
+  laborBurdenPercent?: number;
+  loadedLaborRate?: number;
+  overheadCost?: number;
+  connectionsCost: number;
+  reinforcementCost: number;
+  packagingCost: number;
+  deliveryCost: number;
+  otherCharges: number;
+  totalInternalCost: number;
+  profitMarginPercent: number;
+  profitAmount: number;
+  sellingPriceBeforeTax: number;
+  taxable: boolean;
+  taxExempt: boolean;
+  taxRatePercent: number;
+  taxableSubtotal: number;
+  salesTaxAmount: number;
+  finalSellingPrice: number;
+  customerFabricationPrice: number;
+  customerDeliveryOther: number;
+  customerSubtotal: number;
+  customerSalesTax: number;
+  customerFinalApprovedPrice: number;
+  syncRatePolicy?: SyncRatePolicy;
+  catalogSyncStatus?: 'ok' | 'issues';
+  catalogSynchronizationCompleted?: boolean;
+  pricingIssues?: PricingIssue[];
+  pieceCostBreakdowns?: PieceCostBreakdown[];
+  pricingConfirmed: boolean;
+  calculatedAt?: string;
+  calculatedBy?: string;
+  confirmedAt?: string;
+  confirmedBy?: string;
+  manualOverride?: FabricationManualPriceOverride;
+}
+
+export interface FabricationMaterialRateSnapshot {
+  materialId?: string;
+  materialName?: string;
+  materialThicknessRateId?: string;
+  materialCodeSnapshot?: string;
+  gaugeNumberSnapshot?: number;
+  gaugeLabel?: string;
+  weightLbPerSqFt?: number;
+  costBasis?: MaterialPricingBasis;
+  costRate?: number;
+  wastePercent?: number;
+  effectiveDate?: string;
+  thicknessInches?: number;
+  thicknessSource?: import('./pricing-catalog.models').ThicknessSource;
+  weightSource?: import('./pricing-catalog.models').WeightSource;
+}
+
+export interface FabricationInsulationSelection {
+  enabled: boolean;
+  application: InsulationApplication;
+  insulationProductId?: string;
+  insulationNameSnapshot?: string;
+  insulationRateId?: string;
+  thicknessInches?: number;
+  rValue?: string;
+  costBasisSnapshot?: string;
+  costRateSnapshot?: number;
+  wastePercentSnapshot?: number;
+  laborMinutesPerSqFtSnapshot?: number;
+  insulatedAreaSqFt?: number;
+  insulationAreaSource?: InsulationAreaSource;
+  manualInsulationAreaReason?: string;
+  materialCost?: number;
+  laborCost?: number;
+}
+
 export interface FabricationPiece {
   id: string;
   fittingId: string;
@@ -117,8 +208,34 @@ export interface FabricationPiece {
   widthA?: number;
   heightB?: number;
   lengthL?: number;
-  gauge: string;
+  gauge: string | null;
   material: string;
+  materialId?: string;
+  materialCode?: string;
+  materialCategory?: string;
+  materialNameSnapshot?: string;
+  materialThicknessRateId?: string;
+  materialCodeSnapshot?: string;
+  gaugeNumberSnapshot?: number;
+  thickness?: number;
+  thicknessInches?: number;
+  thicknessInchesSnapshot?: number;
+  thicknessMm?: number;
+  weightLbPerSqFtSnapshot?: number;
+  thicknessSourceSnapshot?: import('./pricing-catalog.models').ThicknessSource;
+  weightSourceSnapshot?: import('./pricing-catalog.models').WeightSource;
+  pricingBasisSnapshot?: MaterialPricingBasis;
+  costBasisSnapshot?: MaterialPricingBasis;
+  materialRateSnapshot?: number;
+  costPerLbSnapshot?: number;
+  wastePercentSnapshot?: number;
+  sheetWidthInchesSnapshot?: number;
+  sheetLengthInchesSnapshot?: number;
+  materialCostSnapshot?: number;
+  materialRateEffectiveDateSnapshot?: string;
+  rateResolvedAt?: string;
+  materialRateAudit?: FabricationMaterialRateSnapshot;
+  insulation?: FabricationInsulationSelection;
   quantity: number;
   inletConnection: ConnectionType;
   outletConnection: ConnectionType;
@@ -137,6 +254,16 @@ export interface FabricationPiece {
   connectionWeightLb?: number;
   reinforcementWeightLb?: number;
   laborMinutes?: number;
+  manualLaborHours?: number;
+  manualMachineMinutes?: number;
+  timeOverrideReason?: string;
+  timeOverriddenBy?: string;
+  timeOverriddenAt?: string;
+  machineOperations?: Array<{
+    machineId: string;
+    setupMinutes: number;
+    runMinutesPerPiece: number;
+  }>;
   materialCost?: number;
   laborCost?: number;
   totalCost?: number;
@@ -216,5 +343,6 @@ export interface FabricationOrder {
   approvedBy?: string;
   productionAt?: string;
   completedAt?: string;
+  pricing?: FabricationOrderPricing;
   pieces: FabricationPiece[];
 }

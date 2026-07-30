@@ -19,8 +19,70 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
+    function userIsActive() {
+      return userDocExists() && userDoc().active != false;
+    }
+
+    function hasAdminRole() {
+      return userDocExists() && (
+        (userDoc().role is string && userDoc().role in ["admin", "Admin", "ADMIN"])
+        || (userDoc().roles is list && userDoc().roles.hasAny(["admin", "Admin", "ADMIN"]))
+      );
+    }
+
     function isAdmin() {
-      return userDocExists() && userDoc().role == "admin";
+      return userIsActive() && hasAdminRole();
+    }
+
+    function hasShopAccess() {
+      return userIsActive() && (
+        isAdmin()
+        || (userDoc().screenAccess is map && userDoc().screenAccess.shop == true)
+        || (userDoc().permissions is map && userDoc().permissions.shop == true)
+        || (
+          userDoc().permissions is map
+          && userDoc().permissions.shop is map
+          && (
+            userDoc().permissions.shop.view == true
+            || userDoc().permissions.shop.viewPricingCatalog == true
+            || userDoc().permissions.shop.manage == true
+            || userDoc().permissions.shop.managePricingCatalog == true
+            || userDoc().permissions.shop.editMaterialRates == true
+            || userDoc().permissions.shop.editInsulationRates == true
+          )
+        )
+      );
+    }
+
+    function canManageShopPricing() {
+      return userIsActive() && (
+        isAdmin()
+        || (
+          userDoc().permissions is map
+          && userDoc().permissions.shop is map
+          && (
+            userDoc().permissions.shop.manage == true
+            || userDoc().permissions.shop.managePricingCatalog == true
+            || userDoc().permissions.shop.editMaterialRates == true
+            || userDoc().permissions.shop.editInsulationRates == true
+          )
+        )
+      );
+    }
+
+    function canManageShopMaterials() {
+      return userIsActive() && (
+        isAdmin()
+        || (
+          userDoc().permissions is map
+          && userDoc().permissions.shop is map
+          && (
+            userDoc().permissions.shop.manage == true
+            || userDoc().permissions.shop.managePricingCatalog == true
+            || userDoc().permissions.shop.editMaterialRates == true
+          )
+        )
+      );
     }
 
     // ===== USERS =====
@@ -34,6 +96,43 @@ service cloud.firestore {
     match /settings/{docId} {
       allow read: if signedIn();
       allow create, update, delete: if isAdmin();
+    }
+
+    // ===== SHOP PRICING CATALOG =====
+    match /settings/shopPricingDefaults {
+      allow read: if signedIn();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /settings/shopPricing/shopMaterials/{materialId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /settings/shopPricing/shopMaterialRates/{rateId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /settings/shopPricing/shopInsulationProducts/{productId} {
+      allow read: if signedIn() && hasShopAccess();
+      allow create, update: if signedIn() && canManageShopPricing();
+      allow delete: if false;
+    }
+
+    match /settings/shopPricing/shopInsulationRates/{rateId} {
+      allow read: if signedIn() && hasShopAccess();
+      allow create, update: if signedIn() && canManageShopPricing();
+      allow delete: if false;
+    }
+
+    match /settings/shopPricing/shopPricingHistory/{entryId} {
+      allow read: if signedIn() && hasShopAccess();
+      allow create, update: if signedIn() && canManageShopPricing();
+      allow delete: if false;
     }
 
     // ===== PROJECTS =====
@@ -108,6 +207,14 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/bids/$(bidId)).data.estimatorEmail == email()
         );
       }
+    }
+
+    // ===== SHOP ORDERS =====
+    match /shopOrders/{orderId} {
+      allow read: if signedIn() && hasShopAccess();
+
+      allow create, update: if signedIn() && hasShopAccess();
+      allow delete: if signedIn() && isAdmin();
     }
   }
 }

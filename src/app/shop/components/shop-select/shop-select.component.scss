@@ -1,98 +1,11 @@
 :host {
     display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .shop-select {
-    position: relative;
-    display: grid;
-    gap: 6px;
     width: 100%;
-}
-
-.shop-select__label {
-    font-size: 12px;
-    line-height: 1.25;
-    font-weight: 700;
-    color: var(--wt-text-muted);
-}
-
-.shop-select__control {
-    width: 100%;
-    min-height: var(--wt-density-input-height);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 0 14px;
-    border-radius: var(--wt-radius-md);
-    border: 1px solid var(--wt-border-default);
-    background: var(--wt-bg-canvas);
-    color: var(--wt-text-main);
-    font-size: var(--wt-text-sm);
-    text-align: left;
-    cursor: pointer;
-}
-
-.shop-select__control:hover {
-    border-color: var(--wt-text-soft);
-}
-
-.shop-select__control:focus-visible {
-    outline: 2px solid var(--wt-primary);
-    outline-offset: 2px;
-}
-
-.shop-select__control:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    background: var(--wt-bg-soft);
-}
-
-.shop-select__value {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.shop-select__icon {
-    color: var(--wt-text-soft);
-}
-
-.shop-select__list {
-    position: absolute;
-    z-index: 20;
-    inset: auto 0 0 0;
-    margin-top: 4px;
-    max-height: 240px;
-    overflow: auto;
-    border: 1px solid var(--wt-border-default);
-    border-radius: var(--wt-radius-lg);
-    background: var(--wt-bg-surface-1);
-    box-shadow: var(--wt-shadow-sm);
-    padding: 6px 0;
-}
-
-.shop-select__item {
-    padding: 10px 14px;
-    font-size: var(--wt-text-sm);
-    color: var(--wt-text-main);
-    cursor: pointer;
-}
-
-.shop-select__item:hover {
-    background: var(--wt-bg-soft);
-}
-
-.shop-select__item.selected {
-    background: var(--wt-primary);
-    color: var(--wt-text-strong);
-}
-
-.shop-select__item.disabled {
-    color: var(--wt-text-muted);
-    cursor: not-allowed;
-}
-
-.shop-select--disabled .shop-select__control {
-    border-color: var(--wt-border-default);
+    min-width: 0;
 }

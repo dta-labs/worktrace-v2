@@ -2,14 +2,14 @@
     <aside class="sidebar no-print">
         <div class="brand">SHOP</div>
         <div class="nav-title">FABRICATION</div>
-        <button class="nav active" routerLink="/dashboard/shop/orders/new">New Order</button>
-        <button class="nav" routerLink="/dashboard/shop/orders">Fabrication Orders</button>
-        <button class="nav" routerLink="/dashboard/shop/orders" [queryParams]="{status: 'Pending Approval'}">Pending Approval</button>
-        <button class="nav" routerLink="/dashboard/shop/orders" [queryParams]="{status: 'In Production'}">Production</button>
+        <button matButton="outlined" class="nav active" routerLink="/dashboard/shop/orders/new">New Order</button>
+        <button matButton="outlined" class="nav" routerLink="/dashboard/shop/orders">Fabrication Orders</button>
+        <button matButton="outlined" class="nav" routerLink="/dashboard/shop/orders" [queryParams]="{status: 'Pending Approval'}">Pending Approval</button>
+        <button matButton="outlined" class="nav" routerLink="/dashboard/shop/orders" [queryParams]="{status: 'In Production'}">Production</button>
         <div class="nav-title">SETTINGS</div>
-        <button class="nav">Materials</button>
-        <button class="nav">Connections</button>
-        <button class="nav">Gauges</button>
+        <button matButton="outlined" class="nav">Materials</button>
+        <button matButton="outlined" class="nav">Connections</button>
+        <button matButton="outlined" class="nav">Gauges</button>
     </aside>
 
     <main class="workspace">
@@ -20,15 +20,20 @@
             </div>
             <div class="actions">
                 <input #txtFileInput class="hidden-file-input" type="file" accept=".txt,text/plain" (change)="importTxt($event)">
-                <button class="secondary" (click)="txtFileInput.click()">Import TXT</button>
-                <button class="secondary" (click)="exportTxt()">Export TXT</button>
-                <button class="secondary" routerLink="/dashboard/shop/orders">Orders</button>
-                <button class="secondary" (click)="saveDraft()" [disabled]="isSaving">{{ isSaving ? 'Saving...' : 'Save Draft' }}</button>
-                <button class="secondary" (click)="submitForApproval()" [disabled]="!order.pieces.length || isSaving">Submit for Approval</button>
-                <button class="secondary" (click)="approveOrder()" [disabled]="!order.pieces.length || isSaving">Approve</button>
-                <button class="secondary" (click)="sendToProduction()" [disabled]="!order.pieces.length || isSaving">Send to Production</button>
-                <button class="secondary" (click)="clearOrder()">Clear</button>
-                <button class="primary" (click)="printApproval()">Approval Sheet / PDF</button>
+                <button matButton="outlined" class="secondary" (click)="txtFileInput.click()">Import TXT</button>
+                <button matButton="outlined" class="secondary" (click)="exportTxt()">Export TXT</button>
+                <button matButton="outlined" class="secondary" routerLink="/dashboard/shop/orders">Orders</button>
+                <button matButton="outlined" class="secondary" (click)="saveDraft()" [disabled]="isSaving">{{ isSaving ? 'Saving...' : 'Save Draft' }}</button>
+                <button matButton="outlined" class="secondary" (click)="submitForApproval()" [disabled]="!order.pieces.length || isSaving">Submit for Approval</button>
+                <button matButton="outlined" class="secondary" (click)="approveOrder()" [disabled]="!order.pieces.length || isSaving">Approve</button>
+                <button matButton="outlined" class="secondary" (click)="sendToProduction()" [disabled]="!order.pieces.length || isSaving">Send to Production</button>
+                <button matButton="outlined" class="secondary" (click)="clearOrder()">Clear</button>
+                <span [matTooltip]="order.pieces.length ? '' : 'Add at least one fabrication piece first.'">
+                    <button matButton="filled" type="button" class="primary" (click)="printApproval()" [disabled]="!order.pieces.length">
+                        <mat-icon>picture_as_pdf</mat-icon>
+                        Approval Sheet / PDF
+                    </button>
+                </span>
             </div>
         </header>
 
@@ -104,7 +109,6 @@
             </div>
         </section>
 
-        <div *ngIf="saveMessage" class="shop-save-message no-print">{{ saveMessage }}</div>
         <div *ngIf="saveError" class="shop-save-error no-print">{{ saveError }}</div>
 
         <div *ngIf="txtImportMessage" class="txt-import-message no-print">
@@ -115,26 +119,32 @@
             <div><b>Total Area</b><span>{{ totalAreaFt2 }} ft²</span></div>
             <div><b>Total Weight</b><span>{{ totalWeightLb }} lb</span></div>
             <div><b>Total Pieces</b><span>{{ order.pieces.length }}</span></div>
-            <button class="secondary" (click)="recalculateWeights()">Recalculate Weight</button>
+            <button matButton="outlined" class="secondary" (click)="recalculateWeights()">Recalculate Weight</button>
             <small class="weight-note">26ga = 1.00 lb/ft²</small>
         </section>
 
         <section class="builder-tabs no-print" role="tablist" aria-label="Order Builder Tabs">
-            <button type="button" role="tab" class="tab-btn" [class.active]="activeBuilderTab === 'builder'" [attr.aria-selected]="activeBuilderTab === 'builder'" (click)="activeBuilderTab = 'builder'">
+            <button matButton="outlined" type="button" role="tab" class="tab-btn" [class.active]="activeWorkspaceTab === 'builder'" [attr.aria-selected]="activeWorkspaceTab === 'builder'" (click)="setWorkspaceTab('builder')">
                 Builder
             </button>
-            <button type="button" role="tab" class="tab-btn" [class.active]="activeBuilderTab === 'approvalPreview'" [attr.aria-selected]="activeBuilderTab === 'approvalPreview'" (click)="activeBuilderTab = 'approvalPreview'">
+            <button matButton="outlined" type="button" role="tab" class="tab-btn pricing-tab-btn" [class.active]="activeWorkspaceTab === 'pricing'" [attr.aria-selected]="activeWorkspaceTab === 'pricing'" (click)="setWorkspaceTab('pricing')">
+                Pricing
+                <span class="pricing-status-pill" [class.ok]="pricingStatusClass === 'ok'" [class.warn]="pricingStatusClass === 'warn'">{{ pricingStatusLabel }}</span>
+            </button>
+            <button matButton="outlined" type="button" role="tab" class="tab-btn" [class.active]="activeWorkspaceTab === 'approval'" [attr.aria-selected]="activeWorkspaceTab === 'approval'" (click)="setWorkspaceTab('approval')">
                 Approval Preview
             </button>
-            <button type="button" role="tab" class="tab-btn" [class.active]="activeBuilderTab === 'internalShopReport'" [attr.aria-selected]="activeBuilderTab === 'internalShopReport'" (click)="activeBuilderTab = 'internalShopReport'">
+            <button matButton="outlined" type="button" role="tab" class="tab-btn" [class.active]="activeWorkspaceTab === 'internal-report'" [attr.aria-selected]="activeWorkspaceTab === 'internal-report'" (click)="setWorkspaceTab('internal-report')">
                 Internal Shop Report
             </button>
-            <button type="button" role="tab" class="tab-btn" [class.active]="activeBuilderTab === 'production'" [attr.aria-selected]="activeBuilderTab === 'production'" (click)="activeBuilderTab = 'production'">
+            <button matButton="outlined" type="button" role="tab" class="tab-btn" [class.active]="activeWorkspaceTab === 'production'" [attr.aria-selected]="activeWorkspaceTab === 'production'" (click)="setWorkspaceTab('production')">
                 Production
             </button>
         </section>
 
-        <section class="builder no-print" *ngIf="activeBuilderTab === 'builder'">
+        @switch (activeWorkspaceTab) {
+        @case ('builder') {
+        <section class="builder no-print">
             <div class="library-panel">
                 <div class="panel-header">
                     <h2>1. Select HVAC Fitting</h2>
@@ -245,17 +255,17 @@
                     </div>
 
                     <div class="tech-notes" *ngIf="activeRectTechnicalSection === 'smacnaPressure' && smacnaCheckNotes.length">
-                            <b>Notes</b>
-                            <ul>
-                                <li *ngFor="let note of smacnaCheckNotes">{{ note }}</li>
-                            </ul>
+                        <b>Notes</b>
+                        <ul>
+                            <li *ngFor="let note of smacnaCheckNotes">{{ note }}</li>
+                        </ul>
                     </div>
 
                     <div class="tech-notes" *ngIf="activeRectTechnicalSection === 'smacnaPressure' && smacnaMissingFields.length">
-                            <b>Missing Fields</b>
-                            <ul>
-                                <li *ngFor="let field of smacnaMissingFields">{{ field }}</li>
-                            </ul>
+                        <b>Missing Fields</b>
+                        <ul>
+                            <li *ngFor="let field of smacnaMissingFields">{{ field }}</li>
+                        </ul>
                     </div>
 
                     <div class="tech-grid" *ngIf="activeRectTechnicalSection === 'reinforcement'">
@@ -411,19 +421,94 @@
                         {{ offsetWarning }}
                     </div>
 
-                    <label>Gauge
+                    <label *ngIf="!isDuctBoardSelected">{{ materialRateSelectorLabel }}
             <app-shop-select
               [options]="gaugeOptions"
-              [(value)]="gauge">
+                            [value]="materialRateId"
+                            placeholder="Select gauge or thickness..."
+                            (valueChange)="onMaterialRateChange($event)">
             </app-shop-select>
+                        <small class="offset-help" *ngIf="currentRateLoadingMessage">{{ currentRateLoadingMessage }}</small>
+                        <small class="validation-error" *ngIf="currentRateErrorMessage">{{ currentRateErrorMessage }}</small>
+                        <small class="offset-help" *ngIf="currentRateEmptyMessage">{{ currentRateEmptyMessage }}</small>
+                        <small class="offset-help" *ngIf="selectedRateIncompleteMessage">{{ selectedRateIncompleteMessage }}</small>
           </label>
+
+                    <label *ngIf="isDuctBoardSelected">Board Thickness
+                        <app-shop-select
+                            [options]="boardThicknessOptions"
+                            [value]="materialRateId"
+                            placeholder="Select board thickness..."
+                            (valueChange)="onMaterialRateChange($event)">
+                        </app-shop-select>
+                        <small class="offset-help" *ngIf="currentRateLoadingMessage">{{ currentRateLoadingMessage }}</small>
+                        <small class="validation-error" *ngIf="currentRateErrorMessage">{{ currentRateErrorMessage }}</small>
+                        <small class="offset-help" *ngIf="currentRateEmptyMessage">{{ currentRateEmptyMessage }}</small>
+                        <small class="offset-help" *ngIf="selectedRateIncompleteMessage">{{ selectedRateIncompleteMessage }}</small>
+                        <a *ngIf="currentRateEmptyMessage && canOpenPricingConfig" class="offset-help" routerLink="/dashboard/settings">Open SHOP Pricing Configuration</a>
+                    </label>
 
                     <label>Material
             <app-shop-select
               [options]="materialOptions"
-              [(value)]="material">
+                            [value]="materialId"
+                            placeholder="Select material..."
+                            (valueChange)="onBuilderMaterialChange($event)">
             </app-shop-select>
           </label>
+
+                    <div class="pricing-rate-hint" *ngIf="selectedRateSummary as summary">
+                        <small>{{ summary.basis }}</small>
+                        <small>{{ summary.rateLabel }}</small>
+                        <small>{{ summary.wasteLabel }}</small>
+                        <small>{{ summary.effectiveLabel }}</small>
+                    </div>
+
+                    <label>Insulation Enabled
+                        <app-shop-select
+                            [options]="booleanOptions"
+                            [value]="insulationEnabled ? 'true' : 'false'"
+                            (valueChange)="onBuilderInsulationEnabledChange($event === 'true')">
+                        </app-shop-select>
+                    </label>
+
+                    <label *ngIf="insulationEnabled">Insulation Product
+                        <app-shop-select
+                            [options]="insulationProductOptions"
+                            [(value)]="insulationProductId"
+                            (valueChange)="onBuilderInsulationProductChange($event)">
+                        </app-shop-select>
+                    </label>
+
+                    <label *ngIf="insulationEnabled">Insulation Thickness
+                        <app-shop-select
+                            [options]="insulationThicknessOptions"
+                            [value]="insulationThicknessModel"
+                            (valueChange)="insulationThicknessInches = $any($event) ? +$any($event) : undefined">
+                        </app-shop-select>
+                    </label>
+
+                    <label *ngIf="insulationEnabled">Insulation Application
+                        <app-shop-select
+                            [options]="insulationApplicationOptions"
+                            [(value)]="insulationApplication">
+                        </app-shop-select>
+                    </label>
+
+                    <label *ngIf="insulationEnabled">Insulation Area Source
+                        <app-shop-select
+                            [options]="[{ value: 'calculated', label: 'Calculated (developed area)' }, { value: 'manual', label: 'Manual override' }]"
+                            [(value)]="insulationAreaSource">
+                        </app-shop-select>
+                    </label>
+
+                    <label *ngIf="insulationEnabled && insulationAreaSource === 'manual'">Insulated Area Override (ft2)
+                        <input type="number" min="0" step="0.01" [(ngModel)]="manualInsulationAreaSqFt">
+                    </label>
+
+                    <label *ngIf="insulationEnabled && insulationAreaSource === 'manual'">Manual Area Reason
+                        <input [(ngModel)]="manualInsulationAreaReason" placeholder="Explain manual insulation area override">
+                    </label>
 
                     <label>Construction Type
             <app-shop-select
@@ -464,7 +549,7 @@
             </aside>
         </section>
 
-        <section class="piece-review builder-only no-print" *ngIf="activeBuilderTab === 'builder'">
+        <section class="piece-review builder-only no-print">
             <div class="added-list">
                 <div class="panel-header">
                     <h2>3. Added Pieces</h2>
@@ -494,7 +579,7 @@
                             <td>{{ piece.variant || '—' }}<br><small *ngIf="piece.variant">X: {{ piece.horizontalDirection || '—' }} / Y: {{ piece.verticalDirection || '—' }}</small></td>
                             <td>{{ formatDimensions(piece) }}</td>
                             <td><b>In:</b> {{ piece.inletConnection }}<br><b>Out:</b> {{ piece.outletConnection }}</td>
-                            <td>{{ piece.gauge }}</td>
+                            <td>{{ piece.gauge || '—' }}</td>
                             <td>{{ piece.quantity }}</td>
                             <td>{{ piece.estimatedAreaFt2 || 0 }} ft²</td>
                             <td>{{ piece.estimatedWeightLb || 0 }} lb<br><small *ngIf="piece.connectionWeightLb">Conn: +{{ piece.connectionWeightLb }} lb</small></td>
@@ -509,44 +594,240 @@
             </div>
         </section>
 
-        <section class="approval-preview-tab no-print" *ngIf="activeBuilderTab === 'approvalPreview'">
-            <div *ngIf="selectedPiece as piece; else noApprovalPiece">
-                <h2>Approval Preview</h2>
-                <div class="large-drawing" [class.large-transition]="piece.builderKind === 'transition'">
-                    <app-generated-preview [kind]="piece.builderKind" [image]="piece.image" [dimensions]="piece.dimensions" [variant]="piece.variant || 'Centered'" [inletConnection]="piece.inletConnection" [outletConnection]="piece.outletConnection" [horizontalDirection]="piece.horizontalDirection || 'Right'"
-                        [verticalDirection]="piece.verticalDirection || 'Up'">
-                    </app-generated-preview>
+        }
+        @case ('pricing') {
+        <section id="order-pricing-panel" class="pricing-tab no-print">
+            <div class="panel-header pricing-header">
+                <h2>Order Pricing</h2>
+                <div class="pricing-header-actions">
+                    <span class="pricing-status-pill" [class.ok]="pricingStatusClass === 'ok'" [class.warn]="pricingStatusClass === 'warn'">{{ pricingStatusLabel }}</span>
+                    <span class="pricing-status-pill" [class.ok]="pricing.catalogSynchronizationCompleted" [class.warn]="!pricing.catalogSynchronizationCompleted">{{ pricing.catalogSynchronizationCompleted ? 'Catalog rates synchronized' : 'Catalog synchronization pending' }}</span>
+                    <button type="button" class="secondary" (click)="refreshPricingFromCurrentCosts()">Sync Internal Costs</button>
+                    <button type="button" class="primary" [disabled]="isSaving || !pricingPermissions.editPricing" (click)="savePricing()">{{ isSaving ? 'Saving...' : 'Save Pricing' }}</button>
                 </div>
-                <h3>{{ piece.fittingName }}</h3>
-                <p *ngIf="piece.variant"><b>Variant:</b> {{ piece.variant }}</p>
-                <div class="dimension-tags">
-                    <span *ngFor="let d of piece.dimensions | keyvalue">{{ labelize(d.key) }}: <b>{{ d.value }}"</b></span>
-                </div>
-                <div class="piece-weight-box">
-                    <b>Estimated Material</b>
-                    <p>Per Piece: {{ singlePieceArea(piece) }} ft² / {{ singlePieceWeight(piece) }} lb</p>
-                    <p>Total: {{ piece.estimatedAreaFt2 || 0 }} ft² / {{ piece.estimatedWeightLb || 0 }} lb</p>
-                    <p *ngIf="piece.connectionWeightLb"><b>Breakdown:</b> Sheet {{ piece.sheetWeightLb || 0 }} lb + Connections {{ piece.connectionWeightLb || 0 }} lb</p>
-                </div>
+            </div>
 
-                <div class="connection-box">
-                    <b>Connections</b>
-                    <p>Inlet: {{ piece.inletConnection }} / Outlet: {{ piece.outletConnection }}</p>
-                    <small *ngIf="piece.connectionSummary">{{ piece.connectionSummary }}</small><br *ngIf="piece.connectionSummary">
-                    <small *ngIf="piece.connectionNote">{{ piece.connectionNote }}</small>
+            <div class="pricing-rate-policy">
+                <label class="field-group">
+                    <span>Rate Source Policy</span>
+                    <app-shop-select [options]="syncRatePolicyOptions" [(value)]="pricing.syncRatePolicy"></app-shop-select>
+                </label>
+            </div>
+
+            <div class="pricing-grid">
+                <mat-card appearance="outlined" class="pricing-card" *ngIf="pricingPermissions.viewInternalCosts">
+                    <mat-card-header><mat-card-title>Internal Cost Breakdown</mat-card-title><mat-card-subtitle>Calculated from SHOP Configuration · {{ pricing.syncRatePolicy === 'use_saved_order_rates' ? 'Saved Order Rates' : 'Current Catalog Rates' }}</mat-card-subtitle></mat-card-header>
+                    <mat-card-content>
+                        <mat-list class="internal-cost-list">
+                            <mat-list-item><span matListItemTitle>Material</span><span matListItemMeta>{{ formatMoney(pricing.materialCost) }}</span></mat-list-item>
+                            <mat-list-item><span matListItemTitle>Insulation</span><span matListItemMeta>{{ formatMoney(pricing.insulationMaterialCost) }}</span></mat-list-item>
+                            <mat-list-item><span matListItemTitle>Fabrication Labor</span><span matListItemMeta>{{ formatMoney(pricing.fabricationLaborCost) }}</span></mat-list-item>
+                            <mat-list-item matTooltip="Labor hours × loaded labor rate."><span matListItemTitle>Direct Labor Hours · {{ formatMoney(pricing.loadedLaborRate) }}/hr loaded</span><span matListItemMeta>{{ pricing.directLaborHours || 0 }} hr</span></mat-list-item>
+                            <mat-list-item><span matListItemTitle>Labor Burden Included</span><span matListItemMeta>{{ pricing.laborBurdenPercent || 0 }}%</span></mat-list-item>
+                            <mat-list-item matTooltip="Allocated operational factory expenses. This is not profit."><span matListItemTitle>Factory Overhead</span><span matListItemMeta>{{ formatMoney(pricing.overheadCost) }}</span></mat-list-item>
+                            <mat-list-item><span matListItemTitle>Insulation Labor</span><span matListItemMeta>{{ formatMoney(pricing.insulationLaborCost) }}</span></mat-list-item>
+                            <mat-list-item matTooltip="Machine time × machine hourly rate."><span matListItemTitle>Machines</span><span matListItemMeta>{{ formatMoney(pricing.machineCost) }}</span></mat-list-item>
+                            <mat-list-item><span matListItemTitle>Connections</span><span matListItemMeta>{{ formatMoney(pricing.connectionsCost) }}</span></mat-list-item>
+                            <mat-list-item><span matListItemTitle>Reinforcement</span><span matListItemMeta>{{ formatMoney(pricing.reinforcementCost) }}</span></mat-list-item>
+                            <mat-list-item><span matListItemTitle>Packaging</span><span matListItemMeta>{{ formatMoney(pricing.packagingCost) }}</span></mat-list-item>
+                        </mat-list>
+                        <mat-divider></mat-divider>
+                        <div class="pricing-total-line"><b>Total Internal Cost</b><span>{{ formatMoney(pricing.totalInternalCost) }}</span></div>
+                    </mat-card-content>
+                </mat-card>
+
+                <mat-card appearance="outlined" class="pricing-card" *ngIf="pricingPermissions.viewPricing">
+                    <mat-card-content>
+                    <h3>Margin &amp; Tax</h3>
+                    <div class="pricing-form-grid">
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Profit Margin %</mat-label><input matInput type="number" min="0" max="99.99" step="0.1" [(ngModel)]="pricing.profitMarginPercent" (ngModelChange)="refreshPricingDerivedValues()"></mat-form-field>
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Delivery</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="pricing.deliveryCost" (ngModelChange)="refreshPricingDerivedValues()"></mat-form-field>
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Other Charges</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="pricing.otherCharges" (ngModelChange)="refreshPricingDerivedValues()"></mat-form-field>
+                    </div>
+
+                    <div class="tax-mode-group" role="radiogroup" aria-label="Tax mode">
+                        <button type="button" class="tax-mode-btn" [class.active]="pricing.taxable && !pricing.taxExempt" (click)="onTaxModeChange('taxable')">Taxable</button>
+                        <button type="button" class="tax-mode-btn" [class.active]="pricing.taxExempt" (click)="onTaxModeChange('exempt')">Tax Exempt</button>
+                    </div>
+
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Tax Rate %</mat-label><input matInput type="number" min="0" max="100" step="0.01" [disabled]="pricing.taxExempt" [(ngModel)]="pricing.taxRatePercent" (ngModelChange)="refreshPricingDerivedValues()"></mat-form-field>
+
+                    <div class="pricing-metric-list">
+                        <p><b>Profit Amount:</b> {{ formatMoney(pricing.profitAmount) }}</p>
+                        <p><b>Price Before Tax:</b> {{ formatMoney(pricing.sellingPriceBeforeTax) }}</p>
+                        <p><b>Taxable Subtotal:</b> {{ formatMoney(pricing.taxableSubtotal) }}</p>
+                        <p><b>Sales Tax:</b> {{ formatMoney(pricing.salesTaxAmount) }}</p>
+                        <p><b>Insulation Labor Cost:</b> {{ formatMoney(pricing.insulationLaborCost) }}</p>
+                    </div>
+                    </mat-card-content>
+                </mat-card>
+
+                <article class="pricing-card pricing-summary-card" *ngIf="pricingPermissions.viewPricing">
+                    <h3>Price Summary</h3>
+                    <div class="pricing-summary-lines">
+                        <p><span>Total Internal Cost</span><b>{{ formatMoney(pricing.totalInternalCost) }}</b></p>
+                        <p><span>Gross Margin %</span><b>{{ pricing.profitMarginPercent }}%</b></p>
+                        <p><span>Profit Amount</span><b>{{ formatMoney(pricing.profitAmount) }}</b></p>
+                        <p><span>Delivery</span><b>{{ formatMoney(pricing.deliveryCost) }}</b></p>
+                        <p><span>Other Charges</span><b>{{ formatMoney(pricing.otherCharges) }}</b></p>
+                        <p><span>Price Before Tax</span><b>{{ formatMoney(pricing.sellingPriceBeforeTax) }}</b></p>
+                        <p><span>Taxable Subtotal</span><b>{{ formatMoney(pricing.taxableSubtotal) }}</b></p>
+                        <p><span>Sales Tax</span><b>{{ formatMoney(pricing.salesTaxAmount) }}</b></p>
+                        <p class="grand-total"><span>Final Approved Price</span><b>{{ formatMoney(pricing.customerFinalApprovedPrice) }}</b></p>
+                    </div>
+                </article>
+            </div>
+
+            <section class="pricing-override" *ngIf="pricingPermissions.overridePricing">
+                <button type="button" class="secondary" (click)="showManualOverride = !showManualOverride">{{ showManualOverride ? 'Hide' : 'Show' }} Manual Override</button>
+
+                <div class="pricing-override-panel" *ngIf="showManualOverride">
+                    <label class="check-line">
+                        <input type="checkbox" [ngModel]="pricing.manualOverride?.enabled" (ngModelChange)="onManualOverrideToggle($event)">
+                        <span>Enable manual final price override</span>
+                    </label>
+
+                    <div class="pricing-form-grid" *ngIf="pricing.manualOverride?.enabled">
+                        <label class="field-group"><span>Manual Final Price</span><input type="number" min="0" step="0.01" [(ngModel)]="pricing.manualOverride!.finalPrice" (ngModelChange)="refreshPricingDerivedValues()"></label>
+                        <label class="field-group tech-span-2"><span>Override Reason (required)</span><textarea rows="3" [(ngModel)]="pricing.manualOverride!.reason" (ngModelChange)="refreshPricingDerivedValues()"></textarea></label>
+                    </div>
                 </div>
+            </section>
+
+            <section class="pricing-issues" *ngIf="pricing.pricingIssues?.length">
+                <h3>Pricing Validation Issues</h3>
+                <ul>
+                    <li *ngFor="let issue of pricing.pricingIssues">{{ issue.message }}</li>
+                </ul>
+            </section>
+
+            <section class="pricing-details">
+                <button type="button" class="secondary" (click)="showCostCalculationDetails = !showCostCalculationDetails">{{ showCostCalculationDetails ? 'Hide' : 'Show' }} Cost Calculation Details</button>
+
+                <div class="table-scroll" *ngIf="showCostCalculationDetails">
+                    <table class="pricing-details-table">
+                        <thead>
+                            <tr>
+                                <th>Piece</th>
+                                <th>Material</th>
+                                <th>Gauge</th>
+                                <th>Rate ID</th>
+                                <th>Area</th>
+                                <th>Weight</th>
+                                <th>Pricing Basis</th>
+                                <th>Rate</th>
+                                <th>Rate Source</th>
+                                <th>Waste</th>
+                                <th>Qty</th>
+                                <th>Metal Cost</th>
+                                <th>Insulation Cost</th>
+                                <th>Insulation Labor</th>
+                                <th>Connections</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let row of pricing.pieceCostBreakdowns || []">
+                                <td>{{ row.pieceLabel }}</td>
+                                <td>{{ row.materialName }}</td>
+                                <td>{{ row.gaugeLabel || '—' }}</td>
+                                <td>{{ row.materialRateId || '—' }}</td>
+                                <td>{{ row.areaSqFt }}</td>
+                                <td>{{ row.weightLb }}</td>
+                                <td>{{ row.pricingBasis }}</td>
+                                <td>{{ formatMoney(row.rate) }}</td>
+                                <td>{{ row.rateSource || '—' }}</td>
+                                <td>{{ row.wastePercent }}%</td>
+                                <td>{{ row.quantity }}</td>
+                                <td>{{ formatMoney(row.metalCost) }}</td>
+                                <td>{{ formatMoney(row.insulationCost) }}</td>
+                                <td>{{ formatMoney(row.insulationLaborCost) }}</td>
+                                <td>{{ formatMoney(row.connectionsCost) }}</td>
+                                <td>{{ formatMoney(row.total) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="shop-save-error" *ngIf="pricingSaveError">{{ pricingSaveError }}</div>
+        </section>
+
+        }
+        @case ('approval') {
+        <section class="approval-preview-tab no-print">
+            <div *ngIf="approvalPieces.length; else noApprovalPiece">
+                <h2>Approval Preview</h2>
+                <div class="client-weight-summary">
+                    <p><b>Customer Subtotal:</b> {{ formatMoney(pricing.customerSubtotal) }}</p>
+                    <p><b>Sales Tax:</b> {{ formatMoney(pricing.customerSalesTax) }}</p>
+                    <p><b>Final Approved Price:</b> {{ formatMoney(pricing.customerFinalApprovedPrice) }}</p>
+                </div>
+                <article class="approval-piece-card" *ngFor="let piece of approvalPieces; let i = index; trackBy: trackPiece">
+                    <section class="approval-piece-header">
+                        <h3>{{ i + 1 }}. {{ piece.fittingName }}</h3>
+                        <p *ngIf="piece.variant"><b>Variant:</b> {{ piece.variant }}</p>
+                        <p><b>Piece #:</b> {{ piece.markNumber || piece.id || '—' }} | <b>Quantity:</b> {{ piece.quantity || 1 }}</p>
+                        <p><b>Order:</b> {{ order.id || '—' }} | <b>Project:</b> {{ order.projectName || '—' }} | <b>Customer:</b> {{ order.customerName || '—' }}</p>
+                        <p><b>Requested By:</b> {{ order.requestedBy || '—' }} | <b>Date Required:</b> {{ order.dateRequired || '—' }}</p>
+                    </section>
+
+                    <div class="approval-drawing-frame">
+                        <div class="approval-drawing-host" [class.large-transition]="piece.builderKind === 'transition'">
+                            <app-generated-preview [piece]="piece" [pieceIndex]="i" [kind]="piece.builderKind" [layout]="'approval'" [image]="piece.image" [dimensions]="piece.dimensions" [variant]="piece.variant || 'Centered'" [inletConnection]="piece.inletConnection" [outletConnection]="piece.outletConnection"
+                                [horizontalDirection]="piece.horizontalDirection || 'Right'" [verticalDirection]="piece.verticalDirection || 'Up'">
+                            </app-generated-preview>
+                        </div>
+                    </div>
+
+                    <div class="dimension-tags">
+                        <span *ngFor="let d of piece.dimensions | keyvalue">{{ labelize(d.key) }}: <b>{{ d.value }}"</b></span>
+                    </div>
+
+                    <div class="approval-details-grid">
+                        <div class="connection-box approval-details-card">
+                            <b>Dimensional Information</b>
+                            <p><b>Width (A):</b> {{ piece.dimensions['width'] || 0 }}"</p>
+                            <p><b>Height (B):</b> {{ piece.dimensions['height'] || 0 }}"</p>
+                            <p><b>Length (L):</b> {{ piece.dimensions['length'] || 0 }}"</p>
+                            <p><b>Gauge:</b> {{ piece.gauge || '—' }}</p>
+                            <p><b>Piece Use:</b> {{ selectedDuctUse || '—' }}</p>
+                        </div>
+
+                        <div class="piece-weight-box approval-details-card">
+                            <b>Estimated Material</b>
+                            <p>Per Piece: {{ singlePieceArea(piece) }} ft² / {{ singlePieceWeight(piece) }} lb</p>
+                            <p>Total: {{ piece.estimatedAreaFt2 || 0 }} ft² / {{ piece.estimatedWeightLb || 0 }} lb</p>
+                            <p *ngIf="piece.connectionWeightLb"><b>Breakdown:</b> Sheet {{ piece.sheetWeightLb || 0 }} lb + Connections {{ piece.connectionWeightLb || 0 }} lb</p>
+                        </div>
+
+                        <div class="connection-box approval-details-card">
+                            <b>Connections</b>
+                            <p>Inlet: {{ piece.inletConnection }} / Outlet: {{ piece.outletConnection }}</p>
+                            <small *ngIf="piece.connectionSummary">{{ piece.connectionSummary }}</small><br *ngIf="piece.connectionSummary">
+                            <small *ngIf="piece.connectionNote">{{ piece.connectionNote }}</small>
+                        </div>
+                    </div>
+                </article>
+
                 <div class="approval-actions">
                     <button class="primary" type="button" (click)="printApproval()">Approval Sheet / PDF</button>
                 </div>
             </div>
             <ng-template #noApprovalPiece>
                 <div class="empty-tab-state">
-                    Select a piece in Builder to preview approval details.
+                    Add at least one piece in Builder to preview approval details.
                 </div>
             </ng-template>
         </section>
 
-        <section class="shop-report no-print" *ngIf="activeBuilderTab === 'internalShopReport' && order.pieces.length">
+        }
+        @case ('internal-report') {
+        <section class="shop-report no-print">
+            <div class="empty-tab-state" *ngIf="!order.pieces.length">
+                Add at least one piece in Builder to generate the internal shop report.
+            </div>
+            <ng-container *ngIf="order.pieces.length">
             <div class="panel-header">
                 <h2>Internal Shop Report</h2>
                 <span>Not for customer approval PDF</span>
@@ -692,54 +973,22 @@
                     </tr>
                 </tbody>
             </table>
+            </ng-container>
         </section>
 
-        <section class="production-tab no-print" *ngIf="activeBuilderTab === 'production'">
+        }
+        @case ('production') {
+        <section class="production-tab no-print">
             <h2>Production</h2>
             <p>Production workflow coming soon.</p>
         </section>
+        }
+        @default {
+        <div class="empty-tab-state no-print">
+            Select Builder to continue editing this order.
+        </div>
+        }
+        }
 
-        <section class="approval-sheet">
-            <div class="approval-header">
-                <div>
-                    <h1>SHOP</h1>
-                    <p>HVAC Fabrication Approval Sheet</p>
-                </div>
-                <div><b>Order:</b> {{ order.id }}<br><b>Status:</b> {{ order.status }}</div>
-            </div>
-
-            <div class="approval-meta">
-                <div><b>Project:</b> {{ order.projectName || '—' }}</div>
-                <div><b>Customer:</b> {{ order.customerName || '—' }}</div>
-                <div><b>Requested By:</b> {{ order.requestedBy || '—' }}</div>
-                <div><b>Date Required:</b> {{ order.dateRequired || '—' }}</div>
-            </div>
-
-            <h2>Fabrication Pieces</h2>
-
-            <div class="approval-piece" *ngFor="let piece of order.pieces; let i = index">
-                <div class="approval-image" [class.approval-transition]="piece.builderKind === 'transition'">
-                    <app-generated-preview [kind]="piece.builderKind" [image]="piece.image" [dimensions]="piece.dimensions" [variant]="piece.variant || 'Centered'" [inletConnection]="piece.inletConnection" [outletConnection]="piece.outletConnection" [horizontalDirection]="piece.horizontalDirection || 'Right'"
-                        [verticalDirection]="piece.verticalDirection || 'Up'">
-                    </app-generated-preview>
-                </div>
-                <div class="approval-info">
-                    <h3>{{ i + 1 }}. {{ piece.fittingName }}</h3>
-                    <p><b>Variant:</b> {{ piece.variant || '—' }}</p>
-                    <p *ngIf="(piece.builderKind === 'transition' || piece.builderKind === 'offset') && hasAnyOffset(piece)"><b>Offset Direction:</b> <span *ngIf="hasOffsetX(piece)">X {{ piece.horizontalDirection || '—' }}</span><span *ngIf="hasOffsetX(piece) && hasOffsetY(piece)"> / </span><span *ngIf="hasOffsetY(piece)">Y {{ piece.verticalDirection || '—' }}</span></p>
-                    <p><b>Spanish:</b> {{ piece.spanishAlias }}</p>
-                    <p><b>Dimensions:</b> {{ formatDimensions(piece) }}</p>
-                    <p><b>Connections:</b> Inlet {{ piece.inletConnection }} / Outlet {{ piece.outletConnection }}</p>
-                    <p *ngIf="piece.connectionNote"><b>Connection Note:</b> {{ piece.connectionNote }}</p>
-                    <p><b>Gauge:</b> {{ piece.gauge }} | <b>Material:</b> {{ piece.material }} | <b>Qty:</b> {{ piece.quantity }}</p>
-                    <p *ngIf="piece.notes"><b>Notes:</b> {{ piece.notes }}</p>
-                </div>
-            </div>
-
-            <div class="signature">
-                <div>Approved By: ____________________________</div>
-                <div>Date: ____ / ____ / ______</div>
-            </div>
-        </section>
     </main>
 </div>

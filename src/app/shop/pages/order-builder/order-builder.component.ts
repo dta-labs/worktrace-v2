@@ -1,10 +1,19 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, Inject, OnDestroy, PLATFORM_ID, isDevMode } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
 import { FittingLibraryService } from '../../services/fitting-library.service';
 import { OrderStoreService } from '../../services/order-store.service';
-import { ConnectionType, ConstructionType, DuctReinforcementType, FabricationOrder, FabricationPiece, FittingDefinition, HorizontalDirection, PressureMode, VerticalDirection } from '../../models/shop.models';
+import { ConnectionType, ConstructionType, DuctReinforcementType, FabricationOrder, FabricationOrderPricing, FabricationPiece, FittingDefinition, HorizontalDirection, PressureMode, VerticalDirection } from '../../models/shop.models';
 import { GeneratedPreviewComponent } from '../../components/generated-preview/generated-preview.component';
 import { ShopSelectComponent, ShopSelectOption } from '../../components/shop-select/shop-select.component';
 import { WeightCalculationService } from '../../services/weight-calculation.service';
@@ -12,20 +21,75 @@ import { FabricationCostEngine } from '../../engines/cost/fabrication-cost.engin
 import { RectangularDuctSmacnaService } from '../../services/rectangular-duct-smacna.service';
 import { PressureClass, SeamType } from '../../models/smacna.models';
 import { ClientsService, ClientItem } from '../../../features/dashboard/pages/construction/bids/clients.service';
+import { ShopPricingAdminService, ShopPricingPermissions } from '../../../core/services/shop-pricing-admin.service';
+import { Subscription } from 'rxjs';
+import {
+  ShopPricingCatalogBundle,
+  ShopMaterialCatalogItem,
+  MaterialThicknessRate,
+  ShopInsulationProduct,
+  InsulationRate,
+  SyncRatePolicy
+} from '../../models/pricing-catalog.models';
+import { ShopPricingCatalogService } from '../../services/shop-pricing-catalog.service';
+import { FabricationCostCalculationService } from '../../services/fabrication-cost-calculation.service';
+import { DEFAULT_SHOP_PRICING_CATALOG } from '../../libraries/pricing/default-shop-pricing-catalog';
+
+type ShopWorkspaceTab =
+  | 'builder'
+  | 'pricing'
+  | 'approval'
+  | 'internal-report'
+  | 'production';
 
 @Component({
   selector: 'app-order-builder',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, GeneratedPreviewComponent, ShopSelectComponent],
+  imports: [CommonModule, FormsModule, RouterLink, MatButtonModule, MatCardModule, MatDividerModule, MatFormFieldModule, MatIconModule, MatInputModule, MatListModule, MatSnackBarModule, MatTooltipModule, GeneratedPreviewComponent, ShopSelectComponent],
   templateUrl: './order-builder.component.html',
   styleUrl: './order-builder.component.scss'
 })
 export class OrderBuilderComponent {
+  private readonly isBrowser: boolean;
+
   private readonly reinforcementRequiredValues = ['Pending Calculation', 'Yes', 'No'] as const;
   private readonly reinforcementTypeValues = ['Pending Calculation', 'None', 'External Reinforcement', 'Internal Tie Rods', 'Both', 'Custom'] as const;
 
-  activeBuilderTab: 'builder' | 'approvalPreview' | 'internalShopReport' | 'production' = 'builder';
+  readonly workspaceTabs: ReadonlyArray<{ key: ShopWorkspaceTab; label: string }> = [
+    { key: 'builder', label: 'Builder' },
+    { key: 'pricing', label: 'Pricing' },
+    { key: 'approval', label: 'Approval Preview' },
+    { key: 'internal-report', label: 'Internal Shop Report' },
+    { key: 'production', label: 'Production' }
+  ];
+  activeWorkspaceTab: ShopWorkspaceTab = 'builder';
   activeRectTechnicalSection: 'smacnaPressure' | 'reinforcement' | 'shopRequirements' = 'smacnaPressure';
+  showManualOverride = false;
+  pricingSaveError = '';
+  showCostCalculationDetails = false;
+
+  readonly pricingPermissions = {
+    viewPricing: true,
+    editPricing: true,
+    overridePricing: true,
+    viewInternalCosts: true
+  };
+
+  pricingCatalog: ShopPricingCatalogBundle = { ...DEFAULT_SHOP_PRICING_CATALOG };
+  pricingCatalogLoading = true;
+  pricingCatalogLoadError = '';
+  catalogSyncIssueCount = 0;
+  canOpenPricingConfig = false;
+
+  private readonly subscriptions = new Subscription();
+
+  insulationEnabled = false;
+  insulationProductId = '';
+  insulationThicknessInches?: number;
+  insulationApplication: 'internal' | 'external' | 'board' | 'other' = 'internal';
+  insulationAreaSource: 'calculated' | 'manual' = 'calculated';
+  manualInsulationAreaSqFt?: number;
+  manualInsulationAreaReason = '';
   isEditingOrderInfo = false;
   orderInfoDraft: {
     projectName: string;
@@ -111,8 +175,9 @@ export class OrderBuilderComponent {
     'Offset Down'
   ];
 
-  gauges = ['26', '24', '22', '20', '18', '16'];
-  materials = ['Galvanized', 'Stainless Steel', 'Aluminum', 'Black Iron'];
+  gauges: string[] = [];
+  materialId = '';
+  materialRateId = '';
   connectionTypes: ConnectionType[] = ['TDF', 'TDC', 'S&D', 'Slip', 'Drive', 'Raw Edge', 'Custom'];
 
   get ductUseOptions(): ShopSelectOption[] {
@@ -128,11 +193,195 @@ export class OrderBuilderComponent {
   }
 
   get gaugeOptions(): ShopSelectOption[] {
-    return this.gauges.map(value => ({ value, label: value }));
+    if (!this.materialId) {
+      return [];
+    }
+
+    return this.currentMaterialRates
+      .map(rate => {
+        const label = this.isDuctBoardSelected
+          ? (rate.thicknessInches != null ? `${rate.thicknessInches} in` : (rate.gaugeLabel || 'Thickness'))
+          : this.isDirectThicknessRate(rate)
+            ? `${this.formatDirectThickness(rate.thicknessInches)} in`
+            : (rate.gaugeLabel || 'Gauge');
+        return { value: rate.id, label };
+      });
   }
 
   get materialOptions(): ShopSelectOption[] {
-    return this.materials.map(value => ({ value, label: value }));
+    return [
+      { value: '', label: 'Select material...' },
+      ...this.activeMaterials.map(value => ({ value: value.id, label: value.name }))
+    ];
+  }
+
+  get insulationProductOptions(): ShopSelectOption[] {
+    return this.activeInsulationProducts.map(value => ({ value: value.id, label: value.name }));
+  }
+
+  get insulationThicknessOptions(): ShopSelectOption[] {
+    const productId = this.insulationProductId;
+    if (!productId) return [];
+    return this.activeInsulationRates
+      .filter(rate => rate.insulationProductId === productId)
+      .map(rate => ({ value: String(rate.thicknessInches || ''), label: `${rate.thicknessInches || ''} in` }));
+  }
+
+  get insulationThicknessModel(): string {
+    return this.insulationThicknessInches == null ? '' : String(this.insulationThicknessInches);
+  }
+
+  get insulationApplicationOptions(): ShopSelectOption[] {
+    return [
+      { value: 'internal', label: 'Internal Liner' },
+      { value: 'external', label: 'External Wrap' },
+      { value: 'board', label: 'Board' },
+      { value: 'other', label: 'Other' }
+    ];
+  }
+
+  get syncRatePolicyOptions(): ShopSelectOption[] {
+    return [
+      { value: 'refresh_with_current_catalog_rates', label: 'Refresh With Current Catalog Rates' },
+      { value: 'use_saved_order_rates', label: 'Use Saved Order Rates' }
+    ];
+  }
+
+  get activeMaterials(): ShopMaterialCatalogItem[] {
+    return (this.pricingCatalog.materials || []).filter(item => item.active !== false);
+  }
+
+  get activeMaterialRates(): MaterialThicknessRate[] {
+    return (this.pricingCatalog.materialRates || []).filter(item => item.active !== false);
+  }
+
+  get selectedMaterial(): ShopMaterialCatalogItem | undefined {
+    return this.activeMaterials.find(item => item.id === this.materialId);
+  }
+
+  get currentMaterialRates(): MaterialThicknessRate[] {
+    if (!this.materialId) return [];
+    return this.pricingCatalogService.getActiveMaterialRatesForMaterial(this.pricingCatalog, this.materialId);
+  }
+
+  get isDuctBoardSelected(): boolean {
+    return this.pricingCatalogService.isBoardMaterial(this.selectedMaterial);
+  }
+
+  get materialRateSelectorLabel(): string {
+    return this.isDirectThicknessMaterialSelected ? 'Thickness' : 'Gauge / Thickness';
+  }
+
+  get isDirectThicknessMaterialSelected(): boolean {
+    return !this.isDuctBoardSelected
+      && (this.selectedMaterial?.gaugeStandard === 'DIRECT_THICKNESS'
+        || (this.currentMaterialRates.length > 0 && this.currentMaterialRates.every(rate => this.isDirectThicknessRate(rate))));
+  }
+
+  get selectedRate(): MaterialThicknessRate | undefined {
+    return this.currentMaterialRates.find(rate => rate.id === this.materialRateId);
+  }
+
+  get boardThicknessOptions(): ShopSelectOption[] {
+    return this.currentMaterialRates
+      .map(rate => ({
+        value: rate.id,
+        label: this.boardRateLabel(rate)
+      }));
+  }
+
+  private isDirectThicknessRate(rate: MaterialThicknessRate): boolean {
+    return rate.gaugeNumber == null
+      && rate.thicknessInches != null
+      && !String(rate.gaugeLabel || '').trim();
+  }
+
+  private formatDirectThickness(value: number | null | undefined): string {
+    const thickness = Number(value);
+    return Number.isFinite(thickness) ? thickness.toFixed(3) : '—';
+  }
+
+  get hasCurrentMaterialRates(): boolean {
+    return this.currentMaterialRates.length > 0;
+  }
+
+  get currentRateLoadingMessage(): string {
+    return this.pricingCatalogLoading ? 'Loading rates...' : '';
+  }
+
+  get currentRateErrorMessage(): string {
+    return this.pricingCatalogLoadError ? 'Pricing rates could not be loaded.' : '';
+  }
+
+  get currentRateEmptyMessage(): string {
+    if (this.pricingCatalogLoading || this.pricingCatalogLoadError || !this.materialId || this.hasCurrentMaterialRates) {
+      return '';
+    }
+    if (this.isDuctBoardSelected) {
+      return 'No active pricing rates are configured for Duct Board.';
+    }
+    return `No active pricing rates are configured for ${this.selectedMaterial?.name || 'this material'}.`;
+  }
+
+  get selectedRateSummary(): { basis: string; rateLabel: string; wasteLabel: string; effectiveLabel: string } | null {
+    const material = this.selectedMaterial;
+    const rate = this.selectedRate;
+    if (!material || !rate) return null;
+
+    const basis = material.pricingBasis;
+    const rateValue = basis === 'cost_per_lb'
+      ? Number(rate.costPerLb || 0)
+      : basis === 'cost_per_sq_ft'
+        ? Number(rate.costPerSqFt || 0)
+        : basis === 'cost_per_sheet'
+          ? Number(rate.costPerSheet || 0)
+          : Number(this.materialRateOrZero(rate, basis));
+
+    const basisLabel = basis === 'cost_per_lb'
+      ? 'Cost per lb'
+      : basis === 'cost_per_sq_ft'
+        ? 'Cost per ft²'
+        : basis === 'cost_per_sheet'
+          ? 'Cost per sheet'
+          : 'Manual';
+
+    const unitLabel = basis === 'cost_per_lb'
+      ? '/ lb'
+      : basis === 'cost_per_sq_ft'
+        ? '/ ft²'
+        : basis === 'cost_per_sheet'
+          ? '/ sheet'
+          : '';
+
+    return {
+      basis: `Pricing Basis: ${basisLabel}`,
+      rateLabel: `Rate: ${this.formatMoney(rateValue)}${unitLabel}`,
+      wasteLabel: `Waste: ${Number(rate.wastePercent || 0)}%`,
+      effectiveLabel: `Effective: ${rate.effectiveDate || 'N/A'}`
+    };
+  }
+
+  get selectedRateIncompleteMessage(): string {
+    const material = this.selectedMaterial;
+    const rate = this.selectedRate;
+    if (!material || !rate) {
+      return '';
+    }
+    const ready = this.pricingCatalogService.isMaterialRatePricingReady(rate, material);
+    if (ready) {
+      return '';
+    }
+    return this.isDuctBoardSelected
+      ? 'Thickness available - pricing rate incomplete.'
+      : 'Gauge/Thickness available - pricing rate incomplete.';
+  }
+
+  get activeInsulationProducts(): ShopInsulationProduct[] {
+    return (this.pricingCatalog.insulationProducts || []).filter(item => item.active !== false);
+  }
+
+  get activeInsulationRates(): InsulationRate[] {
+    return (this.pricingCatalog.insulationRates || []).filter(item => item.active !== false);
   }
 
   get constructionTypeOptions(): ShopSelectOption[] {
@@ -207,7 +456,7 @@ export class OrderBuilderComponent {
   // offset is selected.
   horizontalOffsetDirection: 'None' | HorizontalDirection = 'None';
   verticalOffsetDirection: 'None' | VerticalDirection = 'None';
-  gauge = '22';
+  gauge: string | null = null;
   constructionType: ConstructionType = 'Single Wall';
   constructionTypes: ConstructionType[] = ['Single Wall', 'Lined Inside', 'Double Wall'];
   fabricationSmacnaStatuses: Array<'Unverified' | 'Needs Review' | 'SMACNA Checked' | 'Approved for Fabrication'> = [
@@ -245,7 +494,7 @@ export class OrderBuilderComponent {
   innerSkinGauge?: string;
   outerSkinGauge?: string;
   perforatedInnerLiner?: boolean;
-  material = 'Galvanized';
+  material = '';
   quantity = 1;
   inletConnection: ConnectionType = 'TDF';
   outletConnection: ConnectionType = 'S&D';
@@ -262,33 +511,94 @@ export class OrderBuilderComponent {
   order: FabricationOrder = this.orderStore.newOrder();
 
   constructor(
+    @Inject(PLATFORM_ID) platformId: object,
     public library: FittingLibraryService,
     private weightCalc: WeightCalculationService,
     private clientsService: ClientsService,
     private orderStore: OrderStoreService,
     private costEngine: FabricationCostEngine,
+    private pricingCatalogService: ShopPricingCatalogService,
+    private shopPricingAdminService: ShopPricingAdminService,
+    private costCalculationService: FabricationCostCalculationService,
     private rectangularDuctSmacnaService: RectangularDuctSmacnaService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router,
+    private snackBar: MatSnackBar
   ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+    this.activeWorkspaceTab = 'builder';
+
     const initialFamily = this.librarySections[0]?.families[0]?.key ?? 'Ducts';
     this.category = initialFamily;
     this.selectFamily(initialFamily);
 
-    this.clientsService.clients$().subscribe(rows => {
+    this.subscriptions.add(this.clientsService.clients$().subscribe(rows => {
       this.companies = (rows || []).filter(company => company.isActive !== false);
-    });
+    }));
+
+    void this.loadPricingPermissions();
+
+    void this.pricingCatalogService
+      .ensureSeedData()
+      .catch(error => {
+        console.error('[SHOP BUILDER] Starter catalog check failed', error);
+      });
+
+    this.subscriptions.add(this.pricingCatalogService.watchCatalog$().subscribe({
+      next: bundle => {
+        this.pricingCatalogLoading = false;
+        this.pricingCatalogLoadError = '';
+        this.pricingCatalog = bundle;
+        this.rebuildGaugeOptions();
+        this.applyCatalogDefaultsForBuilder();
+        this.hydratePricingState(false);
+      },
+      error: error => {
+        this.pricingCatalogLoading = false;
+        this.pricingCatalogLoadError = error?.message || 'Pricing rates could not be loaded.';
+        console.error('[SHOP] Pricing catalog load failed', error);
+      }
+    }));
+
+    this.hydratePricingState(false);
 
     const id = this.route.snapshot.paramMap.get('orderId') || this.route.snapshot.paramMap.get('id');
     if (id) {
-      this.orderStore.get(id).subscribe(order => {
+      this.subscriptions.add(this.orderStore.get(id).subscribe(order => {
         if (!order) return;
         this.order = order;
+        this.normalizeLegacyOrderMaterials();
+        this.hydratePricingState(false);
         if (!this.isEditingOrderInfo) {
           this.syncOrderInfoDraftFromOrder();
         }
         this.recalculateWeights(false);
+      }));
+    }
+  }
+
+  setWorkspaceTab(tab: ShopWorkspaceTab): void {
+    if (isDevMode()) {
+      console.debug('[SHOP TAB CONNECTED]', {
+        previous: this.activeWorkspaceTab,
+        requested: tab,
       });
     }
+
+    this.activeWorkspaceTab = tab;
+    if (tab === 'pricing' && (this.order.pieces?.length ?? 0) > 0 && !this.pricing.pricingConfirmed) {
+      this.refreshPricingFromCurrentCosts();
+    }
+
+    if (isDevMode()) {
+      console.debug('[SHOP TAB ACTIVE]', {
+        active: this.activeWorkspaceTab
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
   get selectedCompany(): ClientItem | undefined {
@@ -314,6 +624,280 @@ export class OrderBuilderComponent {
     this.order.customerName = selected?.name || this.order.customerName || '';
     this.order.requestedBy = '';
     this.saveDraft();
+  }
+
+  onBuilderMaterialChange(value: string): void {
+    this.materialId = value;
+    const selected = this.selectedMaterial;
+    this.material = selected?.name || '';
+    this.gauge = null;
+    this.materialRateId = '';
+    this.rebuildGaugeOptions();
+
+    const defaultGauge = this.pricingCatalog.defaults.defaultGaugeLabel;
+    if (selected && !this.isDuctBoardSelected && defaultGauge) {
+      const defaultRate = this.currentMaterialRates.find(rate => this.sameGaugeLabel(rate.gaugeLabel, defaultGauge));
+      if (defaultRate) {
+        this.materialRateId = defaultRate.id;
+        this.gauge = this.normalizeGaugeValue(defaultRate.gaugeLabel);
+      }
+    }
+
+    if (this.isDuctBoardSelected) {
+      const defaultBoardRateId = this.pricingCatalog.defaults.defaultBoardThicknessRateId;
+      const defaultRate = (defaultBoardRateId
+        ? this.currentMaterialRates.find(rate => rate.id === defaultBoardRateId)
+        : undefined) || this.currentMaterialRates[0];
+      if (defaultRate) {
+        this.materialRateId = defaultRate.id;
+      }
+    }
+
+    this.recalculateWeights(false);
+  }
+
+  onMaterialRateChange(rateId: string): void {
+    this.materialRateId = rateId;
+    const rate = this.selectedRate;
+    if (!rate) {
+      this.gauge = null;
+      return;
+    }
+
+    this.gauge = this.isDuctBoardSelected ? null : (rate.gaugeLabel || null);
+    if (!this.isDuctBoardSelected) {
+      this.gauge = this.normalizeGaugeValue(rate.gaugeLabel);
+    }
+    this.recalculateWeights(false);
+  }
+
+  onBuilderInsulationProductChange(value: string): void {
+    this.insulationProductId = value;
+    const product = this.activeInsulationProducts.find(item => item.id === value);
+    this.insulationApplication = (product?.insulationType === 'internal' || product?.insulationType === 'external' || product?.insulationType === 'board')
+      ? product.insulationType
+      : 'other';
+    const firstRate = this.activeInsulationRates.find(rate => rate.insulationProductId === value);
+    this.insulationThicknessInches = firstRate?.thicknessInches;
+  }
+
+  onBuilderInsulationEnabledChange(enabled: boolean): void {
+    this.insulationEnabled = enabled;
+    if (!enabled) {
+      this.insulationProductId = '';
+      this.insulationThicknessInches = undefined;
+      this.insulationAreaSource = 'calculated';
+      this.manualInsulationAreaSqFt = undefined;
+      this.manualInsulationAreaReason = '';
+    }
+  }
+
+  private rebuildGaugeOptions(): void {
+    if (!this.materialId) {
+      this.gauges = [];
+      return;
+    }
+
+    const materialRates = this.currentMaterialRates
+      .map(rate => String(rate.gaugeLabel || '').trim())
+      .filter(Boolean);
+
+    this.gauges = materialRates.length ? Array.from(new Set(materialRates)) : [];
+
+    if (this.materialRateId && !this.currentMaterialRates.some(rate => rate.id === this.materialRateId)) {
+      this.materialRateId = '';
+      this.gauge = null;
+    }
+  }
+
+  private applyCatalogDefaultsForBuilder(): void {
+    const defaults = this.pricingCatalog.defaults;
+
+    if (!this.materialId && defaults.defaultMaterialId && this.activeMaterials.some(item => item.id === defaults.defaultMaterialId)) {
+      this.onBuilderMaterialChange(defaults.defaultMaterialId);
+      return;
+    }
+
+    if (this.materialId && !this.activeMaterials.some(item => item.id === this.materialId)) {
+      this.materialId = '';
+      this.material = '';
+      this.gauge = null;
+      this.materialRateId = '';
+    }
+
+    if (!this.insulationProductId && defaults.defaultInsulationProductId) {
+      this.insulationProductId = defaults.defaultInsulationProductId;
+    }
+  }
+
+  private validateMaterialSelection(): string {
+    if (!this.materialId) {
+      return 'Select a material.';
+    }
+
+    const material = this.selectedMaterial;
+    if (!material) {
+      return 'Select a material.';
+    }
+
+    if (!this.materialRateId) {
+      if (this.isDuctBoardSelected) {
+        return 'Select a board thickness.';
+      }
+      return 'Select a gauge or thickness.';
+    }
+
+    const rate = this.selectedRate;
+    if (!rate) {
+      return 'Material pricing is incomplete.';
+    }
+
+    if (rate.active === false) {
+      return 'The selected pricing rate is inactive.';
+    }
+
+    if (rate.materialId !== this.materialId) {
+      return 'Material pricing is incomplete.';
+    }
+
+    if (!material.pricingBasis) {
+      return 'Material pricing is incomplete.';
+    }
+
+    return '';
+  }
+
+  private sameGaugeLabel(left: unknown, right: unknown): boolean {
+    const normalize = (value: unknown) => String(value || '').toLowerCase().replace(/\s+/g, '').replace(/ga/g, '');
+    return normalize(left) === normalize(right);
+  }
+
+  private normalizeGaugeValue(value: unknown): string | null {
+    const text = String(value || '').trim();
+    if (!text) {
+      return null;
+    }
+    const numeric = text.match(/\d+(?:\.\d+)?/);
+    return numeric?.[0] || text;
+  }
+
+  private normalizeLegacyMaterialId(value: unknown): string {
+    const normalized = this.pricingCatalogService.normalizeMaterialKey(value);
+    if (['galvanized_steel', 'stainless_steel', 'aluminum', 'black_iron', 'duct_board'].includes(normalized)) {
+      return normalized;
+    }
+    return '';
+  }
+
+  private normalizeLegacyOrderMaterials(): void {
+    this.order.pieces = (this.order.pieces || []).map(piece => {
+      const materialId = piece.materialId || this.normalizeLegacyMaterialId(piece.materialCode || piece.materialNameSnapshot || piece.material);
+      const material = this.activeMaterials.find(item => item.id === materialId) || this.activeMaterials.find(item => item.name === piece.material);
+      const normalizedId = material?.id || materialId || '';
+      const isBoard = this.pricingCatalogService.isBoardMaterial(material);
+      return {
+        ...piece,
+        materialId: normalizedId || piece.materialId,
+        materialCode: material?.code || piece.materialCode,
+        material: material?.name || piece.material,
+        materialNameSnapshot: piece.materialNameSnapshot || material?.name || piece.material,
+        materialCategory: material?.category || piece.materialCategory,
+        thicknessInches: piece.thicknessInches ?? piece.thickness,
+        gauge: isBoard ? null : (piece.gauge ?? null)
+      };
+    });
+  }
+
+  private boardRateLabel(rate: MaterialThicknessRate): string {
+    const numericThickness = this.toOptionalNumber(rate.thicknessInches);
+    if (numericThickness != null && numericThickness > 0) {
+      return `${numericThickness} in`;
+    }
+
+    const gaugeLabel = String(rate.gaugeLabel || '').trim();
+    if (!gaugeLabel) {
+      return 'Board Thickness';
+    }
+
+    const numericFromGauge = this.toOptionalNumber(gaugeLabel.replace(/[^\d.]/g, ''));
+    if (numericFromGauge != null && numericFromGauge > 0) {
+      return `${numericFromGauge} in`;
+    }
+
+    return gaugeLabel;
+  }
+
+  private toOptionalNumber(value: unknown): number | undefined {
+    if (value === null || value === undefined || value === '') {
+      return undefined;
+    }
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+
+  private materialRateOrZero(rate: MaterialThicknessRate, basis: ShopMaterialCatalogItem['pricingBasis']): number {
+    if (basis === 'cost_per_lb') return Number(rate.costPerLb || 0);
+    if (basis === 'cost_per_sq_ft') return Number(rate.costPerSqFt || 0);
+    if (basis === 'cost_per_sheet') return Number(rate.costPerSheet || 0);
+    return Number(rate.costPerSqFt || rate.costPerLb || rate.costPerSheet || 0);
+  }
+
+  private selectedRateMaterialCostSnapshot(piece: FabricationPiece, material?: ShopMaterialCatalogItem, rate?: MaterialThicknessRate): number {
+    if (!material || !rate) {
+      return 0;
+    }
+
+    const basis = material.pricingBasis;
+    const quantity = Math.max(0, Number(piece.quantity || 0));
+    const wastePercent = Number(rate.wastePercent || 0);
+    const wasteFactor = 1 + (wastePercent / 100);
+    const areaSqFt = Number(piece.developedAreaFt2 ?? piece.estimatedAreaFt2 ?? 0);
+    const weightLb = Number(piece.estimatedWeightLb || 0);
+
+    if (basis === 'cost_per_lb') {
+      return this.moneyRound(weightLb * wasteFactor * Number(rate.costPerLb || 0) * quantity);
+    }
+
+    if (basis === 'cost_per_sq_ft') {
+      return this.moneyRound(areaSqFt * wasteFactor * Number(rate.costPerSqFt || 0) * quantity);
+    }
+
+    if (basis === 'cost_per_sheet') {
+      const width = Number(rate.sheetWidthInches || 0);
+      const length = Number(rate.sheetLengthInches || 0);
+      const sheetAreaSqFt = width > 0 && length > 0 ? (width * length) / 144 : 0;
+      const areaWithWaste = areaSqFt * wasteFactor;
+      const requiredSheets = sheetAreaSqFt > 0 ? Math.ceil(areaWithWaste / sheetAreaSqFt) : 0;
+      return this.moneyRound(requiredSheets * Number(rate.costPerSheet || 0) * quantity);
+    }
+
+    return this.moneyRound(Number(this.materialRateOrZero(rate, basis)) * quantity);
+  }
+
+  private async loadPricingPermissions(): Promise<void> {
+    const permissions: ShopPricingPermissions = await this.shopPricingAdminService.getPermissions();
+    this.canOpenPricingConfig = !!(permissions.managePricingCatalog || permissions.editMaterialRates || permissions.viewPricingCatalog);
+  }
+
+  private buildPieceInsulationSelection(piece: FabricationPiece): FabricationPiece['insulation'] | undefined {
+    if (!this.insulationEnabled) {
+      return undefined;
+    }
+
+    const defaultArea = Number(piece.developedAreaFt2 ?? piece.estimatedAreaFt2 ?? 0);
+    const insulationArea = this.insulationAreaSource === 'manual'
+      ? Number(this.manualInsulationAreaSqFt || 0)
+      : defaultArea;
+
+    return {
+      enabled: true,
+      application: this.insulationApplication,
+      insulationProductId: this.insulationProductId || undefined,
+      thicknessInches: this.insulationThicknessInches,
+      insulatedAreaSqFt: insulationArea,
+      insulationAreaSource: this.insulationAreaSource,
+      manualInsulationAreaReason: this.insulationAreaSource === 'manual' ? this.manualInsulationAreaReason.trim() : undefined
+    };
   }
 
   get pressureClassSelectModel(): string {
@@ -398,7 +982,7 @@ export class OrderBuilderComponent {
       width: this.num('width'),
       height: this.num('height'),
       length: this.num('length'),
-      gauge: this.gauge,
+      gauge: this.gauge || this.pricingCatalog.defaults.defaultGaugeLabel || '26',
       material: this.material,
       constructionType: this.constructionType,
       pressureClass: this.pressureClass,
@@ -418,6 +1002,10 @@ export class OrderBuilderComponent {
 
   get rectangularDuctPieces(): FabricationPiece[] {
     return this.order.pieces.filter(piece => piece.fittingId === 'rectangular-duct');
+  }
+
+  get approvalPieces(): FabricationPiece[] {
+    return this.order.pieces ?? [];
   }
 
   get hasLegacyJointTypeData(): boolean {
@@ -619,11 +1207,28 @@ export class OrderBuilderComponent {
   addPiece() {
     this.clampOffsets();
 
+    const materialError = this.validateMaterialSelection();
+    if (materialError) {
+      alert(materialError);
+      return;
+    }
+
     const error = this.transitionValidationError();
     if (error) {
       alert(error);
       return;
     }
+
+    const selectedMaterial = this.selectedMaterial;
+    const selectedRate = this.selectedRate;
+    const isBoard = this.isDuctBoardSelected;
+    const pricingRate = selectedMaterial?.pricingBasis === 'cost_per_lb'
+      ? Number(selectedRate?.costPerLb || 0)
+      : selectedMaterial?.pricingBasis === 'cost_per_sq_ft'
+        ? Number(selectedRate?.costPerSqFt || 0)
+        : selectedMaterial?.pricingBasis === 'cost_per_sheet'
+          ? Number(selectedRate?.costPerSheet || 0)
+          : 0;
 
     // Build piece and only include directional values when an offset is present
     const piece: FabricationPiece = {
@@ -646,8 +1251,26 @@ export class OrderBuilderComponent {
           ? (this.verticalAlignment === 'Offset Up' ? 'Up' : 'Down')
           : undefined,
       dimensions: { ...this.dimensions },
-      gauge: this.gauge,
-      material: this.material,
+      gauge: isBoard ? null : this.gauge,
+      material: selectedMaterial?.name || this.material,
+      materialId: selectedMaterial?.id,
+      materialCode: selectedMaterial?.code,
+      materialCategory: selectedMaterial?.category,
+      materialNameSnapshot: selectedMaterial?.name || this.material,
+      materialThicknessRateId: selectedRate?.id,
+      thicknessInches: this.toOptionalNumber(selectedRate?.thicknessInches),
+      thicknessInchesSnapshot: this.toOptionalNumber(selectedRate?.thicknessInches),
+      thicknessMm: this.toOptionalNumber(selectedRate?.thicknessMm),
+      weightLbPerSqFtSnapshot: this.toOptionalNumber(selectedRate?.weightLbPerSqFt),
+      thicknessSourceSnapshot: selectedRate?.thicknessSource,
+      weightSourceSnapshot: selectedRate?.weightSource,
+      pricingBasisSnapshot: selectedMaterial?.pricingBasis,
+      costBasisSnapshot: selectedMaterial?.pricingBasis,
+      materialRateSnapshot: pricingRate,
+      wastePercentSnapshot: this.toOptionalNumber(selectedRate?.wastePercent),
+      sheetWidthInchesSnapshot: this.toOptionalNumber(selectedRate?.sheetWidthInches),
+      sheetLengthInchesSnapshot: this.toOptionalNumber(selectedRate?.sheetLengthInches),
+      insulation: undefined,
       quantity: Number(this.quantity || 1),
       inletConnection: this.inletConnection,
       outletConnection: this.outletConnection,
@@ -660,6 +1283,10 @@ export class OrderBuilderComponent {
       ? this.withRectangularTechnicalProfile(calculatedPieceBase)
       : calculatedPieceBase;
 
+    calculatedPiece.materialCostSnapshot = this.selectedRateMaterialCostSnapshot(calculatedPiece, selectedMaterial, selectedRate);
+
+    calculatedPiece.insulation = this.buildPieceInsulationSelection(calculatedPiece);
+
     this.order.pieces.push(calculatedPiece);
     this.selectedPieceId = piece.id;
     this.saveDraft();
@@ -670,7 +1297,8 @@ export class OrderBuilderComponent {
   }
 
   duplicatePiece(p: FabricationPiece) {
-    const copy = { ...p, id: crypto.randomUUID(), dimensions: { ...p.dimensions } };
+    const copy = structuredClone(p);
+    copy.id = crypto.randomUUID();
     this.order.pieces.push(copy);
     this.selectedPieceId = copy.id;
     this.saveDraft();
@@ -684,6 +1312,10 @@ export class OrderBuilderComponent {
 
   get selectedPiece() {
     return this.order.pieces.find(p => p.id === this.selectedPieceId) ?? this.order.pieces[this.order.pieces.length - 1];
+  }
+
+  trackPiece(index: number, piece: FabricationPiece): string {
+    return piece.id || `piece-${index}`;
   }
 
   formatDimensions(p: FabricationPiece) {
@@ -992,6 +1624,360 @@ export class OrderBuilderComponent {
     return this.costEngine.summarize(this.order.pieces);
   }
 
+  get pricing(): FabricationOrderPricing {
+    if (!this.order.pricing) {
+      this.hydratePricingState(false);
+    }
+    return this.order.pricing as FabricationOrderPricing;
+  }
+
+  get pricingStatusLabel(): 'Pricing confirmed' | 'Pricing incomplete' {
+    return this.pricingIsReadyForApproval ? 'Pricing confirmed' : 'Pricing incomplete';
+  }
+
+  get pricingStatusClass(): 'ok' | 'warn' {
+    return this.pricingIsReadyForApproval ? 'ok' : 'warn';
+  }
+
+  get pricingIsReadyForApproval(): boolean {
+    return this.getPricingValidationResult().complete;
+  }
+
+  getPricingValidationResult(): { complete: boolean; contentComplete: boolean; saved: boolean; missingFields: string[]; invalidFields: string[] } {
+    const pricing = this.pricing;
+    const missingFields: string[] = [];
+    const invalidFields: string[] = [];
+
+    const pieces = this.order.pieces ?? [];
+    const manualOverrideConfirmed = pricing.manualOverride?.enabled === true
+      && this.asNumber(pricing.manualOverride.finalPrice) > 0
+      && !!pricing.manualOverride.reason?.trim();
+    const breakdowns = pricing.pieceCostBreakdowns ?? [];
+    const breakdownByPiece = new Map(breakdowns.map(item => [item.pieceId, item]));
+
+    if (!manualOverrideConfirmed) {
+      for (const piece of pieces) {
+        const breakdown = breakdownByPiece.get(piece.id);
+        const hasCalculatedRate = !!breakdown
+          && Number.isFinite(Number(breakdown.rate))
+          && Number(breakdown.rate) > 0
+          && Number.isFinite(Number(breakdown.metalCost));
+        if (!hasCalculatedRate) {
+          const material = piece.materialNameSnapshot || piece.material || piece.materialId || 'material';
+          const gaugeOrThickness = piece.gauge || (piece.thicknessInches != null ? `${piece.thicknessInches} in` : 'gauge/thickness');
+          missingFields.push(`Material pricing rate for ${material} / ${gaugeOrThickness}`);
+        }
+      }
+    }
+    if (pricing.catalogSyncStatus === 'issues' && !manualOverrideConfirmed) {
+      invalidFields.push('Catalog pricing synchronization');
+    }
+    for (const [label, value] of [
+      ['Machine cost', pricing.machineCost],
+      ['Connections cost', pricing.connectionsCost],
+      ['Reinforcement cost', pricing.reinforcementCost],
+      ['Packaging cost', pricing.packagingCost]
+    ] as const) {
+      if (!Number.isFinite(Number(value)) || Number(value) < 0) invalidFields.push(label);
+    }
+    const margin = Number(pricing.profitMarginPercent);
+    if (!Number.isFinite(margin) || margin < 0 || margin >= 100) invalidFields.push('Profit margin percent');
+    if (pricing.taxable === pricing.taxExempt) invalidFields.push('Tax status');
+    if (pricing.taxable && !pricing.taxExempt && this.asNumber(pricing.taxRatePercent) <= 0) missingFields.push('Tax rate');
+    if (this.asNumber(pricing.customerFinalApprovedPrice) <= 0) missingFields.push('Final approved price');
+    if (pricing.manualOverride?.enabled) {
+      if (this.asNumber(pricing.manualOverride.finalPrice) <= 0) missingFields.push('Manual final price');
+      if (!pricing.manualOverride.reason?.trim()) missingFields.push('Override reason');
+    }
+
+    const contentComplete = missingFields.length === 0 && invalidFields.length === 0;
+    const saved = pricing.pricingConfirmed === true && !!pricing.confirmedAt;
+    return { complete: contentComplete && saved, contentComplete, saved, missingFields, invalidFields };
+  }
+
+  pricingFieldInvalid(label: string): boolean {
+    const result = this.getPricingValidationResult();
+    return result.missingFields.includes(label) || result.invalidFields.includes(label);
+  }
+
+  private hydratePricingState(forceMarginDefault: boolean): void {
+    const current = this.order.pricing;
+    const next: FabricationOrderPricing = {
+      materialCost: this.asNumber(current?.materialCost),
+      fabricationLaborCost: this.asNumber(current?.fabricationLaborCost),
+      machineCost: this.asNumber(current?.machineCost),
+      directLaborHours: this.asNumber(current?.directLaborHours),
+      baseLaborRate: this.asNumber(current?.baseLaborRate),
+      laborBurdenPercent: this.asNumber(current?.laborBurdenPercent),
+      loadedLaborRate: this.asNumber(current?.loadedLaborRate),
+      overheadCost: this.asNumber(current?.overheadCost),
+      connectionsCost: this.asNumber(current?.connectionsCost),
+      reinforcementCost: this.asNumber(current?.reinforcementCost),
+      packagingCost: this.asNumber(current?.packagingCost),
+      deliveryCost: this.asNumber(current?.deliveryCost),
+      otherCharges: this.asNumber(current?.otherCharges),
+      totalInternalCost: this.asNumber(current?.totalInternalCost),
+      profitMarginPercent: forceMarginDefault
+        ? 22.5
+        : (current?.profitMarginPercent == null ? 22.5 : this.asNumber(current.profitMarginPercent)),
+      profitAmount: this.asNumber(current?.profitAmount),
+      sellingPriceBeforeTax: this.asNumber(current?.sellingPriceBeforeTax),
+      taxable: current?.taxable ?? true,
+      taxExempt: current?.taxExempt ?? false,
+      taxRatePercent: this.asNumber(current?.taxRatePercent),
+      taxableSubtotal: this.asNumber(current?.taxableSubtotal),
+      salesTaxAmount: this.asNumber(current?.salesTaxAmount),
+      finalSellingPrice: this.asNumber(current?.finalSellingPrice),
+      customerFabricationPrice: this.asNumber(current?.customerFabricationPrice),
+      customerDeliveryOther: this.asNumber(current?.customerDeliveryOther),
+      customerSubtotal: this.asNumber(current?.customerSubtotal),
+      customerSalesTax: this.asNumber(current?.customerSalesTax),
+      customerFinalApprovedPrice: this.asNumber(current?.customerFinalApprovedPrice),
+      syncRatePolicy: current?.syncRatePolicy ?? this.defaultSyncRatePolicy(),
+      catalogSyncStatus: current?.catalogSyncStatus,
+      pricingIssues: current?.pricingIssues ?? [],
+      pieceCostBreakdowns: current?.pieceCostBreakdowns ?? [],
+      pricingConfirmed: current?.pricingConfirmed ?? false,
+      calculatedAt: current?.calculatedAt,
+      calculatedBy: current?.calculatedBy,
+      confirmedAt: current?.confirmedAt,
+      confirmedBy: current?.confirmedBy,
+      manualOverride: {
+        enabled: current?.manualOverride?.enabled ?? false,
+        finalPrice: this.asNumber(current?.manualOverride?.finalPrice),
+        reason: current?.manualOverride?.reason ?? '',
+        updatedAt: current?.manualOverride?.updatedAt,
+        updatedBy: current?.manualOverride?.updatedBy
+      }
+    };
+
+    this.order.pricing = next;
+    this.refreshPricingDerivedValues(false);
+  }
+
+  refreshPricingFromCurrentCosts(): void {
+    const existingSavedMaterialCost = this.pricing.materialCost;
+    const ratePolicy = this.pricing.syncRatePolicy ?? this.defaultSyncRatePolicy();
+    this.pricing.syncRatePolicy = ratePolicy;
+    const result = this.costCalculationService.calculate(this.order, this.pricingCatalog, ratePolicy);
+    this.order.pieces = result.updatedPieces;
+
+    const summary = result.breakdown;
+    const pricing = this.pricing;
+    pricing.metalMaterialCost = this.moneyRound(summary.metalMaterialCost);
+    pricing.insulationMaterialCost = this.moneyRound(summary.insulationMaterialCost);
+    pricing.insulationLaborCost = this.moneyRound(summary.insulationLaborCost);
+    pricing.materialCost = this.moneyRound(summary.metalMaterialCost);
+    pricing.fabricationLaborCost = this.moneyRound(summary.fabricationLaborCost);
+    pricing.machineCost = this.moneyRound(summary.machineCost);
+    pricing.directLaborHours = summary.directLaborHours;
+    pricing.baseLaborRate = summary.baseLaborRate;
+    pricing.laborBurdenPercent = summary.laborBurdenPercent;
+    pricing.loadedLaborRate = summary.loadedLaborRate;
+    pricing.overheadCost = summary.overheadCost;
+    pricing.connectionsCost = this.moneyRound(summary.connectionsCost);
+    pricing.reinforcementCost = this.moneyRound(summary.reinforcementCost);
+    pricing.packagingCost = this.moneyRound(summary.packagingCost);
+    pricing.pricingIssues = summary.issues;
+    pricing.pieceCostBreakdowns = summary.pieceBreakdowns;
+    pricing.catalogSynchronizationCompleted = true;
+    pricing.catalogSyncStatus = 'ok';
+    this.catalogSyncIssueCount = summary.issues.length;
+
+    if (isDevMode()) {
+      for (const piece of result.updatedPieces) {
+        console.debug('[SHOP MATERIAL COST PIECE]', {
+          pieceId: piece.id,
+          materialId: piece.materialId,
+          materialRateId: piece.materialThicknessRateId,
+          gauge: piece.gauge,
+          thickness: piece.thicknessInches,
+          areaSqFt: piece.developedAreaFt2 ?? piece.estimatedAreaFt2,
+          weightLb: piece.estimatedWeightLb,
+          quantity: piece.quantity,
+          pricingBasis: piece.pricingBasisSnapshot,
+          materialRateSnapshot: piece.materialRateSnapshot,
+          calculatedMaterialCost: piece.materialCostSnapshot
+        });
+      }
+      console.debug('[SHOP MATERIAL COST SYNC]', {
+        piecesCount: result.updatedPieces.length,
+        calculatedMaterialCost: summary.totalMaterialCost,
+        existingSavedMaterialCost,
+        manualOverrideEnabled: this.pricing.manualOverride?.enabled === true,
+        finalMaterialCost: pricing.materialCost
+      });
+    }
+
+    if (summary.issues.length) {
+      this.pricingSaveError = summary.issues.map(item => item.message).join(' ');
+    } else {
+      this.pricingSaveError = '';
+    }
+
+    this.refreshPricingDerivedValues();
+  }
+
+  refreshPricingDerivedValues(markPricingDirty = true): void {
+    const pricing = this.pricing;
+
+    const marginPercent = this.clamp(this.asNumber(pricing.profitMarginPercent), 0, 99.99);
+    const isTaxable = !!pricing.taxable && !pricing.taxExempt;
+    const taxRate = isTaxable ? this.clamp(this.asNumber(pricing.taxRatePercent), 0, 100) : 0;
+
+    const totalInternal = this.moneyRound(
+      this.asNumber(pricing.materialCost)
+      + this.asNumber(pricing.insulationMaterialCost)
+      + this.asNumber(pricing.insulationLaborCost)
+      + this.asNumber(pricing.fabricationLaborCost)
+      + this.asNumber(pricing.machineCost)
+      + this.asNumber(pricing.overheadCost)
+      + this.asNumber(pricing.connectionsCost)
+      + this.asNumber(pricing.reinforcementCost)
+      + this.asNumber(pricing.packagingCost)
+    );
+
+    const sellingBeforeTax = marginPercent >= 99.99
+      ? 0
+      : this.moneyRound(totalInternal / (1 - marginPercent / 100));
+    const profitAmount = this.moneyRound(sellingBeforeTax - totalInternal);
+    const deliveryOther = this.moneyRound(this.asNumber(pricing.deliveryCost) + this.asNumber(pricing.otherCharges));
+    const taxableSubtotal = this.moneyRound(sellingBeforeTax + deliveryOther);
+    const salesTax = isTaxable
+      ? this.moneyRound(taxableSubtotal * (taxRate / 100))
+      : 0;
+    const finalSelling = this.moneyRound(taxableSubtotal + salesTax);
+
+    pricing.profitMarginPercent = marginPercent;
+    pricing.taxRatePercent = taxRate;
+    pricing.taxable = isTaxable;
+    pricing.taxExempt = !isTaxable;
+
+    pricing.totalInternalCost = totalInternal;
+    pricing.sellingPriceBeforeTax = sellingBeforeTax;
+    pricing.profitAmount = profitAmount;
+    pricing.taxableSubtotal = taxableSubtotal;
+    pricing.salesTaxAmount = salesTax;
+    pricing.finalSellingPrice = finalSelling;
+
+    pricing.customerFabricationPrice = sellingBeforeTax;
+    pricing.customerDeliveryOther = deliveryOther;
+    pricing.customerSubtotal = taxableSubtotal;
+    pricing.customerSalesTax = salesTax;
+
+    const overrideEnabled = !!pricing.manualOverride?.enabled;
+    const overridePrice = this.asNumber(pricing.manualOverride?.finalPrice);
+    pricing.customerFinalApprovedPrice = overrideEnabled && overridePrice > 0
+      ? this.moneyRound(overridePrice)
+      : finalSelling;
+
+    if (markPricingDirty) {
+      pricing.pricingConfirmed = false;
+      pricing.confirmedAt = undefined;
+      pricing.confirmedBy = undefined;
+    }
+    this.order.manufacturingCost = totalInternal;
+    this.order.finalFabricationPrice = pricing.customerFinalApprovedPrice;
+  }
+
+  onTaxModeChange(mode: 'taxable' | 'exempt'): void {
+    const pricing = this.pricing;
+    pricing.taxable = mode === 'taxable';
+    pricing.taxExempt = mode === 'exempt';
+    if (pricing.taxExempt) {
+      pricing.taxRatePercent = 0;
+    }
+    this.refreshPricingDerivedValues();
+  }
+
+  onManualOverrideToggle(enabled: boolean): void {
+    const pricing = this.pricing;
+    pricing.manualOverride = pricing.manualOverride ?? {
+      enabled: false,
+      finalPrice: 0,
+      reason: ''
+    };
+    pricing.manualOverride.enabled = enabled;
+    pricing.manualOverride.updatedAt = new Date().toISOString();
+    pricing.manualOverride.updatedBy = this.pricingActor();
+    this.refreshPricingDerivedValues();
+  }
+
+  async savePricing(): Promise<void> {
+    this.pricingSaveError = '';
+    this.refreshPricingDerivedValues();
+
+    const validation = this.getPricingValidationResult();
+    if (!validation.contentComplete) {
+      this.pricingSaveError = this.pricingValidationMessage(validation);
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const actor = this.pricingActor();
+    const pricing = this.pricing;
+    if (isDevMode()) {
+      console.debug('[SHOP MATERIAL COST SAVE]', {
+        materialCost: pricing.materialCost,
+        catalogSyncStatus: pricing.catalogSyncStatus,
+        pieceBreakdowns: pricing.pieceCostBreakdowns?.map(item => ({
+          pieceId: item.pieceId,
+          pricingBasis: item.pricingBasis,
+          rate: item.rate,
+          metalCost: item.metalCost
+        })) ?? [],
+        manualOverrideEnabled: pricing.manualOverride?.enabled === true
+      });
+    }
+    pricing.calculatedAt = now;
+    pricing.calculatedBy = actor;
+    pricing.confirmedAt = now;
+    pricing.confirmedBy = actor;
+    pricing.pricingConfirmed = true;
+
+    const saved = await this.saveDraft();
+    if (!saved) {
+      pricing.pricingConfirmed = false;
+      pricing.confirmedAt = undefined;
+      pricing.confirmedBy = undefined;
+      this.pricingSaveError = this.saveError;
+      return;
+    }
+
+    this.snackBar.open('Pricing saved and confirmed.', 'Close', { duration: 4000 });
+    this.setWorkspaceTab('pricing');
+  }
+
+  private pricingValidationMessage(validation = this.getPricingValidationResult()): string {
+    const issues = [...validation.missingFields, ...validation.invalidFields];
+    return issues.length ? `Complete pricing: ${issues.join(', ')}.` : 'Save pricing before generating the approval PDF.';
+  }
+
+  private pricingActor(): string {
+    return (this.order.updatedBy || this.order.createdBy || this.order.requestedBy || 'shop-user').trim();
+  }
+
+  private moneyRound(value: number): number {
+    return Math.round(value * 100) / 100;
+  }
+
+  private asNumber(value: unknown): number {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  private clamp(value: number, min: number, max: number): number {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  private defaultSyncRatePolicy(): SyncRatePolicy {
+    const status = this.order.status;
+    if (status === 'Approved' || status === 'Pending Approval' || status === 'In Production' || status === 'Completed') {
+      return 'use_saved_order_rates';
+    }
+    return 'refresh_with_current_catalog_rates';
+  }
+
   formatMoney(value: number | undefined): string {
     const amount = Number(value || 0);
     return amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -1048,7 +2034,7 @@ export class OrderBuilderComponent {
   private pieceToTxtLine(piece: FabricationPiece, index: number): string {
     const dims = piece.dimensions;
     const qty = `qty ${piece.quantity}`;
-    const gauge = `${piece.gauge}ga`;
+    const gauge = piece.gauge ? `${piece.gauge}ga` : 'N/A';
     const conn = `${piece.inletConnection}/${piece.outletConnection}`;
 
     if (piece.builderKind === 'transition') {
@@ -1142,6 +2128,21 @@ export class OrderBuilderComponent {
     const fitting = this.library.fittings.find(item => item.id === fittingId);
     if (!fitting) return null;
 
+    const defaultMaterialId = this.pricingCatalog.defaults.defaultMaterialId || 'galvanized_steel';
+    const material = this.activeMaterials.find(item => item.id === defaultMaterialId)
+      || this.activeMaterials.find(item => item.id === 'galvanized_steel')
+      || this.activeMaterials[0];
+    const materialRate = material
+      ? this.activeMaterialRates.find(rate => rate.materialId === material.id && this.sameGaugeLabel(rate.gaugeLabel, gauge))
+      : undefined;
+    const materialRateValue = material?.pricingBasis === 'cost_per_lb'
+      ? Number(materialRate?.costPerLb || 0)
+      : material?.pricingBasis === 'cost_per_sq_ft'
+        ? Number(materialRate?.costPerSqFt || 0)
+        : material?.pricingBasis === 'cost_per_sheet'
+          ? Number(materialRate?.costPerSheet || 0)
+          : 0;
+
     const piece: FabricationPiece = {
       id: crypto.randomUUID(),
       fittingId: fitting.id,
@@ -1155,16 +2156,35 @@ export class OrderBuilderComponent {
       verticalDirection: fitting.builderKind === 'transition' ? 'Up' : undefined,
       dimensions,
       gauge,
-      material: 'Galvanized',
+      material: material?.name || 'Galvanized Steel',
+      materialId: material?.id,
+      materialCode: material?.code,
+      materialCategory: material?.category,
+      materialNameSnapshot: material?.name || 'Galvanized Steel',
+      materialThicknessRateId: materialRate?.id,
+      thicknessInches: this.toOptionalNumber(materialRate?.thicknessInches),
+      thicknessInchesSnapshot: this.toOptionalNumber(materialRate?.thicknessInches),
+      thicknessMm: this.toOptionalNumber(materialRate?.thicknessMm),
+      weightLbPerSqFtSnapshot: this.toOptionalNumber(materialRate?.weightLbPerSqFt),
+      thicknessSourceSnapshot: materialRate?.thicknessSource,
+      weightSourceSnapshot: materialRate?.weightSource,
+      pricingBasisSnapshot: material?.pricingBasis,
+      costBasisSnapshot: material?.pricingBasis,
+      materialRateSnapshot: materialRateValue,
+      wastePercentSnapshot: this.toOptionalNumber(materialRate?.wastePercent),
+      sheetWidthInchesSnapshot: this.toOptionalNumber(materialRate?.sheetWidthInches),
+      sheetLengthInchesSnapshot: this.toOptionalNumber(materialRate?.sheetLengthInches),
       quantity,
       inletConnection: connection,
       outletConnection: connection,
       connectionNote: 'Imported from TXT',
       notes: sourceLine,
-      constructionType: this.constructionType ?? 'Single Wall'
+      constructionType: this.constructionType ?? 'Single Wall',
+      insulation: undefined
     };
 
     const calculated = this.weightCalc.applyCalculation(piece);
+    calculated.materialCostSnapshot = this.selectedRateMaterialCostSnapshot(calculated, material, materialRate);
     return fitting.id === 'rectangular-duct'
       ? this.withRectangularTechnicalProfile(calculated)
       : calculated;
@@ -1183,14 +2203,14 @@ export class OrderBuilderComponent {
   }
 
   private parseGauge(line: string): string {
-    const explicit = line.match(/\b(?:gauge|ga|g)\s*[:=]?\s*(16|18|20|22|24|26)\b/i);
+    const explicit = line.match(/\b(?:gauge|ga|g)\s*[:=]?\s*(10|12|14|16|18|20|22|24|26|28|30)\b/i);
     if (explicit) return explicit[1];
 
-    const suffix = line.match(/\b(16|18|20|22|24|26)\s*(?:ga|gauge|g)\b/i);
+    const suffix = line.match(/\b(10|12|14|16|18|20|22|24|26|28|30)\s*(?:ga|gauge|g)\b/i);
     if (suffix) return suffix[1];
 
-    const loose = line.match(/\b(16|18|20|22|24|26)\b/);
-    return loose?.[1] ?? this.gauge;
+    const loose = line.match(/\b(10|12|14|16|18|20|22|24|26|28|30)\b/);
+    return loose?.[1] ?? this.gauge ?? '26';
   }
 
   private parseQuantity(line: string): number {
@@ -1226,16 +2246,23 @@ export class OrderBuilderComponent {
   }
 
 
-  async saveDraft() {
+  async saveDraft(): Promise<boolean> {
     this.isSaving = true;
     this.saveError = '';
     this.recalculateTotalsOnOrder();
     try {
       await this.orderStore.saveDraft(this.order);
-      this.saveMessage = `Draft saved: ${this.order.orderNumber}`;
+      return true;
     } catch (error) {
-      console.error('[SHOP] Save draft failed', error);
-      this.saveError = 'Could not save draft. Check Firestore permissions or connection.';
+      const firebaseError = this.getFirebaseError(error);
+      console.error('[SHOP] Save draft failed', {
+        code: firebaseError?.code,
+        message: firebaseError?.message,
+        name: firebaseError?.name,
+        error
+      });
+      this.saveError = this.messageForSaveError(error);
+      return false;
     } finally {
       this.isSaving = false;
     }
@@ -1285,23 +2312,105 @@ export class OrderBuilderComponent {
     this.order.totalPieces = this.order.pieces.reduce((sum, p) => sum + Number(p.quantity || 1), 0);
   }
 
-  printApproval() {
-    document.body.classList.add('shop-print-mode');
+  private messageForSaveError(error: unknown): string {
+    const code = this.normalizeErrorCode(this.getFirebaseError(error)?.code);
+    if (code === 'permission-denied') {
+      return 'You do not have permission to save this fabrication order.';
+    }
+    if (code === 'unauthenticated') {
+      return 'Your session is not authenticated. Sign in again.';
+    }
+    if (code === 'unavailable') {
+      return 'Firestore is temporarily unavailable. Try again.';
+    }
+    if (code === 'invalid-argument') {
+      return 'The fabrication order contains invalid data and could not be saved.';
+    }
+    return 'Could not save the fabrication order.';
+  }
 
-    const cleanup = () => document.body.classList.remove('shop-print-mode');
-    window.addEventListener('afterprint', cleanup, { once: true });
+  private getFirebaseError(error: unknown): { code?: string; message?: string; name?: string } | null {
+    if (!error || typeof error !== 'object') {
+      return null;
+    }
+    const candidate = error as { code?: unknown; message?: unknown; name?: unknown };
+    const code = typeof candidate.code === 'string' ? candidate.code : undefined;
+    const message = typeof candidate.message === 'string' ? candidate.message : undefined;
+    const name = typeof candidate.name === 'string' ? candidate.name : undefined;
+    if (!code && !message && !name) {
+      return null;
+    }
+    return { code, message, name };
+  }
 
-    setTimeout(() => {
-      window.print();
+  private normalizeErrorCode(code: unknown): string {
+    if (typeof code !== 'string') {
+      return '';
+    }
+    const trimmed = code.trim();
+    if (!trimmed) {
+      return '';
+    }
+    const slashIndex = trimmed.lastIndexOf('/');
+    return slashIndex >= 0 ? trimmed.slice(slashIndex + 1) : trimmed;
+  }
 
-      // Some browsers do not fire afterprint when the dialog is cancelled.
-      setTimeout(cleanup, 1500);
-    }, 80);
+  async printApproval() {
+    if (!this.isBrowser) {
+      return;
+    }
+
+    if (!(this.order.pieces ?? []).length) {
+      return;
+    }
+
+    this.refreshPricingDerivedValues(false);
+    const validation = this.getPricingValidationResult();
+    if (!validation.complete) {
+      this.setWorkspaceTab('pricing');
+      this.pricingSaveError = validation.contentComplete && !validation.saved
+        ? 'Save pricing before generating the approval PDF.'
+        : this.pricingValidationMessage(validation);
+      this.snackBar.open(this.pricingSaveError, 'Close', { duration: 6000 });
+      setTimeout(() => {
+        document.getElementById('order-pricing-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelector<HTMLElement>('#order-pricing-panel .pricing-field-invalid input, #order-pricing-panel .pricing-field-invalid textarea')?.focus();
+      });
+      return;
+    }
+
+    await this.saveDraft();
+    if (this.saveError) {
+      return;
+    }
+
+    const orderId = this.order.id;
+    const url = this.router.serializeUrl(
+      this.router.createUrlTree(['/dashboard/shop/orders', orderId, 'approval-print'])
+    );
+    window.open(url, '_blank', 'noopener,noreferrer');
+
+    if (isDevMode()) {
+      console.table(
+        this.order.pieces.map((piece, index) => ({
+          index,
+          id: piece.id,
+          width: piece.dimensions?.['width'] ?? piece.dimensions?.['widthA'] ?? 0,
+          height: piece.dimensions?.['height'] ?? piece.dimensions?.['heightA'] ?? 0,
+          length: piece.dimensions?.['length'] ?? 0
+        }))
+      );
+
+      if (this.order.pieces.length > 1) {
+        console.log('[SHOP PRINT] same reference:', this.order.pieces[0] === this.order.pieces[1]);
+      }
+    }
   }
 
   clearOrder() {
     if (!confirm('Clear current order? Unsaved changes will be lost.')) return;
     this.order = this.orderStore.newOrder();
+    this.hydratePricingState(true);
     this.selectedPieceId = '';
     this.saveMessage = '';
     this.saveError = '';

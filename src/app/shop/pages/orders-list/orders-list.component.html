@@ -6,69 +6,68 @@
                 <p class="muted">Create, manage, and open fabrication orders.</p>
             </div>
             <div class="header-actions">
-                <button class="btn btn-primary" type="button" (click)="openNewOrder()">+ New Order</button>
+                <button matButton="filled" type="button" (click)="openNewOrder()">New Order</button>
             </div>
         </div>
     </section>
 
-    <section class="page orders-create" *ngIf="showNewOrderPanel">
+    <section class="page orders-create new-order-panel" *ngIf="showNewOrderPanel">
         <div class="orders-create__header">
             <h2>New Fabrication Order</h2>
-            <button class="btn btn-secondary" type="button" (click)="cancelNewOrder()">Close</button>
+            <button matButton="outlined" type="button" (click)="cancelNewOrder()">Close</button>
         </div>
 
-        <div class="form-grid">
-            <label class="form-field">
-        <span>Order Source</span>
-        <select [(ngModel)]="selectedSource" (ngModelChange)="onSourceChange()">
-          <option *ngFor="let source of sourceOptions" [value]="source.id">
-            {{ source.label }}
-          </option>
-        </select>
+        <div class="new-order-grid">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="new-order-field">
+                <mat-label>Order Source</mat-label>
+                <mat-select [(ngModel)]="selectedSource" (ngModelChange)="onSourceChange()" tabindex="1">
+                    <mat-option *ngFor="let source of sourceOptions" [value]="source.id">{{ source.label }}</mat-option>
+                </mat-select>
+            </mat-form-field>
 
-        <div class="source-linked-field" *ngIf="selectedSource === 'project'">
-          <span>Project</span>
-          <select [(ngModel)]="selectedProjectId" (ngModelChange)="onProjectChange()">
-            <option value="">Select project</option>
-            <option *ngFor="let project of projectOptions" [value]="project.id">
-              {{ project.projectName }}
-            </option>
-          </select>
-        </div>
+            <div class="new-order-field">
+                <div class="autocomplete-shell" (keydown)="onCustomerKeydown($event)">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Customer</mat-label><input matInput [(ngModel)]="customerInput" (ngModelChange)="onCustomerInputChange($event)" (focus)="onCustomerFocus()" placeholder="Search customer" role="combobox" aria-autocomplete="list" [attr.aria-expanded]="isCustomerDropdownOpen" [attr.aria-controls]="'customer-autocomplete-list'"
+                        tabindex="2">
+                    </mat-form-field>
 
-        <div class="source-linked-field" *ngIf="selectedSource === 'estimate'">
-          <span>Estimate / Bid</span>
-          <select [(ngModel)]="selectedEstimateBidId">
-            <option value="">Select estimate or bid</option>
-            <option *ngFor="let option of estimateBidOptions" [value]="option.id">
-              {{ option.label }}
-            </option>
-          </select>
-        </div>
-      </label>
+                    <div class="autocomplete-menu" id="customer-autocomplete-list" *ngIf="isCustomerDropdownOpen">
+                        <div class="autocomplete-message" *ngIf="isAutocompleteLoading">Loading...</div>
+                        <div class="autocomplete-message error" *ngIf="customersError">{{ customersError }}</div>
+                        <div class="autocomplete-message error" *ngIf="selectedSource === 'estimate' && estimatesError">{{ estimatesError }}</div>
+                        <div class="autocomplete-message error" *ngIf="selectedSource === 'project' && projectsError">{{ projectsError }}</div>
+                        <button type="button" class="autocomplete-option" *ngFor="let option of visibleCustomerOptions; let idx = index" [class.active]="idx === customerActiveIndex" (click)="selectCustomer(option)">
+                {{ option.label }}
+              </button>
+                        <div class="autocomplete-message" *ngIf="showNoCustomersFound">No customers found</div>
+                    </div>
+                </div>
+            </div>
 
-            <label class="form-field">
-        <span>Project / Job Name</span>
-        <input [(ngModel)]="projectName" placeholder="Project or job name">
-      </label>
+            <div class="new-order-field">
+                <div class="autocomplete-shell" (keydown)="onProjectKeydown($event)">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Project / Job Name</mat-label><input matInput [(ngModel)]="projectInput" (ngModelChange)="onProjectInputChange($event)" (focus)="onProjectFocus()" [disabled]="isProjectDisabled" [placeholder]="projectPlaceholder" role="combobox" aria-autocomplete="list" [attr.aria-expanded]="isProjectDropdownOpen"
+                        [attr.aria-controls]="'project-autocomplete-list'" tabindex="3">
+                    </mat-form-field>
 
-            <label class="form-field">
-        <span>Customer</span>
-        <input [(ngModel)]="customerName" placeholder="Customer name">
-      </label>
+                    <div class="autocomplete-menu" id="project-autocomplete-list" *ngIf="isProjectDropdownOpen">
+                        <div class="autocomplete-message" *ngIf="isAutocompleteLoading">Loading...</div>
+                        <div class="autocomplete-message error" *ngIf="selectedSource === 'estimate' && estimatesError">{{ estimatesError }}</div>
+                        <div class="autocomplete-message error" *ngIf="selectedSource === 'project' && projectsError">{{ projectsError }}</div>
+                        <button type="button" class="autocomplete-option" *ngFor="let option of visibleProjectOptions; let idx = index" [class.active]="idx === projectActiveIndex" (click)="selectProject(option)">
+                {{ option.label }}
+              </button>
+                        <div class="autocomplete-message" *ngIf="showNoProjectsFound">{{ noProjectsMessage }}</div>
+                    </div>
+                </div>
+            </div>
 
-            <label class="form-field">
-        <span>Requested By</span>
-        <input [(ngModel)]="requestedBy" placeholder="Requested by">
-      </label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="new-order-field"><mat-label>Requested By</mat-label><input matInput [(ngModel)]="requestedBy" tabindex="4"></mat-form-field>
 
-            <label class="form-field">
-        <span>Date Required</span>
-        <input type="date" [(ngModel)]="dateRequired">
-      </label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="new-order-field"><mat-label>Date Required</mat-label><input matInput type="date" [(ngModel)]="dateRequired" tabindex="5"></mat-form-field>
 
-            <div class="form-grid__actions">
-                <button class="btn btn-primary" type="button" (click)="createOrder()" [disabled]="isCreating">
+            <div class="new-order-actions">
+                <button matButton="filled" type="button" (click)="createOrder()" [disabled]="!canCreateOrder" tabindex="6">
           {{ isCreating ? 'Creating…' : 'Create Order' }}
         </button>
             </div>
@@ -79,81 +78,67 @@
         </div>
     </section>
 
-    <section class="page filters-card">
-        <div class="filters-grid">
-            <label>
-        <span>Status</span>
-        <select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
-          <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
-        </select>
-      </label>
+    <section class="page orders-list-panel">
+        <div class="filters-card">
+            <div class="filters-grid">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Status</mat-label><mat-select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()"><mat-option *ngFor="let status of statuses" [value]="status">{{ status }}</mat-option></mat-select></mat-form-field>
 
-            <label>
-        <span>Source</span>
-        <select [(ngModel)]="selectedSourceFilter" (ngModelChange)="applyFilters()">
-          <option value="All">All</option>
-          <option value="project">From Project</option>
-          <option value="fabricationOnly">Fabrication Only</option>
-          <option value="estimate">From Estimate / Bid</option>
-        </select>
-      </label>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Source</mat-label><mat-select [(ngModel)]="selectedSourceFilter" (ngModelChange)="applyFilters()"><mat-option value="All">All</mat-option><mat-option value="project">From Project</mat-option><mat-option value="fabricationOnly">Fabrication Only</mat-option><mat-option value="estimate">From Estimate / Bid</mat-option></mat-select></mat-form-field>
 
-            <label>
-        <span>Search</span>
-        <input [(ngModel)]="query" (ngModelChange)="applyFilters()" placeholder="Order, project, customer, requested by...">
-      </label>
-        </div>
-    </section>
-
-    <div *ngIf="localModeWarning" class="local-mode-banner">{{ localModeWarning }}</div>
-    <div *ngIf="isLoading" class="page state-box">Loading fabrication orders...</div>
-    <div *ngIf="error" class="error-box">{{ error }}</div>
-
-    <section class="page table-card" *ngIf="!isLoading && !error">
-        <div class="table-wrap" *ngIf="filteredOrders.length; else emptyState">
-            <div class="list-scroll">
-                <table class="wt-table">
-                    <thead>
-                        <tr>
-                            <th>Order #</th>
-                            <th>Source</th>
-                            <th>Project / Job</th>
-                            <th>Customer</th>
-                            <th>Requested By</th>
-                            <th>Date Required</th>
-                            <th>Status</th>
-                            <th>Pieces</th>
-                            <th>Weight</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let order of filteredOrders">
-                            <td><b>{{ order.orderNumber }}</b></td>
-                            <td>{{ sourceLabel(order) }}</td>
-                            <td>{{ order.projectName || '—' }}</td>
-                            <td>{{ order.customerName || '—' }}</td>
-                            <td>{{ order.requestedBy || '—' }}</td>
-                            <td>{{ formatDate(order.dateRequired) }}</td>
-                            <td><span class="status-pill" [class]="statusClass(order.status)">{{ order.status }}</span></td>
-                            <td>{{ order.totalPieces || order.pieces.length }}</td>
-                            <td>{{ order.totalWeightLb || 0 }} lb</td>
-                            <td class="actions-cell">
-                                <button class="btn btn-secondary" type="button" (click)="openBuilder(order)">Open</button>
-                                <button class="btn btn-secondary" type="button" (click)="editOrder(order)">Edit</button>
-                                <button class="btn btn-secondary" type="button" (click)="archiveOrder(order)">Archive</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Search</mat-label><input matInput [(ngModel)]="query" (ngModelChange)="applyFilters()" placeholder="Order, project, customer, requested by..."></mat-form-field>
             </div>
         </div>
 
-        <ng-template #emptyState>
-            <div class="empty">
-                <p>No fabrication orders yet.</p>
-                <button class="btn btn-primary" type="button" (click)="openNewOrder()">New Order</button>
+        <div *ngIf="localModeWarning" class="local-mode-banner">{{ localModeWarning }}</div>
+        <div *ngIf="isLoading" class="state-box">Loading fabrication orders...</div>
+        <div *ngIf="error" class="error-box">{{ error }}</div>
+
+        <section class="table-card" *ngIf="!isLoading && !error">
+            <div class="table-wrap" *ngIf="filteredOrders.length; else emptyState">
+                <div class="list-scroll">
+                    <table class="wt-table">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Source</th>
+                                <th>Project / Job</th>
+                                <th>Customer</th>
+                                <th>Requested By</th>
+                                <th>Date Required</th>
+                                <th>Status</th>
+                                <th>Pieces</th>
+                                <th>Weight</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let order of filteredOrders">
+                                <td><b>{{ order.orderNumber }}</b></td>
+                                <td>{{ sourceLabel(order) }}</td>
+                                <td>{{ order.projectName || '—' }}</td>
+                                <td>{{ order.customerName || '—' }}</td>
+                                <td>{{ order.requestedBy || '—' }}</td>
+                                <td>{{ formatDate(order.dateRequired) }}</td>
+                                <td><mat-chip [class]="statusClass(order.status)">{{ order.status }}</mat-chip></td>
+                                <td>{{ order.totalPieces || order.pieces.length }}</td>
+                                <td>{{ order.totalWeightLb || 0 }} lb</td>
+                                <td class="actions-cell">
+                                    <button matButton="filled" type="button" (click)="openBuilder(order)">Open</button>
+                                    <button matButton="outlined" type="button" (click)="editOrder(order)">Edit</button>
+                                    <button matButton="outlined" type="button" (click)="archiveOrder(order)">Archive</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </ng-template>
+
+            <ng-template #emptyState>
+                <div class="empty">
+                    <p>No fabrication orders yet.</p>
+                    <button matButton="filled" type="button" (click)="openNewOrder()">New Order</button>
+                </div>
+            </ng-template>
+        </section>
     </section>
 </div>

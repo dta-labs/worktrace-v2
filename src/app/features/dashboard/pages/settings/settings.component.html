@@ -1,361 +1,347 @@
 <div class="settings-page" (click)="closeMenus()">
-  <header>
-    <h1>Settings</h1>
-    <p>
-      Manage workspace preferences, permissions, bid defaults, and human resources configuration.
-    </p>
-  </header>
+    <header>
+        <h1>Settings</h1>
+        <p>
+            Manage workspace preferences, permissions, bid defaults, and human resources configuration.
+        </p>
+    </header>
 
-  <mat-tab-group class="settings-tabs" [mat-stretch-tabs]="false" aria-label="Settings sub navigation">
+    <mat-tab-group class="settings-tabs" [mat-stretch-tabs]="false" aria-label="Settings sub navigation">
 
-    <mat-tab label="General">
-      <ng-template matTabContent>
-        <div class="settings-grid-layout">
-          <mat-card appearance="outlined" class="header">
-            <mat-card-header>
-              <mat-card-title>Workspace configuration</mat-card-title>
-              <mat-chip-set>
-                <mat-chip color="primary">Foundation ready</mat-chip>
-              </mat-chip-set>
-            </mat-card-header>
-            <mat-card-content>
-              <h2>General settings</h2>
-              <p>
-                This area will centralize global preferences for language, timezone, date formats,
-                currency, and default landing pages.
-              </p>
-            </mat-card-content>
-          </mat-card>
-          <div class="two-columns">
-            <mat-card appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>What will live here</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <mat-list>
-                  <mat-list-item>Default language</mat-list-item>
-                  <mat-list-item>Timezone</mat-list-item>
-                  <mat-list-item>Date format</mat-list-item>
-                  <mat-list-item>Currency</mat-list-item>
-                  <mat-list-item>Default landing page</mat-list-item>
-                </mat-list>
-              </mat-card-content>
-            </mat-card>
-            <mat-card appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>Implementation note</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <p>
-                  We are only preparing the visual structure right now. No global settings logic has been connected yet.
-                </p>
-              </mat-card-content>
-            </mat-card>
-          </div>
-        </div>
-      </ng-template>
-    </mat-tab>
-
-    <mat-tab label="Appearance">
-      <ng-template matTabContent>
-        <div class="settings-grid-layout">
-          <mat-card appearance="outlined" class="header">
-            <mat-card-header>
-              <mat-card-title>Visual system</mat-card-title>
-              <mat-chip-set>
-                <mat-chip color="accent">Draft zone</mat-chip>
-              </mat-chip-set>
-            </mat-card-header>
-            <mat-card-content>
-              <h2>Appearance preferences</h2>
-              <p>
-                Define the visual environment users will choose from later. This stage prepares the structure without
-                saving runtime preferences yet.
-              </p>
-            </mat-card-content>
-          </mat-card>
-          <div class="two-columns">
-            <mat-card appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>Dark modes</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <p>
-                  Two darker environments for technical and late-hour workflows.
-                </p>
-                <div class="two-columns">
-                  @for (option of darkThemeOptions; track option) {
-                  <mat-card appearance="outlined" [class.active]="selectedTheme === option.id"
-                    (click)="selectedTheme = option.id" class="option-card">
-                    <mat-card-content>
-                      <span class="theme-preview theme-preview--{{ option.id }}"></span>
-                      <span class="option-card__title">{{ option.label }}</span>
-                      <span>{{ option.description }}</span>
-                    </mat-card-content>
-                  </mat-card>
-                  }
+        <mat-tab label="General">
+            <ng-template matTabContent>
+                <div class="settings-grid-layout">
+                    <mat-card appearance="outlined" class="header">
+                        <mat-card-header>
+                            <mat-card-title>Workspace configuration</mat-card-title>
+                            <mat-chip-set>
+                                <mat-chip color="primary">Foundation ready</mat-chip>
+                            </mat-chip-set>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <h2>General settings</h2>
+                            <p>
+                                This area will centralize global preferences for language, timezone, date formats, currency, and default landing pages.
+                            </p>
+                        </mat-card-content>
+                    </mat-card>
+                    <div class="two-columns">
+                        <mat-card appearance="outlined">
+                            <mat-card-header>
+                                <mat-card-title>What will live here</mat-card-title>
+                            </mat-card-header>
+                            <mat-card-content>
+                                <mat-list>
+                                    <mat-list-item>Default language</mat-list-item>
+                                    <mat-list-item>Timezone</mat-list-item>
+                                    <mat-list-item>Date format</mat-list-item>
+                                    <mat-list-item>Currency</mat-list-item>
+                                    <mat-list-item>Default landing page</mat-list-item>
+                                </mat-list>
+                            </mat-card-content>
+                        </mat-card>
+                        <mat-card appearance="outlined">
+                            <mat-card-header>
+                                <mat-card-title>Implementation note</mat-card-title>
+                            </mat-card-header>
+                            <mat-card-content>
+                                <p>
+                                    We are only preparing the visual structure right now. No global settings logic has been connected yet.
+                                </p>
+                            </mat-card-content>
+                        </mat-card>
+                    </div>
                 </div>
-              </mat-card-content>
-            </mat-card>
-            <mat-card appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>Light modes</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <p>
-                  Two brighter interfaces for office, estimating, and everyday use.
-                </p>
-                <div class="two-columns">
-                  @for (option of lightThemeOptions; track option) {
-                  <mat-card appearance="outlined" [class.active]="selectedTheme === option.id"
-                    (click)="selectedTheme = option.id" class="option-card">
-                    <mat-card-content>
-                      <span class="theme-preview theme-preview--{{ option.id }}"></span>
-                      <span class="option-card__title">{{ option.label }}</span>
-                      <span>{{ option.description }}</span>
-                    </mat-card-content>
-                  </mat-card>
-                  }
-                </div>
-              </mat-card-content>
-            </mat-card>
-            <mat-card appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>Interface density</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <p>
-                  Control how compact the interface should feel across
-                  tables and forms.
-                </p>
-                <div class="three-columns">
-                  @for (option of densityOptions; track option) {
-                  <mat-card appearance="outlined" [class.active]="selectedDensity === option.id"
-                    (click)="selectedDensity = option.id" class="option-card">
-                    <mat-card-content>
-                      <span class="density-lines density-lines--{{ option.id }}">
+            </ng-template>
+        </mat-tab>
+
+        <mat-tab label="Appearance">
+            <ng-template matTabContent>
+                <div class="settings-grid-layout">
+                    <mat-card appearance="outlined" class="header">
+                        <mat-card-header>
+                            <mat-card-title>Visual system</mat-card-title>
+                            <mat-chip-set>
+                                <mat-chip color="accent">Draft zone</mat-chip>
+                            </mat-chip-set>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <h2>Appearance preferences</h2>
+                            <p>
+                                Define the visual environment users will choose from later. This stage prepares the structure without saving runtime preferences yet.
+                            </p>
+                        </mat-card-content>
+                    </mat-card>
+                    <div class="two-columns">
+                        <mat-card appearance="outlined">
+                            <mat-card-header>
+                                <mat-card-title>Dark modes</mat-card-title>
+                            </mat-card-header>
+                            <mat-card-content>
+                                <p>
+                                    Two darker environments for technical and late-hour workflows.
+                                </p>
+                                <div class="two-columns">
+                                    @for (option of darkThemeOptions; track option) {
+                                    <mat-card appearance="outlined" [class.active]="selectedTheme === option.id" (click)="selectedTheme = option.id" class="option-card">
+                                        <mat-card-content>
+                                            <span class="theme-preview theme-preview--{{ option.id }}"></span>
+                                            <span class="option-card__title">{{ option.label }}</span>
+                                            <span>{{ option.description }}</span>
+                                        </mat-card-content>
+                                    </mat-card>
+                                    }
+                                </div>
+                            </mat-card-content>
+                        </mat-card>
+                        <mat-card appearance="outlined">
+                            <mat-card-header>
+                                <mat-card-title>Light modes</mat-card-title>
+                            </mat-card-header>
+                            <mat-card-content>
+                                <p>
+                                    Two brighter interfaces for office, estimating, and everyday use.
+                                </p>
+                                <div class="two-columns">
+                                    @for (option of lightThemeOptions; track option) {
+                                    <mat-card appearance="outlined" [class.active]="selectedTheme === option.id" (click)="selectedTheme = option.id" class="option-card">
+                                        <mat-card-content>
+                                            <span class="theme-preview theme-preview--{{ option.id }}"></span>
+                                            <span class="option-card__title">{{ option.label }}</span>
+                                            <span>{{ option.description }}</span>
+                                        </mat-card-content>
+                                    </mat-card>
+                                    }
+                                </div>
+                            </mat-card-content>
+                        </mat-card>
+                        <mat-card appearance="outlined">
+                            <mat-card-header>
+                                <mat-card-title>Interface density</mat-card-title>
+                            </mat-card-header>
+                            <mat-card-content>
+                                <p>
+                                    Control how compact the interface should feel across tables and forms.
+                                </p>
+                                <div class="three-columns">
+                                    @for (option of densityOptions; track option) {
+                                    <mat-card appearance="outlined" [class.active]="selectedDensity === option.id" (click)="selectedDensity = option.id" class="option-card">
+                                        <mat-card-content>
+                                            <span class="density-lines density-lines--{{ option.id }}">
                         <span></span><span></span><span></span>
-                      </span>
-                      <span class="option-card__title">{{ option.label }}</span>
-                      <span>{{ option.description }}</span>
-                    </mat-card-content>
-                  </mat-card>
-                  }
+                                            </span>
+                                            <span class="option-card__title">{{ option.label }}</span>
+                                            <span>{{ option.description }}</span>
+                                        </mat-card-content>
+                                    </mat-card>
+                                    }
+                                </div>
+                            </mat-card-content>
+                        </mat-card>
+                        <mat-card appearance="outlined">
+                            <mat-card-header>
+                                <mat-card-title>Preview summary</mat-card-title>
+                            </mat-card-header>
+                            <mat-card-content>
+                                <p>
+                                    A quick read of the currently selected combination.
+                                </p>
+                                <div class="appearance-summary appearance-summary--{{ selectedTheme }}">
+                                    <div class="appearance-summary__surface">
+                                        <div class="appearance-summary__bar"></div>
+                                        <div class="appearance-summary__panel appearance-summary__panel--primary"></div>
+                                        <div class="appearance-summary__panel appearance-summary__panel--secondary"></div>
+                                    </div>
+                                    <div class="appearance-summary__meta">
+                                        Selected theme
+                                        <p class="appearance-summary__value">
+                                            {{ selectedTheme | titlecase }}
+                                        </p>
+                                        Density
+                                        <p class="appearance-summary__value">
+                                            {{ selectedDensity | titlecase }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </mat-card-content>
+                        </mat-card>
+                    </div>
+                    <mat-card appearance="outlined" class="footer">
+                        <mat-card-content>
+                            <button matButton="outlined" (click)="resetAppearanceDraft()">Reset Draft</button>
+                            <button matButton="filled" (click)="changeTheme()">Save Preferences (next stage)</button>
+                        </mat-card-content>
+                    </mat-card>
                 </div>
-              </mat-card-content>
-            </mat-card>
-            <mat-card appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>Preview summary</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <p>
-                  A quick read of the currently selected combination.
-                </p>
-                <div class="appearance-summary appearance-summary--{{ selectedTheme }}">
-                  <div class="appearance-summary__surface">
-                    <div class="appearance-summary__bar"></div>
-                    <div class="appearance-summary__panel appearance-summary__panel--primary"></div>
-                    <div class="appearance-summary__panel appearance-summary__panel--secondary"></div>
-                  </div>
-                  <div class="appearance-summary__meta">
-                    Selected theme
-                    <p class="appearance-summary__value">
-                      {{ selectedTheme | titlecase }}
-                    </p>
-                    Density
-                    <p class="appearance-summary__value">
-                      {{ selectedDensity | titlecase }}
-                    </p>
-                  </div>
-                </div>
-              </mat-card-content>
-            </mat-card>
-          </div>
-          <mat-card appearance="outlined" class="footer">
-            <mat-card-content>
-              <button matButton="outlined" (click)="resetAppearanceDraft()">Reset Draft</button>
-              <button matButton="filled" (click)="changeTheme()">Save Preferences (next stage)</button>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </ng-template>
-    </mat-tab>
+            </ng-template>
+        </mat-tab>
 
-    <mat-tab label="User Permissions">
-      <ng-template matTabContent>
-        <div class="settings-grid-layout">
-          <mat-card appearance="outlined" class="header">
-            <mat-card-header>
-              <mat-card-title>Roles & access</mat-card-title>
-              <mat-chip-set>
-                <mat-chip color="primary">Planned</mat-chip>
-              </mat-chip-set>
-            </mat-card-header>
-            <mat-card-content>
-              <h2>User permissions</h2>
-              <p>
-                This tab will define who can create, edit, approve, archive, and administer data inside WorkTrace.
-              </p>
-            </mat-card-content>
-          </mat-card>
-          <div class="two-columns">
-            <mat-card appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>Target roles</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <mat-list>
-                  <mat-list-item>Admin</mat-list-item>
-                  <mat-list-item>Estimator / Bidder</mat-list-item>
-                  <mat-list-item>Project Manager</mat-list-item>
-                  <mat-list-item>Viewer / Read only</mat-list-item>
-                </mat-list>
-              </mat-card-content>
-            </mat-card>
-            <mat-card appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>Future controls</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <mat-list>
-                  <mat-list-item>Create and edit bids</mat-list-item>
-                  <mat-list-item>Manage workers and companies</mat-list-item>
-                  <mat-list-item>Approve deletions and restores</mat-list-item>
-                  <mat-list-item>Access settings and integrations</mat-list-item>
-                </mat-list>
-              </mat-card-content>
-            </mat-card>
-          </div>
-        </div>
-      </ng-template>
-    </mat-tab>
+        <mat-tab label="User Permissions">
+            <ng-template matTabContent>
+                <div class="settings-grid-layout">
+                    <mat-card appearance="outlined" class="header">
+                        <mat-card-header>
+                            <mat-card-title>Roles & access</mat-card-title>
+                            <mat-chip-set>
+                                <mat-chip color="primary">Planned</mat-chip>
+                            </mat-chip-set>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <h2>User permissions</h2>
+                            <p>
+                                This tab will define who can create, edit, approve, archive, and administer data inside WorkTrace.
+                            </p>
+                        </mat-card-content>
+                    </mat-card>
+                    <div class="two-columns">
+                        <mat-card appearance="outlined">
+                            <mat-card-header>
+                                <mat-card-title>Target roles</mat-card-title>
+                            </mat-card-header>
+                            <mat-card-content>
+                                <mat-list>
+                                    <mat-list-item>Admin</mat-list-item>
+                                    <mat-list-item>Estimator / Bidder</mat-list-item>
+                                    <mat-list-item>Project Manager</mat-list-item>
+                                    <mat-list-item>Viewer / Read only</mat-list-item>
+                                </mat-list>
+                            </mat-card-content>
+                        </mat-card>
+                        <mat-card appearance="outlined">
+                            <mat-card-header>
+                                <mat-card-title>Future controls</mat-card-title>
+                            </mat-card-header>
+                            <mat-card-content>
+                                <mat-list>
+                                    <mat-list-item>Create and edit bids</mat-list-item>
+                                    <mat-list-item>Manage workers and companies</mat-list-item>
+                                    <mat-list-item>Approve deletions and restores</mat-list-item>
+                                    <mat-list-item>Access settings and integrations</mat-list-item>
+                                </mat-list>
+                            </mat-card-content>
+                        </mat-card>
+                    </div>
+                </div>
+            </ng-template>
+        </mat-tab>
 
-    <mat-tab label="Bids Configuration">
-      <ng-template matTabContent>
-        <div class="settings-grid-layout">
-          <mat-card appearance="outlined" class="header">
-            <mat-card-header>
-              <mat-card-title>Construction workflow defaults</mat-card-title>
-              <mat-chip-set>
-                <mat-chip color="primary">Connected to Firestore</mat-chip>
-              </mat-chip-set>
-            </mat-card-header>
-            <mat-card-content>
-              <h2>Bids configuration</h2>
-              <p>
-                Configure the Google Drive root used for bids and define the default folder structure created for every
-                bid workspace.
-              </p>
-            </mat-card-content>
-          </mat-card>
-          <mat-card appearance="outlined">
-            <mat-card-content>
-              <div class="row-section">
-                <div class="row-label">
-                  <h3>Status</h3>
-                </div>
-                <div class="row-content">
-                  <mat-chip-set>
-                    <mat-chip [class.ok]="bidsEnabled" [class.off]="!bidsEnabled">
-                      {{ bidsEnabled ? 'Enabled' : 'Disabled' }}
-                    </mat-chip>
-                  </mat-chip-set>
-                </div>
-                <div class="row-action">
-                  <mat-checkbox [(ngModel)]="bidsEnabled">
-                    Enable Google Drive for bids
-                  </mat-checkbox>
-                </div>
-              </div>
+        <mat-tab label="Bids Configuration">
+            <ng-template matTabContent>
+                <div class="settings-grid-layout">
+                    <mat-card appearance="outlined" class="header">
+                        <mat-card-header>
+                            <mat-card-title>Construction workflow defaults</mat-card-title>
+                            <mat-chip-set>
+                                <mat-chip color="primary">Connected to Firestore</mat-chip>
+                            </mat-chip-set>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <h2>Bids configuration</h2>
+                            <p>
+                                Configure the Google Drive root used for bids and define the default folder structure created for every bid workspace.
+                            </p>
+                        </mat-card-content>
+                    </mat-card>
+                    <mat-card appearance="outlined">
+                        <mat-card-content>
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Status</h3>
+                                </div>
+                                <div class="row-content">
+                                    <mat-chip-set>
+                                        <mat-chip [class.ok]="bidsEnabled" [class.off]="!bidsEnabled">
+                                            {{ bidsEnabled ? 'Enabled' : 'Disabled' }}
+                                        </mat-chip>
+                                    </mat-chip-set>
+                                </div>
+                                <div class="row-action">
+                                    <mat-checkbox [(ngModel)]="bidsEnabled">
+                                        Enable Google Drive for bids
+                                    </mat-checkbox>
+                                </div>
+                            </div>
 
-              <mat-divider></mat-divider>
+                            <mat-divider></mat-divider>
 
-              <div class="row-section">
-                <div class="row-label">
-                  <h3>Root folder</h3>
-                </div>
-                <div class="row-content">
-                  <div>
-                    Paste the Google Drive folder ID that will act as the main root for bids and bid workspaces.
-                  </div>
-                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                    <input matInput type="text" [(ngModel)]="bidsRootFolderId"
-                      placeholder="Google Drive Folder ID (e.g. 1Ewqtg...)" />
-                    <button matButton="" matSuffix (click)="validateBidRootFolder()"
-                      [disabled]="bidsValidating || bidsLoading">
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Root folder</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div>
+                                        Paste the Google Drive folder ID that will act as the main root for bids and bid workspaces.
+                                    </div>
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <input matInput type="text" [(ngModel)]="bidsRootFolderId" placeholder="Google Drive Folder ID (e.g. 1Ewqtg...)" />
+                                        <button matButton="" matSuffix (click)="validateBidRootFolder()" [disabled]="bidsValidating || bidsLoading">
                       <mat-icon>check</mat-icon>
                       {{ bidsValidating ? 'Validating…' : 'Validate' }}
                     </button>
-                  </mat-form-field>
-                  @if (bidsRootFolderId) {
-                  <div>
-                    <p><b>{{ bidsRootFolderName || 'Not validated yet' }}</b></p>
-                    <p>ID: {{ bidsRootFolderId }}</p>
-                    @if (bidsRootFolderUrl) {
-                    <div>
-                      <a matButton="outlined" [href]="bidsRootFolderUrl" target="_blank" rel="noopener">
+                                    </mat-form-field>
+                                    @if (bidsRootFolderId) {
+                                    <div>
+                                        <p><b>{{ bidsRootFolderName || 'Not validated yet' }}</b></p>
+                                        <p>ID: {{ bidsRootFolderId }}</p>
+                                        @if (bidsRootFolderUrl) {
+                                        <div>
+                                            <a matButton="outlined" [href]="bidsRootFolderUrl" target="_blank" rel="noopener">
                         Open in Drive
                       </a>
-                    </div>
-                    }
-                  </div>
-                  }
-                  @if (bidsValidateMsg) {
-                  <div class="msg ok">{{ bidsValidateMsg }}</div>
-                  }
-                </div>
-              </div>
+                                        </div>
+                                        }
+                                    </div>
+                                    } @if (bidsValidateMsg) {
+                                    <div class="msg ok">{{ bidsValidateMsg }}</div>
+                                    }
+                                </div>
+                            </div>
 
-              <mat-divider></mat-divider>
+                            <mat-divider></mat-divider>
 
-              <div class="row-section">
-                <div class="row-label">
-                  <h3>Folder template</h3>
-                </div>
-                <div class="row-content">
-                  <div>
-                    These folders are created automatically when a bid workspace is initialized.
-                  </div>
-                  @if (!bidsLoading) {
-                  <div class="template-list">
-                    @for (name of bidFolderTemplate; track name; let i = $index) {
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <input matInput [(ngModel)]="bidFolderTemplate[i]" placeholder="Folder name" />
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Folder template</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div>
+                                        These folders are created automatically when a bid workspace is initialized.
+                                    </div>
+                                    @if (!bidsLoading) {
+                                    <div class="template-list">
+                                        @for (name of bidFolderTemplate; track name; let i = $index) {
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                            <input matInput [(ngModel)]="bidFolderTemplate[i]" placeholder="Folder name" />
 
-                      <button mat-icon-button matSuffix (click)="removeBidTemplateRow(i)"
-                        [disabled]="bidFolderTemplate.length <= 1" aria-label="Remove folder">
+                                            <button mat-icon-button matSuffix (click)="removeBidTemplateRow(i)" [disabled]="bidFolderTemplate.length <= 1" aria-label="Remove folder">
                         <mat-icon>close</mat-icon>
                       </button>
-                    </mat-form-field>
-                    }
-                    <div class="template-actions">
-                      <button matButton="filled" (click)="addBidTemplateRow()">
+                                        </mat-form-field>
+                                        }
+                                        <div class="template-actions">
+                                            <button matButton="filled" (click)="addBidTemplateRow()">
                         <mat-icon>add</mat-icon> Add folder
                       </button>
-                      <button matButton="outlined" (click)="resetBidTemplate()">
+                                            <button matButton="outlined" (click)="resetBidTemplate()">
                         Reset default
                       </button>
-                    </div>
-                  </div>
-                  } @else {
-                  <div>Loading bid settings…</div>
-                  }
-                  @if (bidsError) {
-                  <div class="msg error">{{ bidsError }}</div>
-                  }
-                  @if (bidsInfoMsg && !bidsError) {
-                  <div class="msg">{{ bidsInfoMsg }}</div>
-                  }
-                  @if (bidsSavedMsg) {
-                  <div class="msg ok">{{ bidsSavedMsg }}</div>
-                  }
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
-          <!-- Dejarlo como una ayuda en un dialog -->
-          <!-- <mat-card appearance="outlined">
+                                        </div>
+                                    </div>
+                                    } @else {
+                                    <div>Loading bid settings…</div>
+                                    } @if (bidsError) {
+                                    <div class="msg error">{{ bidsError }}</div>
+                                    } @if (bidsInfoMsg && !bidsError) {
+                                    <div class="msg">{{ bidsInfoMsg }}</div>
+                                    } @if (bidsSavedMsg) {
+                                    <div class="msg ok">{{ bidsSavedMsg }}</div>
+                                    }
+                                </div>
+                            </div>
+                        </mat-card-content>
+                    </mat-card>
+                    <!-- Dejarlo como una ayuda en un dialog -->
+                    <!-- <mat-card appearance="outlined">
             <mat-card-header>
               <mat-card-title>What this controls</mat-card-title>
             </mat-card-header>
@@ -368,196 +354,654 @@
               </mat-list>
             </mat-card-content>
           </mat-card> -->
-          <mat-card appearance="outlined" class="footer">
-            <mat-card-content>
-              <button matButton="filled" (click)="saveBidSettings()" [disabled]="bidsSaving || bidsLoading">
+                    <mat-card appearance="outlined" class="footer">
+                        <mat-card-content>
+                            <button matButton="filled" (click)="saveBidSettings()" [disabled]="bidsSaving || bidsLoading">
                 {{ bidsSaving ? 'Saving…' : 'Save bid configuration' }}
               </button>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </ng-template>
-    </mat-tab>
+                        </mat-card-content>
+                    </mat-card>
+                </div>
+            </ng-template>
+        </mat-tab>
 
-    <mat-tab label="Human Resources Configuration">
-      <ng-template matTabContent>
-        <div class="settings-grid-layout">
-          <mat-card appearance="outlined" class="header">
-            <mat-card-header>
-              <mat-card-title>Workers document architecture</mat-card-title>
-              <mat-chip-set>
-                <mat-chip color="accent">Drive dependent</mat-chip>
-              </mat-chip-set>
-            </mat-card-header>
-            <mat-card-content>
-              <h2>Human resources configuration</h2>
-              <p>
-                Configure the Google Drive root, the fixed path for worker files, the worker folder naming rule, and the
-                default subfolders created for every employee record.
-              </p>
-            </mat-card-content>
-          </mat-card>
-          <mat-card appearance="outlined">
-            <mat-card-content>
-              <div class="row-section">
-                <div class="row-label">
-                  <h3>Status</h3>
-                </div>
-                <div class="row-content">
-                  <mat-chip-set>
-                    <mat-chip [class.ok]="driveEnabled" [class.off]="!driveEnabled">
-                      {{ driveEnabled ? 'Enabled' : 'Disabled' }}
-                    </mat-chip>
-                  </mat-chip-set>
-                </div>
-                <div class="row-action">
-                  <mat-checkbox [(ngModel)]="driveEnabled">
-                    Enable Google Drive for workers
-                  </mat-checkbox>
-                </div>
-              </div>
+        <mat-tab label="Human Resources Configuration">
+            <ng-template matTabContent>
+                <div class="settings-grid-layout">
+                    <mat-card appearance="outlined" class="header">
+                        <mat-card-header>
+                            <mat-card-title>Workers document architecture</mat-card-title>
+                            <mat-chip-set>
+                                <mat-chip color="accent">Drive dependent</mat-chip>
+                            </mat-chip-set>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <h2>Human resources configuration</h2>
+                            <p>
+                                Configure the Google Drive root, the fixed path for worker files, the worker folder naming rule, and the default subfolders created for every employee record.
+                            </p>
+                        </mat-card-content>
+                    </mat-card>
+                    <mat-card appearance="outlined">
+                        <mat-card-content>
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Status</h3>
+                                </div>
+                                <div class="row-content">
+                                    <mat-chip-set>
+                                        <mat-chip [class.ok]="driveEnabled" [class.off]="!driveEnabled">
+                                            {{ driveEnabled ? 'Enabled' : 'Disabled' }}
+                                        </mat-chip>
+                                    </mat-chip-set>
+                                </div>
+                                <div class="row-action">
+                                    <mat-checkbox [(ngModel)]="driveEnabled">
+                                        Enable Google Drive for workers
+                                    </mat-checkbox>
+                                </div>
+                            </div>
 
-              <mat-divider></mat-divider>
+                            <mat-divider></mat-divider>
 
-              <div class="row-section">
-                <div class="row-label">
-                  <h3>Root folder</h3>
-                </div>
-                <div class="row-content">
-                  <div>
-                    Paste the Google Drive folder ID that will act as the main root for workers and other HR files.
-                  </div>
-                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                    <input matInput type="text" [(ngModel)]="driveRootFolderId"
-                      placeholder="Google Drive Folder ID (e.g. 1Ewqtg...)" />
-                    <button matButton="" matSuffix (click)="validateHrRootFolder()"
-                      [disabled]="driveValidating || driveLoading">
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Root folder</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div>
+                                        Paste the Google Drive folder ID that will act as the main root for workers and other HR files.
+                                    </div>
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <input matInput type="text" [(ngModel)]="driveRootFolderId" placeholder="Google Drive Folder ID (e.g. 1Ewqtg...)" />
+                                        <button matButton="" matSuffix (click)="validateHrRootFolder()" [disabled]="driveValidating || driveLoading">
                       <mat-icon>check</mat-icon>
                       {{ driveValidating ? 'Validating…' : 'Validate' }}
                     </button>
-                  </mat-form-field>
-                  @if (driveRootFolderId) {
-                  <div>
-                    <p><b>{{ driveRootFolderName || 'Not validated yet' }}</b></p>
-                    <p>ID: {{ driveRootFolderId }}</p>
-                    @if (driveRootFolderUrl) {
-                    <a matButton="outlined" [href]="driveRootFolderUrl" target="_blank" rel="noopener">
+                                    </mat-form-field>
+                                    @if (driveRootFolderId) {
+                                    <div>
+                                        <p><b>{{ driveRootFolderName || 'Not validated yet' }}</b></p>
+                                        <p>ID: {{ driveRootFolderId }}</p>
+                                        @if (driveRootFolderUrl) {
+                                        <a matButton="outlined" [href]="driveRootFolderUrl" target="_blank" rel="noopener">
                       Open in Drive
-                    </a>
-                    }
-                  </div>
-                  }
-                  @if (driveValidateMsg) {
-                  <div class="msg ok">{{ driveValidateMsg }}</div>
-                  }
-                </div>
-              </div>
+                    </a> }
+                                    </div>
+                                    } @if (driveValidateMsg) {
+                                    <div class="msg ok">{{ driveValidateMsg }}</div>
+                                    }
+                                </div>
+                            </div>
 
-              <mat-divider></mat-divider>
+                            <mat-divider></mat-divider>
 
-              <div class="row-section">
-                <div class="row-label">
-                  <h3>Fixed path</h3>
-                </div>
-                <div class="row-content">
-                  <div>
-                    WorkTrace will create or reuse this path before creating the worker-specific folder.
-                  </div>
-                  <div class="two-columns">
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <input matInput type="text" [(ngModel)]="driveHumanResourcesFolderName"
-                        placeholder="07-HUMAN RESOURCES" />
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <input matInput type="text" [(ngModel)]="driveWorkersFolderName" placeholder="WORKERS" />
-                    </mat-form-field>
-                  </div>
-                  <div class="preview-box">
-                    <div class="preview-box__label">Path preview</div>
-                    <div class="preview-box__value">{{ driveHumanResourcesFolderName || '07-HUMAN RESOURCES' }} / {{
-                      driveWorkersFolderName || 'WORKERS' }} / {{ workerFolderPreview() }}</div>
-                  </div>
-                </div>
-              </div>
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Fixed path</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div>
+                                        WorkTrace will create or reuse this path before creating the worker-specific folder.
+                                    </div>
+                                    <div class="two-columns">
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                            <input matInput type="text" [(ngModel)]="driveHumanResourcesFolderName" placeholder="07-HUMAN RESOURCES" />
+                                        </mat-form-field>
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                            <input matInput type="text" [(ngModel)]="driveWorkersFolderName" placeholder="WORKERS" />
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="preview-box">
+                                        <div class="preview-box__label">Path preview</div>
+                                        <div class="preview-box__value">{{ driveHumanResourcesFolderName || '07-HUMAN RESOURCES' }} / {{ driveWorkersFolderName || 'WORKERS' }} / {{ workerFolderPreview() }}</div>
+                                    </div>
+                                </div>
+                            </div>
 
-              <mat-divider></mat-divider>
+                            <mat-divider></mat-divider>
 
-              <div class="row-section">
-                <div class="row-label">
-                  <h3>Folder naming</h3>
-                </div>
-                <div class="row-content">
-                  <div>
-                    Decide whether each worker folder should use the first name, the last name, or both.
-                  </div>
-                  <div class="two-columns">
-                    @for (option of workerNamingOptions; track option) {
-                    <mat-card appearance="outlined" [class.active]="workerFolderNamingMode === option.id"
-                      (click)="workerFolderNamingMode = option.id" class="option-card">
-                      <mat-card-content>
-                        <span class="option-card__title">{{ option.label }}</span>
-                        <span>{{ option.description }}</span>
-                      </mat-card-content>
-                    </mat-card>
-                    }
-                  </div>
-                </div>
-              </div>
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Folder naming</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div>
+                                        Decide whether each worker folder should use the first name, the last name, or both.
+                                    </div>
+                                    <div class="two-columns">
+                                        @for (option of workerNamingOptions; track option) {
+                                        <mat-card appearance="outlined" [class.active]="workerFolderNamingMode === option.id" (click)="workerFolderNamingMode = option.id" class="option-card">
+                                            <mat-card-content>
+                                                <span class="option-card__title">{{ option.label }}</span>
+                                                <span>{{ option.description }}</span>
+                                            </mat-card-content>
+                                        </mat-card>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
 
-              <mat-divider></mat-divider>
+                            <mat-divider></mat-divider>
 
-              <div class="row-section">
-                <div class="row-label">
-                  <h3>Folder template</h3>
-                </div>
-                <div class="row-content">
-                  <div>
-                    These are the default folders created inside each worker record. Keep photo and documents here.
-                  </div>
-                  @if (!driveLoading) {
-                  <div class="template-list">
-                    @for (name of workerSubfolderTemplate; track name; let i = $index) {
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <input matInput [(ngModel)]="workerSubfolderTemplate[i]" placeholder="Folder name" />
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Folder template</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div>
+                                        These are the default folders created inside each worker record. Keep photo and documents here.
+                                    </div>
+                                    @if (!driveLoading) {
+                                    <div class="template-list">
+                                        @for (name of workerSubfolderTemplate; track name; let i = $index) {
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                            <input matInput [(ngModel)]="workerSubfolderTemplate[i]" placeholder="Folder name" />
 
-                      <button mat-icon-button matSuffix (click)="removeWorkerTemplateRow(i)"
-                        [disabled]="workerSubfolderTemplate.length <= 1" aria-label="Remove folder">
+                                            <button mat-icon-button matSuffix (click)="removeWorkerTemplateRow(i)" [disabled]="workerSubfolderTemplate.length <= 1" aria-label="Remove folder">
                         <mat-icon>close</mat-icon>
                       </button>
-                    </mat-form-field>
-                    }
-                    <div class="template-actions">
-                      <button matButton="filled" (click)="addWorkerTemplateRow()">
+                                        </mat-form-field>
+                                        }
+                                        <div class="template-actions">
+                                            <button matButton="filled" (click)="addWorkerTemplateRow()">
                         <mat-icon>add</mat-icon> Add folder
                       </button>
-                      <button matButton="outlined" (click)="resetWorkerTemplate()">
+                                            <button matButton="outlined" (click)="resetWorkerTemplate()">
                         Reset default
                       </button>
-                    </div>
-                  </div>
-                  } @else {
-                  <div>Loading worker folder settings…</div>
-                  }
-                  @if (driveError) {
-                  <div class="msg error">{{ driveError }}</div>
-                  }
-                  @if (driveSavedMsg) {
-                  <div class="msg ok">{{ driveSavedMsg }}</div>
-                  }
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
-          <mat-card appearance="outlined" class="footer">
-            <mat-card-content>
-              <button matButton="filled" (click)="saveDriveSettings()" [disabled]="driveSaving || driveLoading">
+                                        </div>
+                                    </div>
+                                    } @else {
+                                    <div>Loading worker folder settings…</div>
+                                    } @if (driveError) {
+                                    <div class="msg error">{{ driveError }}</div>
+                                    } @if (driveSavedMsg) {
+                                    <div class="msg ok">{{ driveSavedMsg }}</div>
+                                    }
+                                </div>
+                            </div>
+                        </mat-card-content>
+                    </mat-card>
+                    <mat-card appearance="outlined" class="footer">
+                        <mat-card-content>
+                            <button matButton="filled" (click)="saveDriveSettings()" [disabled]="driveSaving || driveLoading">
                 {{ driveSaving ? 'Saving…' : 'Save HR configuration' }}
               </button>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </ng-template>
-    </mat-tab>
+                        </mat-card-content>
+                    </mat-card>
+                </div>
+            </ng-template>
+        </mat-tab>
 
-  </mat-tab-group>
+        <mat-tab label="SHOP Pricing Configuration">
+            <ng-template matTabContent>
+                <div class="settings-grid-layout">
+                    <mat-card appearance="outlined" class="header">
+                        <mat-card-header>
+                            <mat-card-title>Global SHOP pricing catalog</mat-card-title>
+                            <mat-chip-set>
+                                <mat-chip color="primary">Phase 1</mat-chip>
+                            </mat-chip-set>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <h2>SHOP Pricing Configuration</h2>
+                            <p>
+                                Configure global materials, insulation rates, and defaults used by order-level pricing synchronization.
+                            </p>
+                        </mat-card-content>
+                    </mat-card>
+
+                    <mat-card appearance="outlined">
+                        <mat-card-content>
+                            <div class="subtab-row" role="tablist" aria-label="SHOP Pricing sub tabs">
+                                <button matButton="outlined" [class.active-subtab]="shopPricingSubtab === 'materials'" (click)="shopPricingSubtab = 'materials'">Materials</button>
+                                <button matButton="outlined" [class.active-subtab]="shopPricingSubtab === 'insulation'" (click)="shopPricingSubtab = 'insulation'">Insulation</button>
+                                <button matButton="outlined" [class.active-subtab]="shopPricingSubtab === 'laborMachines'" (click)="shopPricingSubtab = 'laborMachines'">Labor &amp; Machines</button>
+                                <button matButton="outlined" [class.active-subtab]="shopPricingSubtab === 'connectionsReinforcement'" (click)="shopPricingSubtab = 'connectionsReinforcement'">Connections &amp; Reinforcement</button>
+                                <button matButton="outlined" [class.active-subtab]="shopPricingSubtab === 'taxesMargin'" (click)="shopPricingSubtab = 'taxesMargin'">Taxes &amp; Margin</button>
+                                <button matButton="outlined" [class.active-subtab]="shopPricingSubtab === 'pricingHistory'" (click)="shopPricingSubtab = 'pricingHistory'">Pricing History</button>
+                            </div>
+
+                            @if (shopPricingError) {
+                            <div class="msg error">{{ shopPricingError }}</div>
+                            @if (isDevelopment && catalogTechnicalError) {
+                            <div class="msg error">{{ catalogTechnicalError }}</div>
+                            }
+                            } @if (shopPricingSavedMsg) {
+                            <div class="msg ok">{{ shopPricingSavedMsg }}</div>
+                            } @if (shopPricingSubtab === 'materials') {
+                            @if (catalogPermissionState === 'loading') {
+                            <div class="msg">Loading user permissions...</div>
+                            }
+                            @if (catalogPermissionState === 'denied') {
+                            <div class="msg error">You do not have permission to manage the SHOP catalog.</div>
+                            }
+                            @if (shopPricingLoading) {
+                            <div class="msg">Loading SHOP materials...</div>
+                            }
+                            <div class="row-section materials-catalog-section">
+                                <div class="row-label">
+                                    <h3>Materials catalog</h3>
+                                </div>
+                                <div class="row-content">
+                                    @if (isStarterCatalogEmpty) {
+                                    <div class="msg">Catalog is empty. Load starter materials to begin.</div>
+                                    }
+                                    <button matButton="filled" (click)="loadStarterMaterialsCatalog()" [disabled]="!canLoadStarterCatalog || shopPricingSaving">
+                                      Load Starter Materials Catalog
+                                    </button>
+
+                                    <div class="table-scroll">
+                                        <table class="pricing-config-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Code</th>
+                                                    <th>Material</th>
+                                                    <th>Pricing Basis</th>
+                                                    <th>Gauge Standard</th>
+                                                    <th>Density lb/in³</th>
+                                                    <th>Currency</th>
+                                                    <th>Effective Date</th>
+                                                    <th>Active</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (material of shopMaterials; track material.id) {
+                                                <tr>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Code</mat-label><input matInput [(ngModel)]="material.code"></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Material</mat-label><input matInput [(ngModel)]="material.name"></mat-form-field></td>
+                                                    <td>
+                                                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field">
+                                                            <mat-label>Pricing Basis</mat-label>
+                                                            <mat-select [(ngModel)]="material.pricingBasis">
+                                                                <mat-option value="cost_per_lb">COST_PER_LB</mat-option>
+                                                                <mat-option value="cost_per_sq_ft">COST_PER_SQ_FT</mat-option>
+                                                                <mat-option value="cost_per_sheet">COST_PER_SHEET</mat-option>
+                                                                <mat-option value="manual">MANUAL</mat-option>
+                                                            </mat-select>
+                                                        </mat-form-field>
+                                                    </td>
+                                                    <td>
+                                                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field">
+                                                            <mat-label>Gauge Standard</mat-label>
+                                                            <mat-select [(ngModel)]="material.gaugeStandard" (ngModelChange)="onMaterialTechnicalChange(material)">
+                                                                <mat-option value="GALVANIZED_SHEET_GAUGE">Galvanized Sheet Gauge</mat-option>
+                                                                <mat-option value="MANUFACTURERS_STANDARD_GAUGE">Manufacturers Standard Gauge</mat-option>
+                                                                <mat-option value="UNITED_STATES_STANDARD_GAUGE">United States Standard Gauge</mat-option>
+                                                                <mat-option value="BROWN_AND_SHARPE">Brown and Sharpe</mat-option>
+                                                                <mat-option value="DIRECT_THICKNESS">Direct Thickness</mat-option>
+                                                                <mat-option value="CUSTOM">Custom</mat-option>
+                                                            </mat-select>
+                                                        </mat-form-field>
+                                                    </td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Density</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="material.densityLbPerCubicInch" (ngModelChange)="onMaterialTechnicalChange(material)"><span matTextSuffix>lb/in³</span></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Currency</mat-label><input matInput [(ngModel)]="material.currency"></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Effective Date</mat-label><input matInput type="date" [(ngModel)]="material.effectiveDate"></mat-form-field></td>
+                                                    <td><mat-checkbox [(ngModel)]="material.active">Active</mat-checkbox></td>
+                                                    <td>
+                                                        <button matButton="filled" (click)="saveMaterial(material)">Edit</button>
+                                                        <button matIconButton [matMenuTriggerFor]="materialActions" matTooltip="More material actions" aria-label="More material actions"><mat-icon>more_vert</mat-icon></button>
+                                                        <mat-menu #materialActions="matMenu">
+                                                            <button mat-menu-item (click)="material.active ? deactivateMaterial(material) : activateMaterial(material)"><mat-icon>{{ material.active ? 'pause_circle' : 'play_circle' }}</mat-icon><span>{{ material.active ? 'Deactivate' : 'Activate' }}</span></button>
+                                                            <button mat-menu-item (click)="addMaterialRate(material.id)" [disabled]="!canManageShopCatalog"><mat-icon>add</mat-icon><span>Add Gauge / Thickness</span></button>
+                                                            <button mat-menu-item (click)="loadStandardMaterialRates(material)" [disabled]="shopPricingSaving || !canManageShopCatalog"><mat-icon>playlist_add</mat-icon><span>Load Standard Gauges</span></button>
+                                                            <button mat-menu-item (click)="viewRatesForMaterial(material)"><mat-icon>visibility</mat-icon><span>View Rates</span></button>
+                                                        </mat-menu>
+                                                    </td>
+                                                </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <button matButton="filled" (click)="addMaterial()" [disabled]="!canManageShopCatalog">Add Material</button>
+                                </div>
+                            </div>
+
+                            <mat-divider></mat-divider>
+
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Gauge / Thickness rates</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div class="three-columns compact-row">
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Selected Material</mat-label>
+                                            <select matNativeControl [(ngModel)]="selectedShopMaterialIdForRates">
+                        @for (material of shopMaterials; track material.id) {
+                        <option [value]="material.id">{{ material.name }}</option>
+                        }
+                      </select>
+                                        </mat-form-field>
+                                    </div>
+
+                                    <h4 class="material-rates-heading">{{ selectedShopMaterialRatesHeading }}</h4>
+                                    <div class="material-rates-table-shell">
+                                        <table mat-table [dataSource]="shopRatesForSelectedMaterial" multiTemplateDataRows class="material-rates-table">
+                                            <ng-container matColumnDef="gaugeThickness"><th mat-header-cell *matHeaderCellDef>Gauge / Thickness</th><td mat-cell *matCellDef="let rate">{{ materialRateSummaryLabel(rate) }}</td></ng-container>
+                                            <ng-container matColumnDef="technicalThickness"><th mat-header-cell *matHeaderCellDef>Technical Thickness</th><td mat-cell *matCellDef="let rate">{{ materialRateTechnicalThickness(rate) }}</td></ng-container>
+                                            <ng-container matColumnDef="weight"><th mat-header-cell *matHeaderCellDef>Weight</th><td mat-cell *matCellDef="let rate">{{ materialRateWeight(rate) }}</td></ng-container>
+                                            <ng-container matColumnDef="price"><th mat-header-cell *matHeaderCellDef>Price</th><td mat-cell *matCellDef="let rate">{{ materialRatePrice(rate) }}</td></ng-container>
+                                            <ng-container matColumnDef="waste"><th mat-header-cell *matHeaderCellDef>Waste</th><td mat-cell *matCellDef="let rate">{{ rate.wastePercent || 0 }}%</td></ng-container>
+                                            <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let rate"><mat-chip [class.ready]="materialRateStatus(rate) === 'Ready'" [class.incomplete]="materialRateStatus(rate) === 'Incomplete'">{{ materialRateStatus(rate) }}</mat-chip></td></ng-container>
+                                            <ng-container matColumnDef="active"><th mat-header-cell *matHeaderCellDef>Active</th><td mat-cell *matCellDef="let rate">{{ rate.active === false ? 'Inactive' : 'Active' }}</td></ng-container>
+                                            <ng-container matColumnDef="actions">
+                                                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                                                <td mat-cell *matCellDef="let rate" (click)="$event.stopPropagation()">
+                                                    <button matIconButton (click)="toggleMaterialRateDetail(rate)" matTooltip="Edit rate" [attr.aria-label]="'Edit ' + materialRateSummaryLabel(rate)"><mat-icon>{{ expandedMaterialRateId === rate.id ? 'expand_less' : 'edit' }}</mat-icon></button>
+                                                    <button matIconButton [matMenuTriggerFor]="compactRateActions" matTooltip="More rate actions" aria-label="More rate actions"><mat-icon>more_vert</mat-icon></button>
+                                                    <mat-menu #compactRateActions="matMenu"><button mat-menu-item (click)="toggleMaterialRateDetail(rate)"><mat-icon>edit</mat-icon><span>Edit Rate</span></button><button mat-menu-item disabled><mat-icon>history</mat-icon><span>View History</span></button><button mat-menu-item (click)="rate.active ? deactivateMaterialRate(rate) : activateMaterialRate(rate)"><mat-icon>{{ rate.active ? 'pause_circle' : 'play_circle' }}</mat-icon><span>{{ rate.active ? 'Deactivate' : 'Activate' }}</span></button></mat-menu>
+                                                </td>
+                                            </ng-container>
+
+                                            <ng-container matColumnDef="expandedDetail">
+                                                <td mat-cell *matCellDef="let rate" [attr.colspan]="materialRateColumns.length">
+                                                    @if (expandedMaterialRateId === rate.id) {
+                                                    <div class="material-rate-detail">
+                                                        <section><h5>Technical Information</h5><div class="rate-detail-grid">
+                                                            @if (isGaugeBasedRate(rate)) {<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Gauge</mat-label><input matInput [(ngModel)]="rate.gaugeLabel" (ngModelChange)="onMaterialRateTechnicalChange(rate)"></mat-form-field>}
+                                                            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ isBoardThicknessRate(rate) ? 'Board Thickness' : 'Thickness' }}</mat-label><input matInput type="number" min="0" step="0.00001" [(ngModel)]="rate.thicknessInches" (ngModelChange)="onMaterialRateTechnicalChange(rate)" [readonly]="!rate.technicalOverrideEnabled"><span matTextSuffix>in</span></mat-form-field>
+                                                            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ isBoardThicknessRate(rate) ? 'Product Weight' : 'Weight' }}</mat-label><input matInput type="number" min="0" step="0.001" [(ngModel)]="rate.weightLbPerSqFt" [readonly]="!rate.technicalOverrideEnabled"><span matTextSuffix>lb/ft²</span></mat-form-field>
+                                                            <mat-checkbox [(ngModel)]="rate.technicalOverrideEnabled" (ngModelChange)="onTechnicalOverrideChange(rate)">Override Technical Values</mat-checkbox>
+                                                            @if (rate.technicalOverrideEnabled) {<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Override reason</mat-label><input matInput [(ngModel)]="rate.technicalOverrideReason"></mat-form-field>}
+                                                        </div>@if (technicalRateError(rate)) {<div class="msg error">{{ technicalRateError(rate) }}</div>}</section>
+                                                        <mat-divider></mat-divider>
+                                                        <section><h5>Pricing</h5><div class="rate-detail-grid">
+                                                            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Pricing Basis</mat-label><mat-select [(ngModel)]="rate.pricingBasis"><mat-option value="cost_per_lb">COST_PER_LB</mat-option><mat-option value="cost_per_sq_ft">COST_PER_FT²</mat-option><mat-option value="cost_per_sheet">COST_PER_SHEET</mat-option><mat-option value="manual">MANUAL</mat-option></mat-select></mat-form-field>
+                                                            @if (pricingBasisLabel(rate) === 'COST_PER_LB') {<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Cost/lb</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="rate.costPerLb"></mat-form-field>}
+                                                            @if (pricingBasisLabel(rate) === 'COST_PER_SQ_FT') {<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Cost/ft²</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="rate.costPerSqFt"></mat-form-field>}
+                                                            @if (pricingBasisLabel(rate) === 'COST_PER_SHEET') {<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Cost/sheet</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="rate.costPerSheet"></mat-form-field>}
+                                                            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Waste</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="rate.wastePercent"><span matTextSuffix>%</span></mat-form-field>
+                                                            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Effective Date</mat-label><input matInput type="date" [(ngModel)]="rate.effectiveDate"></mat-form-field>
+                                                        </div></section>
+                                                        @if (pricingBasisLabel(rate) === 'COST_PER_SHEET') {<mat-divider></mat-divider><section><h5>Sheet Information</h5><div class="rate-detail-grid"><mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Sheet Width</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="rate.sheetWidthInches"><span matTextSuffix>in</span></mat-form-field><mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Sheet Length</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="rate.sheetLengthInches"><span matTextSuffix>in</span></mat-form-field></div></section>}
+                                                        <mat-divider></mat-divider>
+                                                        <section class="rate-detail-actions"><mat-checkbox [(ngModel)]="rate.active">Active</mat-checkbox><mat-chip [class.ready]="materialRateStatus(rate) === 'Ready'" [class.incomplete]="materialRateStatus(rate) === 'Incomplete'">{{ materialRateStatus(rate) }}</mat-chip><span class="rate-detail-actions__spacer"></span><button matButton="outlined" disabled>View History</button><button matButton="outlined" (click)="rate.active ? deactivateMaterialRate(rate) : activateMaterialRate(rate)">{{ rate.active ? 'Deactivate' : 'Activate' }}</button><button matButton="outlined" (click)="cancelMaterialRateEdit(rate)">Cancel</button><button matButton="filled" (click)="saveMaterialRate(rate)">Save Rate</button></section>
+                                                    </div>
+                                                    }
+                                                </td>
+                                            </ng-container>
+
+                                            <tr mat-header-row *matHeaderRowDef="materialRateColumns"></tr>
+                                            <tr mat-row *matRowDef="let rate; columns: materialRateColumns" class="material-rate-summary-row" [class.is-expanded]="expandedMaterialRateId === rate.id" (click)="toggleMaterialRateDetail(rate)"></tr>
+                                            <tr mat-row *matRowDef="let rate; columns: ['expandedDetail']" class="material-rate-detail-row" [class.is-expanded]="expandedMaterialRateId === rate.id"></tr>
+                                        </table>
+                                    </div>
+
+                                    <div class="template-actions">
+                                        <button matButton="filled" (click)="addMaterialRate()" [disabled]="!canManageShopCatalog">Add Gauge / Thickness</button>
+                                        <button matButton="outlined" disabled>View History</button>
+                                    </div>
+                                </div>
+                            </div>
+                            } @if (shopPricingSubtab === 'insulation') {
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Insulation products</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div class="table-scroll">
+                                        <table class="pricing-config-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Product</th>
+                                                    <th>Application</th>
+                                                    <th>Pricing Basis</th>
+                                                    <th>R-Value</th>
+                                                    <th>Waste %</th>
+                                                    <th>Labor min/ft2</th>
+                                                    <th>Effective</th>
+                                                    <th>Active</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (product of shopInsulationProducts; track product.id) {
+                                                <tr>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Product</mat-label><input matInput [(ngModel)]="product.name"></mat-form-field></td>
+                                                    <td>
+                                                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Type</mat-label><mat-select [(ngModel)]="product.insulationType"><mat-option value="none">No Insulation</mat-option><mat-option value="internal">Internal Liner</mat-option><mat-option value="external">External Wrap</mat-option><mat-option value="board">Board Insulation</mat-option><mat-option value="other">Other</mat-option></mat-select></mat-form-field>
+                                                    </td>
+                                                    <td>
+                                                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Pricing Basis</mat-label><mat-select [(ngModel)]="product.pricingBasis"><mat-option value="cost_per_sq_ft">COST_PER_SQ_FT</mat-option><mat-option value="cost_per_roll">COST_PER_ROLL</mat-option><mat-option value="cost_per_board">COST_PER_BOARD</mat-option><mat-option value="manual">MANUAL</mat-option></mat-select></mat-form-field>
+                                                    </td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>R-Value</mat-label><input matInput [(ngModel)]="product.rValue"></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Waste</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="product.wastePercent"><span matTextSuffix>%</span></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Labor</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="product.laborMinutesPerSqFt"><span matTextSuffix>min/ft²</span></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Effective</mat-label><input matInput type="date" [(ngModel)]="product.effectiveDate"></mat-form-field></td>
+                                                    <td><mat-checkbox [(ngModel)]="product.active">Active</mat-checkbox></td>
+                                                    <td>
+                                                        <button matButton="filled" (click)="saveInsulationProduct(product)">Save</button>
+                                                        <button matButton="outlined" (click)="deactivateInsulationProduct(product)">Deactivate</button>
+                                                    </td>
+                                                </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <button matButton="filled" (click)="addInsulationProduct()" [disabled]="!shopPricingPermissions.managePricingCatalog">Add Insulation</button>
+                                </div>
+                            </div>
+
+                            <mat-divider></mat-divider>
+
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Insulation rates</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div class="table-scroll">
+                                        <table class="pricing-config-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Insulation Product</th>
+                                                    <th>Thickness</th>
+                                                    <th>Cost/ft2</th>
+                                                    <th>Cost/roll</th>
+                                                    <th>Cost/board</th>
+                                                    <th>Waste %</th>
+                                                    <th>Labor min/ft2</th>
+                                                    <th>Effective</th>
+                                                    <th>Active</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (rate of shopInsulationRates; track rate.id) {
+                                                <tr>
+                                                    <td>
+                                                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Product</mat-label><mat-select [(ngModel)]="rate.insulationProductId">@for (product of shopInsulationProducts; track product.id) {<mat-option [value]="product.id">{{ product.name }}</mat-option>}</mat-select></mat-form-field>
+                                                    </td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Thickness</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="rate.thicknessInches"><span matTextSuffix>in</span></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Cost/ft²</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="rate.costPerSqFt"></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Cost/roll</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="rate.costPerRoll"></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Cost/board</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="rate.costPerBoard"></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Waste</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="rate.wastePercent"><span matTextSuffix>%</span></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Labor</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="rate.laborMinutesPerSqFt"><span matTextSuffix>min/ft²</span></mat-form-field></td>
+                                                    <td><mat-form-field appearance="outline" subscriptSizing="dynamic" class="pricing-field"><mat-label>Effective</mat-label><input matInput type="date" [(ngModel)]="rate.effectiveDate"></mat-form-field></td>
+                                                    <td><mat-checkbox [(ngModel)]="rate.active">Active</mat-checkbox></td>
+                                                    <td>
+                                                        <button matButton="filled" (click)="saveInsulationRate(rate)">Save</button>
+                                                        <button matButton="outlined" (click)="deactivateInsulationRate(rate)">Deactivate</button>
+                                                    </td>
+                                                </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="template-actions">
+                                        <button matButton="filled" (click)="addInsulationRate()" [disabled]="!shopPricingPermissions.editInsulationRates">Add Thickness</button>
+                                        <button matButton="outlined" disabled>View History</button>
+                                    </div>
+                                </div>
+                            </div>
+                            } @if (shopPricingSubtab === 'laborMachines') {
+                            <div class="row-section"><div class="row-label"><h3>Labor Cost Configuration</h3></div><div class="row-content">
+                                @if (shopPricingDefaults.laborCostSettings?.rateOrigin === 'legacy_default') {
+                                <mat-card appearance="outlined"><mat-card-content>
+                                    <p>Current legacy labor rate: {{ shopPricingDefaults.defaultShopLaborRate | currency }}/hr</p>
+                                    <div class="template-actions"><button matButton="outlined" type="button" (click)="classifyLegacyLaborRate(true)">Treat as Base Labor Rate</button><button matButton="outlined" type="button" (click)="classifyLegacyLaborRate(false)">Treat as Loaded Labor Rate</button></div>
+                                </mat-card-content></mat-card>
+                                }
+                                <div class="three-columns">
+                                    <mat-form-field appearance="outline"><mat-label>Base Labor Rate</mat-label><input matInput type="number" min="0" [readonly]="shopPricingDefaults.laborCostSettings?.rateMode === 'LOADED_RATE'" [(ngModel)]="shopPricingDefaults.laborCostSettings!.baseLaborRatePerHour"><span matTextSuffix>$/hr</span></mat-form-field>
+                                    <mat-form-field appearance="outline"><mat-label>Labor Burden</mat-label><input matInput type="number" min="0" [readonly]="shopPricingDefaults.laborCostSettings?.rateMode === 'LOADED_RATE'" [(ngModel)]="shopPricingDefaults.laborCostSettings!.laborBurdenPercent"><span matTextSuffix>%</span></mat-form-field>
+                                    <mat-form-field appearance="outline"><mat-label>Loaded Labor Rate</mat-label><input matInput readonly [value]="loadedLaborRate"><span matTextSuffix>$/hr</span></mat-form-field>
+                                </div>
+                            </div></div>
+                            <mat-divider></mat-divider>
+                            <div class="row-section"><div class="row-label"><h3>Factory Overhead Configuration</h3></div><div class="row-content">
+                                <div class="three-columns">
+                                    <mat-form-field appearance="outline"><mat-label>Allocation Method</mat-label><mat-select [(ngModel)]="shopPricingDefaults.overheadSettings!.allocationMethod"><mat-option value="PER_DIRECT_LABOR_HOUR">Per Direct Labor Hour</mat-option><mat-option value="PERCENT_OF_DIRECT_LABOR_COST">Percent of Direct Labor Cost</mat-option></mat-select></mat-form-field>
+                                    @if (shopPricingDefaults.overheadSettings?.allocationMethod === 'PER_DIRECT_LABOR_HOUR') {<mat-form-field appearance="outline"><mat-label>Overhead Rate</mat-label><input matInput type="number" min="0" [(ngModel)]="shopPricingDefaults.overheadSettings!.ratePerLaborHour"><span matTextSuffix>$/labor hr</span></mat-form-field>}
+                                    @else {<mat-form-field appearance="outline"><mat-label>Overhead Percent</mat-label><input matInput type="number" min="0" [(ngModel)]="shopPricingDefaults.overheadSettings!.percentOfDirectLabor"><span matTextSuffix>%</span></mat-form-field>}
+                                    <mat-form-field appearance="outline"><mat-label>Minimum Overhead Per Order</mat-label><input matInput type="number" min="0" [(ngModel)]="shopPricingDefaults.overheadSettings!.minimumPerOrder"></mat-form-field>
+                                </div>
+                            </div></div>
+                            <mat-divider></mat-divider>
+                            <div class="row-section"><div class="row-label"><h3>Machine Energy Configuration</h3></div><div class="row-content">
+                                <mat-form-field appearance="outline"><mat-label>Electricity Rate</mat-label><input matInput type="number" min="0" [(ngModel)]="shopPricingDefaults.machineEnergySettings!.electricityRatePerKwh"><span matTextSuffix>$/kWh</span></mat-form-field>
+                            </div></div>
+                            <mat-divider></mat-divider>
+                            <div class="row-section"><div class="row-label"><h3>Machine Catalog</h3></div><div class="row-content">
+                                <div class="template-actions"><button matButton="filled" type="button" (click)="loadStarterMachineCatalog()">Load Starter Machine Catalog</button></div>
+                                <mat-accordion multi>
+                                    @for (machine of shopMachines; track machine.id) {
+                                    <mat-expansion-panel>
+                                        <mat-expansion-panel-header><mat-panel-title>{{ machine.name }}</mat-panel-title><mat-panel-description>{{ computedMachine(machine).calculatedMachineRatePerHour | currency }}/hr · {{ computedMachine(machine).pricingReady ? 'Ready' : 'Incomplete' }}</mat-panel-description></mat-expansion-panel-header>
+                                        <div class="three-columns">
+                                            <mat-form-field appearance="outline"><mat-label>Rate Mode</mat-label><mat-select [(ngModel)]="machine.rateMode"><mat-option value="AUTO_CALCULATED">Auto Calculated</mat-option><mat-option value="MANUAL_RATE">Manual Rate</mat-option></mat-select></mat-form-field>
+                                            <mat-form-field appearance="outline"><mat-label>Power</mat-label><input matInput type="number" min="0" [(ngModel)]="machine.powerKw"><span matTextSuffix>kW</span></mat-form-field>
+                                            <mat-form-field appearance="outline"><mat-label>Load Factor</mat-label><input matInput type="number" min="0" max="100" [(ngModel)]="machine.loadFactorPercent"><span matTextSuffix>%</span></mat-form-field>
+                                            <mat-form-field appearance="outline"><mat-label>Maintenance/hr</mat-label><input matInput type="number" min="0" [(ngModel)]="machine.maintenanceCostPerHour"></mat-form-field>
+                                            <mat-form-field appearance="outline"><mat-label>Depreciation/hr</mat-label><input matInput type="number" min="0" [(ngModel)]="machine.depreciationCostPerHour"></mat-form-field>
+                                            <mat-form-field appearance="outline"><mat-label>Consumables/hr</mat-label><input matInput type="number" min="0" [(ngModel)]="machine.consumablesCostPerHour"></mat-form-field>
+                                            @if (machine.rateMode === 'MANUAL_RATE') {<mat-form-field appearance="outline"><mat-label>Manual Hourly Rate</mat-label><input matInput type="number" min="0" [(ngModel)]="machine.manualHourlyRate"></mat-form-field>}
+                                            <mat-form-field appearance="outline"><mat-label>Effective Date</mat-label><input matInput type="date" [(ngModel)]="machine.effectiveDate"></mat-form-field>
+                                            <mat-slide-toggle [(ngModel)]="machine.active">Active</mat-slide-toggle>
+                                        </div>
+                                        <p>Energy: {{ computedMachine(machine).calculatedEnergyCostPerHour | currency }}/hr · Final machine rate: {{ computedMachine(machine).calculatedMachineRatePerHour | currency }}/hr</p>
+                                        <button matButton="filled" type="button" (click)="saveMachine(machine)">Save Machine</button>
+                                    </mat-expansion-panel>
+                                    }
+                                </mat-accordion>
+                            </div></div>
+                            } @if (shopPricingSubtab === 'taxesMargin') {
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Defaults</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div class="three-columns">
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Default Profit Margin %</mat-label><input matInput type="number" min="0" max="99.99" step="0.1" [(ngModel)]="shopPricingDefaults.defaultProfitMarginPercent"></mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Default Tax Rate %</mat-label><input matInput type="number" min="0" max="100" step="0.01" [(ngModel)]="shopPricingDefaults.defaultTaxRatePercent"></mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Default Shop Labor Rate</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="shopPricingDefaults.defaultShopLaborRate"></mat-form-field>
+                                    </div>
+
+                                    <div class="three-columns">
+                                        <mat-checkbox [(ngModel)]="shopPricingDefaults.defaultTaxable">Default Taxable</mat-checkbox>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Default Waste %</mat-label><input matInput type="number" min="0" step="0.01" [(ngModel)]="shopPricingDefaults.defaultWastePercent"></mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Currency</mat-label><input matInput [(ngModel)]="shopPricingDefaults.currency"></mat-form-field>
+                                    </div>
+
+                                    <div class="three-columns">
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Default Material</mat-label>
+                                            <select matNativeControl [(ngModel)]="shopPricingDefaults.defaultMaterialId">
+                        @for (material of shopMaterials; track material.id) {
+                        <option [value]="material.id">{{ material.name }}</option>
+                        }
+                      </select>
+                                        </mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Default Gauge / Thickness</mat-label>
+                                            <select matNativeControl [(ngModel)]="shopPricingDefaults.defaultGaugeLabel">
+                        @for (rate of defaultGaugeThicknessOptions; track rate.value) {
+                        <option [value]="rate.value">{{ rate.label }}</option>
+                        }
+                      </select>
+                                        </mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Default Insulation</mat-label>
+                                            <select matNativeControl [(ngModel)]="shopPricingDefaults.defaultInsulationProductId">
+                        @for (product of shopInsulationProducts; track product.id) {
+                        <option [value]="product.id">{{ product.name }}</option>
+                        }
+                      </select>
+                                        </mat-form-field>
+                                    </div>
+
+                                    <div class="three-columns">
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Default Board Thickness</mat-label>
+                                            <select matNativeControl [(ngModel)]="shopPricingDefaults.defaultBoardThicknessRateId">
+                        <option value="">None</option>
+                        @for (rate of defaultBoardThicknessOptions; track rate.value) {
+                        <option [value]="rate.value">{{ rate.label }}</option>
+                        }
+                      </select>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <mat-divider></mat-divider>
+
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Connection & Reinforcement rates</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div class="three-columns">
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>TDF / ft</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="shopPricingDefaults.connectionRates.tdfPerLinearFt"></mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>TDC / ft</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="shopPricingDefaults.connectionRates.tdcPerLinearFt"></mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Slip / each</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="shopPricingDefaults.connectionRates.slipEach"></mat-form-field>
+                                    </div>
+                                    <div class="three-columns">
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Drive / each</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="shopPricingDefaults.connectionRates.driveEach"></mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Corner / each</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="shopPricingDefaults.reinforcementRates.cornerEach"></mat-form-field>
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Screw / each</mat-label><input matInput type="number" min="0" step="0.0001" [(ngModel)]="shopPricingDefaults.reinforcementRates.screwEach"></mat-form-field>
+                                    </div>
+                                </div>
+                            </div>
+                            } @if (shopPricingSubtab === 'connectionsReinforcement' || shopPricingSubtab === 'pricingHistory') {
+                            <div class="row-section">
+                                <div class="row-label">
+                                    <h3>Planned section</h3>
+                                </div>
+                                <div class="row-content">
+                                    <div class="msg">This section is prepared for phase 2 expansion without impacting current order pricing flows.</div>
+                                </div>
+                            </div>
+                            }
+                        </mat-card-content>
+                    </mat-card>
+
+                    <mat-card appearance="outlined" class="footer">
+                        <mat-card-content>
+                            <button matButton="filled" (click)="saveShopPricingDefaults()" [disabled]="shopPricingSaving || !shopPricingPermissions.managePricingCatalog">
+                {{ shopPricingSaving ? 'Saving…' : 'Save SHOP pricing defaults' }}
+              </button>
+                        </mat-card-content>
+                    </mat-card>
+                </div>
+            </ng-template>
+        </mat-tab>
+
+    </mat-tab-group>
 </div>

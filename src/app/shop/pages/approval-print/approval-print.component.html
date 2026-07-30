@@ -1,0 +1,150 @@
+<main class="approval-print-route">
+    <section class="screen-loading" *ngIf="loading">Preparing approval sheet...</section>
+    <section class="screen-error" *ngIf="!loading && errorMessage">{{ errorMessage }}</section>
+
+    <div id="shop-approval-print-root" class="approval-print-document" *ngIf="!loading && order && printPages.length">
+        <section class="approval-print-page" *ngFor="let page of printPages; let pageIndex = index; trackBy: trackPage" [attr.data-page-index]="pageIndex">
+            <header class="approval-page-header">
+                <div>
+                    <h1>SHOP</h1>
+                    <p>{{ approvalDocumentTitle }}</p>
+                </div>
+                <div>
+                    <b>Order:</b> {{ order.orderNumber || order.id }}<br>
+                    <b>Revision:</b> {{ approvalRevision }}<br>
+                    <b>Status:</b> {{ order.status }}<br>
+                    <b>Approval:</b> {{ approvalStatus }}<br>
+                    <b>Production:</b> {{ productionStatus }}<br>
+                    <b>Page:</b> {{ pageIndex + 1 }} of {{ documentPageCount }}
+                </div>
+            </header>
+
+            <section class="approval-order-summary">
+                <div><b>Project:</b> {{ order.projectName || '—' }}</div>
+                <div><b>Customer:</b> {{ order.customerName || '—' }}</div>
+                <div><b>Requested By:</b> {{ order.requestedBy || '—' }}</div>
+                <div><b>Date Required:</b> {{ order.dateRequired || '—' }}</div>
+                <div><b>Prepared Date:</b> {{ preparedDate }}</div>
+                <div><b>Valid Through:</b> {{ validThrough }}</div>
+                <div><b>Fabrication Types:</b> {{ printItems.length }}</div>
+                <div><b>Total Quantity:</b> {{ totalQuantity }}</div>
+            </section>
+
+            <section class="approval-items-grid">
+                <article class="approval-item-card" *ngFor="let item of page; let itemIndex = index; trackBy: trackPrintItem" [attr.data-signature]="item.signature">
+                    <header class="approval-item-heading">
+                        <div>
+                            <strong>Item {{ itemNumber(pageIndex, itemIndex) }} of {{ printItems.length }}</strong>
+                            <span>{{ item.piece.fittingName || 'Fitting' }}</span>
+                        </div>
+                        <strong class="approval-item-quantity">QTY: {{ item.quantity }}</strong>
+                    </header>
+
+                    <div class="approval-item-drawing-frame">
+                        <app-generated-preview [piece]="item.piece" [pieceIndex]="itemNumber(pageIndex, itemIndex) - 1" [kind]="item.piece.builderKind" [layout]="'approval'" [printMode]="true" [compactMode]="true" [image]="item.piece.image" [dimensions]="item.piece.dimensions"
+                            [variant]="item.piece.variant || 'Centered'" [inletConnection]="item.piece.inletConnection" [outletConnection]="item.piece.outletConnection" [horizontalDirection]="item.piece.horizontalDirection || 'Right'" [verticalDirection]="item.piece.verticalDirection || 'Up'">
+                        </app-generated-preview>
+                    </div>
+
+                    <section class="approval-item-details">
+                        <p><b>A / Width:</b> {{ item.piece.dimensions['width'] || item.piece.dimensions['widthA'] || 0 }}&quot;</p>
+                        <p><b>Inlet:</b> {{ item.piece.inletConnection || '—' }}</p>
+                        <p><b>B / Height:</b> {{ item.piece.dimensions['height'] || item.piece.dimensions['heightA'] || 0 }}&quot;</p>
+                        <p><b>Outlet:</b> {{ item.piece.outletConnection || '—' }}</p>
+                        <p><b>L / Length:</b> {{ item.piece.dimensions['length'] || 0 }}&quot;</p>
+                        <p><b>Total Area:</b> {{ item.totalAreaFt2 }} ft²</p>
+                        <p><b>Gauge:</b> {{ item.piece.gauge || '—' }}</p>
+                        <p><b>Total Weight:</b> {{ item.totalWeightLb }} lb</p>
+                        <p><b>Material:</b> {{ item.piece.material || '—' }}</p>
+                        <p class="detail-wide" *ngIf="item.piece.connectionNote"><b>Special Note:</b> {{ item.piece.connectionNote }}</p>
+                        <p class="detail-wide" *ngIf="item.piece.notes"><b>Fabrication Note:</b> {{ item.piece.notes }}</p>
+                    </section>
+                </article>
+            </section>
+        </section>
+
+        <section class="approval-print-page approval-pricing-page" data-page-type="pricing-summary">
+            <header class="approval-page-header">
+                <div>
+                    <h1>SHOP</h1>
+                    <p>{{ approvalDocumentTitle }}</p>
+                </div>
+                <div>
+                    <b>Order:</b> {{ order.orderNumber || order.id }}<br>
+                    <b>Approval Revision:</b> {{ approvalRevision }}<br>
+                    <b>Pricing Revision:</b> {{ pricingRevision }}<br>
+                    <b>Page:</b> {{ pricingPageNumber }} of {{ documentPageCount }}
+                </div>
+            </header>
+
+            <section class="approval-pricing-summary" *ngIf="pricingSummary as pricing">
+                <h2>PRICING SUMMARY</h2>
+                <div class="pricing-meta">
+                    <p><b>Project:</b> {{ order.projectName || '—' }}</p>
+                    <p><b>Customer:</b> {{ order.customerName || '—' }}</p>
+                    <p><b>Total Quantity:</b> {{ totalQuantity }}</p>
+                    <p><b>Total Fabrication Items:</b> {{ printItems.length }}</p>
+                    <p><b>Quote Valid Through:</b> {{ validThrough }}</p>
+                    <p><b>Estimated Completion / Lead Time:</b> {{ estimatedLeadTime }}</p>
+                    <p><b>Payment Terms:</b> {{ paymentTerms }}</p>
+                    <p><b>Tax Rate:</b> {{ pricing.taxRatePercent }}%</p>
+                </div>
+
+                <div class="pricing-table" *ngIf="showPricingBreakdownToCustomer; else simplePricingView">
+                    <p><span>Materials</span><strong>{{ formatMoney(pricing.materials, pricing.currency) }}</strong></p>
+                    <p *ngIf="pricing.insulation"><span>Insulation</span><strong>{{ formatMoney(pricing.insulation, pricing.currency) }}</strong></p>
+                    <p><span>Fabrication Labor</span><strong>{{ formatMoney(pricing.fabricationLabor, pricing.currency) }}</strong></p>
+                    <p><span>Machines</span><strong>{{ formatMoney(pricing.machines, pricing.currency) }}</strong></p>
+                    <p><span>Connections</span><strong>{{ formatMoney(pricing.connections, pricing.currency) }}</strong></p>
+                    <p><span>Reinforcement</span><strong>{{ formatMoney(pricing.reinforcement, pricing.currency) }}</strong></p>
+                    <p><span>Packaging</span><strong>{{ formatMoney(pricing.packaging, pricing.currency) }}</strong></p>
+                    <p><span>Profit / Margin</span><strong>{{ formatMoney(pricing.profitAmount, pricing.currency) }}</strong></p>
+                    <p><span>Delivery / Other</span><strong>{{ formatMoney(pricing.deliveryOther, pricing.currency) }}</strong></p>
+                    <p><span>Subtotal</span><strong>{{ formatMoney(pricing.subtotal, pricing.currency) }}</strong></p>
+                    <p><span>Sales Tax</span><strong>{{ formatMoney(pricing.salesTax, pricing.currency) }}</strong></p>
+                    <p class="pricing-final"><span>FINAL APPROVED PRICE</span><strong>{{ formatMoney(pricing.finalApprovedPrice, pricing.currency) }}</strong></p>
+                </div>
+
+                <ng-template #simplePricingView>
+                    <div class="pricing-table">
+                        <p><span>Fabrication Price</span><strong>{{ formatMoney(pricing.subtotal, pricing.currency) }}</strong></p>
+                        <p><span>Sales Tax</span><strong>{{ formatMoney(pricing.salesTax, pricing.currency) }}</strong></p>
+                        <p><span>Delivery</span><strong>{{ formatMoney(pricing.deliveryOther, pricing.currency) }}</strong></p>
+                        <p class="pricing-final"><span>FINAL APPROVED PRICE</span><strong>{{ formatMoney(pricing.finalApprovedPrice, pricing.currency) }}</strong></p>
+                    </div>
+                </ng-template>
+            </section>
+
+            <section class="approval-decision-block">
+                <h2>CUSTOMER DECISION</h2>
+                <div class="decision-options">
+                    <p>[ ] APPROVED AS SUBMITTED</p>
+                    <p>[ ] CHANGES REQUESTED (comments required)</p>
+                    <p>[ ] REJECTED (reason required)</p>
+                </div>
+                <p class="approval-disclaimer">
+                    By approving this document, the customer confirms the dimensions, quantities, materials, gauges, connections, fitting configurations and pricing shown in this approval package. Approval authorizes the fabrication order to be released as Ready for Production.
+                    Any changes requested after approval may require a revised price, revised delivery date and a new signed approval.
+                </p>
+                <p class="approval-disclaimer">
+                    Custom-fabricated items may not be cancelled or returned after production has begun, except for verified manufacturing defects.
+                </p>
+            </section>
+
+            <section class="approval-signature-block">
+                <h2>CUSTOMER APPROVAL</h2>
+                <div class="signature-grid">
+                    <p><b>Authorized Name:</b> ________________________________</p>
+                    <p><b>Title:</b> ________________________________</p>
+                    <p><b>Company:</b> ________________________________</p>
+                    <p><b>Email:</b> ________________________________</p>
+                    <p><b>Phone:</b> ________________________________</p>
+                    <p><b>Date:</b> ________________________________</p>
+                </div>
+                <p class="signature-line"><b>Signature:</b> _________________________________________________________________</p>
+                <p class="signature-consent">[ ] I agree that this electronic signature represents my authorization.</p>
+                <p class="signature-comments"><b>Comments:</b> ________________________________________________________________</p>
+            </section>
+        </section>
+    </div>
+</main>
